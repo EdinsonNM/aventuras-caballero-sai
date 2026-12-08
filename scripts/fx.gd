@@ -86,3 +86,34 @@ func puff(parent: Node, pos: Vector2, color := Color.WHITE) -> void:
 ## Chispas de impacto.
 func hit_spark(parent: Node, pos: Vector2) -> void:
 	_particles(parent, pos, Color(1, 0.95, 0.6), 8, 90.0, 180.0, Vector2.ZERO, 1.0, 0.18)
+
+
+## Trozos que saltan al romper una caja o un bloque.
+func debris(parent: Node, pos: Vector2, color: Color) -> void:
+	_particles(parent, pos, color, 12, 140.0, 70.0, Vector2(0, 420), 2.5, 0.6)
+	_particles(parent, pos, Color(0.9, 0.85, 0.75, 0.8), 8, 40.0, 180.0, Vector2(0, -10), 2.0, 0.4)
+
+
+## Explosión: destello, fuego, humo y temblor de cámara.
+func explosion(parent: Node, pos: Vector2, radius := 40.0) -> void:
+	if parent == null:
+		return
+	var ring := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 16:
+		pts.append(Vector2.from_angle(TAU * i / 16.0) * radius)
+	ring.polygon = pts
+	ring.color = Color(1, 0.95, 0.6, 0.85)
+	ring.global_position = pos
+	ring.scale = Vector2(0.2, 0.2)
+	ring.z_index = 7
+	parent.add_child(ring)
+	var t := ring.create_tween()
+	t.tween_property(ring, "scale", Vector2.ONE, 0.12)
+	t.parallel().tween_property(ring, "color", Color(1, 0.5, 0.1, 0.0), 0.3)
+	t.tween_callback(ring.queue_free)
+	_particles(parent, pos, Color(1, 0.6, 0.15), 28, radius * 5.0, 180.0, Vector2(0, 60), 3.0, 0.45)
+	_particles(parent, pos, Color(1, 0.95, 0.5), 14, radius * 3.0, 180.0, Vector2.ZERO, 2.0, 0.25)
+	_particles(parent, pos + Vector2(0, -6), Color(0.35, 0.32, 0.3, 0.8), 16, 50.0, 180.0, Vector2(0, -40), 4.0, 0.9)
+	shake(6.0, 0.35)
+	hitstop(0.06)

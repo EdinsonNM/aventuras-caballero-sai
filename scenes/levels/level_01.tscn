@@ -19,6 +19,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="14_1b0o8"]
 [ext_resource type="PackedScene" path="res://scenes/health_potion.tscn" id="18_3g50r"]
 [ext_resource type="PackedScene" path="res://scenes/props/moving_platform.tscn" id="19_iu1m7"]
+[ext_resource type="PackedScene" path="res://scenes/props/stone_block.tscn" id="20_svp4f"]
+[ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="21_1b0o8"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="22_w4kkx"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gpek0"]
 texture = ExtResource("2_0e5os")
@@ -640,3 +643,147 @@ travel = Vector2(0, -368)
 [node name="Ascensor2" parent="Ascensores" unique_id=1987590518 instance=ExtResource("19_iu1m7")]
 position = Vector2(6790, -146)
 travel = Vector2(0, -562)
+
+[node name="Objetos" type="Node2D" parent="." unique_id=632714076]
+
+[node name="Escondite" type="Node2D" parent="Objetos" unique_id=348067213]
+
+[node name="stone_block_7" parent="Objetos/Escondite" unique_id=1021890247 instance=ExtResource("20_svp4f")]
+position = Vector2(-560, 41.875)
+
+[node name="stone_block_8" parent="Objetos/Escondite" unique_id=1561646600 instance=ExtResource("20_svp4f")]
+position = Vector2(-496, 41.875)
+
+[node name="stone_block_9" parent="Objetos/Escondite" unique_id=1789921268 instance=ExtResource("20_svp4f")]
+position = Vector2(-560, 25.875)
+
+[node name="stone_block_10" parent="Objetos/Escondite" unique_id=671470091 instance=ExtResource("20_svp4f")]
+position = Vector2(-496, 25.875)
+
+[node name="stone_block_11" parent="Objetos/Escondite" unique_id=1219373823 instance=ExtResource("20_svp4f")]
+position = Vector2(-560, 9.875)
+
+[node name="stone_block_12" parent="Objetos/Escondite" unique_id=1993688127 instance=ExtResource("20_svp4f")]
+position = Vector2(-496, 9.875)
+
+[node name="stone_block_13" parent="Objetos/Escondite" unique_id=1650826876 instance=ExtResource("20_svp4f")]
+position = Vector2(-560, -6.125)
+
+[node name="stone_block_14" parent="Objetos/Escondite" unique_id=1602955173 instance=ExtResource("20_svp4f")]
+position = Vector2(-544, -6.125)
+drop = "coin"
+
+[node name="stone_block_15" parent="Objetos/Escondite" unique_id=2092461641 instance=ExtResource("20_svp4f")]
+position = Vector2(-528, -6.125)
+
+[node name="stone_block_16" parent="Objetos/Escondite" unique_id=921618489 instance=ExtResource("20_svp4f")]
+position = Vector2(-512, -6.125)
+drop = "coin"
+
+[node name="stone_block_17" parent="Objetos/Escondite" unique_id=463350001 instance=ExtResource("20_svp4f")]
+position = Vector2(-496, -6.125)
+
+[node name="health_potion_1" parent="Objetos/Escondite" unique_id=1834383206 instance=ExtResource("18_3g50r")]
+position = Vector2(-528, 41.875)
+
+[node name="coin_1" parent="Objetos/Escondite" unique_id=1234797351 instance=ExtResource("4_vk0t2")]
+position = Vector2(-542, 31.875)
+
+[node name="coin_2" parent="Objetos/Escondite" unique_id=1334005667 instance=ExtResource("4_vk0t2")]
+position = Vector2(-514, 31.875)
+
+[node name="coin_3" parent="Objetos/Escondite" unique_id=65573187 instance=ExtResource("4_vk0t2")]
+position = Vector2(-528, 13.875)
+
+[node name="crate_1" parent="Objetos" unique_id=157449654 instance=ExtResource("21_1b0o8")]
+position = Vector2(411.84, -56)
+drop = "coins"
+
+[node name="crate_2" parent="Objetos" unique_id=163440083 instance=ExtResource("21_1b0o8")]
+position = Vector2(1384.32, -104)
+
+[node name="crate_3" parent="Objetos" unique_id=722698388 instance=ExtResource("21_1b0o8")]
+position = Vector2(2484.8, -295.99988)
+drop = "coin"
+
+[node name="crate_4" parent="Objetos" unique_id=475865789 instance=ExtResource("21_1b0o8")]
+position = Vector2(3778.56, -232)
+drop = "coins"
+
+[node name="crate_5" parent="Objetos" unique_id=1705776886 instance=ExtResource("21_1b0o8")]
+position = Vector2(4903.68, -424)
+
+[node name="crate_6" parent="Objetos" unique_id=1506332619 instance=ExtResource("21_1b0o8")]
+position = Vector2(6277.44, -568)
+drop = "potion"
+
+[node name="crate_7" parent="Objetos" unique_id=530329237 instance=ExtResource("21_1b0o8")]
+position = Vector2(7603.2, -630.14996)
+drop = "coins"
+
+[node name="crate_8" parent="Objetos" unique_id=665464692 instance=ExtResource("21_1b0o8")]
+position = Vector2(9098.24, -648)
+drop = "coin"
+
+[node name="crate_9" parent="Objetos" unique_id=2034787165 instance=ExtResource("21_1b0o8")]
+position = Vector2(10200.64, -376)
+drop = "coins"
+
+[node name="crate_10" parent="Objetos" unique_id=1148237949 instance=ExtResource("21_1b0o8")]
+position = Vector2(12625.6, -488)
+
+[node name="stone_block_1" parent="Objetos" unique_id=1735544290 instance=ExtResource("20_svp4f")]
+position = Vector2(4421.12, -488)
+drop = "coin"
+
+[node name="stone_block_2" parent="Objetos" unique_id=1513103016 instance=ExtResource("20_svp4f")]
+position = Vector2(4421.12, -504)
+
+[node name="stone_block_3" parent="Objetos" unique_id=1347349290 instance=ExtResource("20_svp4f")]
+position = Vector2(8286.4, -550.0126)
+drop = "coins"
+
+[node name="stone_block_4" parent="Objetos" unique_id=1535120928 instance=ExtResource("20_svp4f")]
+position = Vector2(8286.4, -566.0126)
+
+[node name="stone_block_5" parent="Objetos" unique_id=1625277397 instance=ExtResource("20_svp4f")]
+position = Vector2(11717.76, -536)
+drop = "coins"
+
+[node name="stone_block_6" parent="Objetos" unique_id=1508363902 instance=ExtResource("20_svp4f")]
+position = Vector2(11717.76, -552)
+
+[node name="barrel_1" parent="Objetos" unique_id=1311111456 instance=ExtResource("22_w4kkx")]
+position = Vector2(4643.7, -440)
+
+[node name="crate_11" parent="Objetos" unique_id=1414416403 instance=ExtResource("21_1b0o8")]
+position = Vector2(4625.7, -440)
+drop = "coin"
+
+[node name="barrel_2" parent="Objetos" unique_id=786492204 instance=ExtResource("22_w4kkx")]
+position = Vector2(7892.3335, -614.0912)
+
+[node name="crate_12" parent="Objetos" unique_id=1460409361 instance=ExtResource("21_1b0o8")]
+position = Vector2(7874.3335, -614.10675)
+drop = "coin"
+
+[node name="barrel_3" parent="Objetos" unique_id=1050209826 instance=ExtResource("22_w4kkx")]
+position = Vector2(10756.333, -232)
+
+[node name="crate_13" parent="Objetos" unique_id=1310232113 instance=ExtResource("21_1b0o8")]
+position = Vector2(10738.333, -232)
+drop = "coin"
+
+[node name="barrel_4" parent="Objetos" unique_id=593619014 instance=ExtResource("22_w4kkx")]
+position = Vector2(12164.366, -488)
+
+[node name="crate_14" parent="Objetos" unique_id=1758328849 instance=ExtResource("21_1b0o8")]
+position = Vector2(12146.366, -488)
+drop = "coin"
+
+[node name="barrel_5" parent="Objetos" unique_id=1689936298 instance=ExtResource("22_w4kkx")]
+position = Vector2(13556.333, -232)
+
+[node name="crate_15" parent="Objetos" unique_id=1654325503 instance=ExtResource("21_1b0o8")]
+position = Vector2(13538.333, -232)
+drop = "coin"
