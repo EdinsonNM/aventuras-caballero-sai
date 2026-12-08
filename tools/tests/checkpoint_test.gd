@@ -58,22 +58,22 @@ func _drop_near(target: Node2D) -> bool:
 
 func _reach(target: Node2D, n: String) -> bool:
 	# Camina a la derecha; salta solo si se queda atascado contra un escalón.
-	Input.action_press("ui_right")
+	Input.action_press("move_right")
 	var ok := false
 	var last_x := sai.global_position.x
 	for i in 300:
 		if i % 10 == 0:
-			Input.action_release("ui_accept")
+			Input.action_release("jump")
 		elif i % 10 == 2:
 			if sai.is_on_floor() and sai.global_position.x - last_x < 2.0 and i > 2:
-				Input.action_press("ui_accept")
+				Input.action_press("jump")
 			last_x = sai.global_position.x
 		await get_tree().physics_frame
 		ok = _done(target, n)
 		if ok:
 			break
-	Input.action_release("ui_right")
-	Input.action_release("ui_accept")
+	Input.action_release("move_right")
+	Input.action_release("jump")
 	return ok
 
 

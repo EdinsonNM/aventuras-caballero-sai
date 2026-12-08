@@ -128,7 +128,7 @@ func _tick_timers(delta: float) -> void:
 		coyote = COYOTE_TIME
 		used_double_jump = false
 		air_dash_used = false
-	if Input.is_action_just_pressed("ui_accept"):
+	if Input.is_action_just_pressed("jump"):
 		jump_buffer = JUMP_BUFFER_TIME
 
 
@@ -136,12 +136,12 @@ func _tick_timers(delta: float) -> void:
 
 func _state_normal(delta: float) -> void:
 	_apply_gravity(delta)
-	var dir := Input.get_axis("ui_left", "ui_right")
+	var dir := Input.get_axis("move_left", "move_right")
 	_run(dir, delta)
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
 	_try_jump()
-	if Input.is_action_just_released("ui_accept") and velocity.y < 0.0 and not jump_cut_done:
+	if Input.is_action_just_released("jump") and velocity.y < 0.0 and not jump_cut_done:
 		velocity.y *= JUMP_CUT
 		jump_cut_done = true
 	if Input.is_action_just_pressed("dash"):
@@ -157,14 +157,14 @@ func _state_attack(delta: float) -> void:
 	if attack_step == 3:
 		# En el aire Sai queda un instante suspendido.
 		velocity.y = minf(velocity.y + gravity * 0.45 * delta, MAX_FALL)
-		var dir := Input.get_axis("ui_left", "ui_right")
+		var dir := Input.get_axis("move_left", "move_right")
 		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, AIR_ACCEL * delta)
 	else:
 		_apply_gravity(delta)
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.8 * delta)
 	if Input.is_action_just_pressed("attack") and attack_step == 1 and attack_timer > 0.06:
 		combo_queued = true
-	if Input.is_action_just_pressed("ui_accept") and (is_on_floor() or coyote > 0.0):
+	if Input.is_action_just_pressed("jump") and (is_on_floor() or coyote > 0.0):
 		_end_attack()
 		_try_jump()
 		return
