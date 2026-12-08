@@ -20,7 +20,11 @@ const HURT_TIME := 0.3
 ## Distancia del centro del sprite a los pies (para el squash & stretch).
 const FEET := 8.25
 
-enum State { NORMAL, ATTACK, DASH, HURT, DEAD }
+enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING }
+
+## Ataque cargado (segundo fragmento): mantener J y soltar.
+const CHARGE_TIME := 0.7
+const LIGHT_WAVE := preload("res://scripts/light_wave.gd")
 
 ## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
 const ATTACKS := {
@@ -50,6 +54,15 @@ var hit_this_swing: Array = []
 
 var invuln := 0.0
 var hurt_timer := 0.0
+
+var charge := 0.0
+var charge_ready := false
+
+var vine: Node2D = null
+var swing_len := 40.0
+var swing_angle := 0.0
+var swing_vel := 0.0
+var vine_cooldown := 0.0
 
 var squash := Vector2.ONE
 var was_on_floor := true
@@ -109,6 +122,10 @@ func _physics_process(delta: float) -> void:
 			_state_dash(delta)
 		State.HURT:
 			_state_hurt(delta)
+		State.SWING:
+			_state_swing(delta)
+			_update_visuals(delta)
+			return
 		State.DEAD:
 			velocity.y = minf(velocity.y + gravity * delta, MAX_FALL)
 	if state != State.DEAD:
@@ -124,6 +141,8 @@ func _tick_timers(delta: float) -> void:
 	jump_buffer = maxf(jump_buffer - delta, 0.0)
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
 	invuln = maxf(invuln - delta, 0.0)
+	vine_cooldown = maxf(vine_cooldown - delta, 0.0)
+	_tick_charge(delta)
 	if is_on_floor():
 		coyote = COYOTE_TIME
 		used_double_jump = false
@@ -197,6 +216,98 @@ func _state_hurt(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 300.0 * delta)
 	if hurt_timer <= 0.0:
 		state = State.NORMAL
+
+
+# ====== LIANAS ======
+
+func can_grab_vine() -> bool:
+	return state == State.NORMAL and not is_on_floor() and vine_cooldown <= 0.0
+
+
+func grab_vine(v: Node2D) -> void:
+	vine = v
+	v.attached = self
+	var d := global_position - v.global_position
+	swing_len = clampf(d.length(), 24.0, v.length)
+	swing_angle = atan2(d.x, d.y)
+	# La velocidad que traía se convierte en balanceo.
+	swing_vel = clampf(velocity.x / swing_len, -3.5, 3.5)
+	state = State.SWING
+	used_double_jump = false
+	air_dash_used = false
+	squash = Vector2(0.85, 1.15)
+	sprite.play("saltando")
+
+
+func _state_swing(delta: float) -> void:
+	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0:
+		facing = 1 if dir > 0.0 else -1
+	# Péndulo: gravedad, impulso del jugador y un poco de roce.
+	swing_vel += (-gravity / swing_len * sin(swing_angle) + dir * 3.2) * delta
+	swing_vel *= 1.0 - 0.25 * delta
+	swing_angle = clampf(swing_angle + swing_vel * delta, -1.35, 1.35)
+	var prev := global_position
+	global_position = vine.global_position + Vector2(sin(swing_angle), cos(swing_angle)) * swing_len
+	velocity = (global_position - prev) / maxf(delta, 0.001)
+	sprite.rotation = -swing_angle * 0.5
+	if Input.is_action_just_pressed("jump"):
+		release_vine(true)
+
+
+func release_vine(jump := false) -> void:
+	if vine == null:
+		return
+	vine.release()
+	vine = null
+	vine_cooldown = 0.35
+	state = State.NORMAL
+	sprite.rotation = 0.0
+	var tangent := Vector2(cos(swing_angle), -sin(swing_angle)) * swing_vel * swing_len
+	velocity = tangent
+	if jump:
+		velocity.y = minf(velocity.y, 0.0) - 230.0
+		velocity.x += facing * 40.0
+		jump_cut_done = true
+		_play("jump")
+		squash = Vector2(0.75, 1.3)
+
+
+# ====== ATAQUE CARGADO ======
+
+func _tick_charge(delta: float) -> void:
+	if not GameManager.has_ability("charged_attack") or state == State.DEAD:
+		charge = 0.0
+		charge_ready = false
+		return
+	if Input.is_action_pressed("attack") and state in [State.NORMAL, State.ATTACK]:
+		charge += delta
+		if charge >= CHARGE_TIME and not charge_ready:
+			charge_ready = true
+			_play("dash", 2.0)
+			Fx.puff(get_parent(), global_position, Color(0.7, 0.95, 1.0))
+		elif charge > 0.25 and int(charge * 20.0) % 4 == 0:
+			Fx.dust(get_parent(), global_position + Vector2(randf_range(-8, 8), randf_range(-10, 4)), 1)
+	else:
+		if charge_ready and state in [State.NORMAL, State.ATTACK]:
+			fire_light_wave()
+		charge = 0.0
+		charge_ready = false
+
+
+func fire_light_wave() -> void:
+	if state == State.ATTACK:
+		_end_attack()
+	var w := Area2D.new()
+	w.set_script(LIGHT_WAVE)
+	w.dir = facing
+	w.global_position = global_position + Vector2(facing * 12, -2)
+	get_parent().add_child(w)
+	_play("swing", 0.7)
+	_play("dash", 1.2)
+	Fx.shake(2.5, 0.15)
+	squash = Vector2(1.3, 0.8)
+	velocity.x -= facing * 60.0
 
 
 # ====== MOVIMIENTO ======
@@ -383,6 +494,8 @@ func is_attacking_now() -> bool:
 func take_hit(amount: int, from_pos: Vector2) -> void:
 	if invuln > 0.0 or state == State.DEAD or state == State.DASH:
 		return
+	if state == State.SWING:
+		release_vine()
 	_end_attack()
 	var left := GameManager.damage(amount)
 	_play("hurt")
@@ -413,6 +526,8 @@ func bounce() -> void:
 func die() -> void:
 	if state == State.DEAD:
 		return
+	if vine:
+		release_vine()
 	state = State.DEAD
 	invuln = 0.0
 	velocity = Vector2(0, -220)
@@ -428,6 +543,8 @@ func die() -> void:
 func fall_death() -> void:
 	if state == State.DEAD:
 		return
+	if vine:
+		release_vine()
 	state = State.DEAD
 	velocity = Vector2.ZERO
 	_play("hurt")
@@ -461,8 +578,14 @@ func _update_visuals(delta: float) -> void:
 	sprite.position = base_pos + Vector2(0, FEET * (1.0 - squash.y))
 	if state == State.ATTACK and attack_step == 3:
 		sprite.rotation = facing * 0.25
-	elif state != State.DEAD:
+	elif state != State.DEAD and state != State.SWING:
 		sprite.rotation = 0.0
+	# Brillo azul con el ataque cargado listo.
+	if charge_ready:
+		var k := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 60.0)
+		sprite.self_modulate = Color(1.0, 1.0, 1.0).lerp(Color(1.6, 2.0, 2.4), k)
+	else:
+		sprite.self_modulate = Color.WHITE
 	# Parpadeo durante la invencibilidad.
 	if invuln > 0.0:
 		sprite.modulate.a = 0.35 if int(invuln * 16.0) % 2 == 0 else 1.0

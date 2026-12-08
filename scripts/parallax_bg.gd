@@ -6,6 +6,8 @@ extends CanvasLayer
 const PIXEL := 4.0  # el juego usa zoom 4
 const W := 384  # ancho de un tramo repetible, en píxeles del juego
 
+## "pradera" (colinas y árboles redondos) o "bosque" (árboles muertos).
+@export var style := "pradera"
 @export var sky_top := Color("4a8fd4")
 @export var sky_bottom := Color("bfe6f5")
 ## Altura del mundo donde se apoyan las colinas cuando la cámara está ahí.
@@ -40,6 +42,12 @@ func _ready() -> void:
 	_add_sun()
 	clouds = _make_clouds()
 	_add_layer(clouds, 0.04, 0.02, 18.0)
+	if style == "bosque":
+		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)
+		_add_layer(_make_dead_trees(Color("3a3550"), 5, 26, 44, 9, 16), 0.18, 0.09, 96.0)
+		_add_layer(_make_dead_trees(Color("2a2a38"), 9, 34, 60, 14, 26), 0.32, 0.15, 112.0)
+		_add_layer(_make_dead_trees(Color("17161f"), 13, 50, 80, 22, 40), 0.5, 0.24, 132.0)
+		return
 	_add_layer(_make_ridge(Color("9fbfe0"), Color("e8f2fb"), 34.0, 16.0, [2, 5, 9], 11, true), 0.1, 0.05, 70.0)
 	_add_layer(_make_ridge(Color("79b37a"), Color("8fc78a"), 22.0, 8.0, [3, 4, 7], 23, false), 0.25, 0.12, 92.0)
 	_add_layer(_make_trees(Color("3f7f4e"), Color("2f6a40")), 0.45, 0.22, 112.0)
@@ -175,6 +183,69 @@ func _make_trees(color: Color, dark: Color) -> Node2D:
 			trunk.position = Vector2(copy * W + t[0], -1)
 			root.add_child(trunk)
 	return root
+
+
+## Árboles muertos: troncos torcidos con ramas secas, sobre suelo oscuro.
+func _make_dead_trees(color: Color, seed_val: int, min_h: int, max_h: int, min_gap: int, max_gap: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var trees := []
+	var x := float(rng.randi_range(0, min_gap))
+	while x < W - 4:
+		trees.append({"x": x, "h": rng.randi_range(min_h, max_h), "w": rng.randi_range(2, 4),
+			"lean": rng.randf_range(-0.25, 0.25), "seed": rng.randi()})
+		x += rng.randi_range(min_gap, max_gap)
+	for copy in 3:
+		var ground := Polygon2D.new()
+		ground.polygon = PackedVector2Array([Vector2(copy * W, 0), Vector2(copy * W + W, 0), Vector2(copy * W + W, 400), Vector2(copy * W, 400)])
+		ground.color = color
+		root.add_child(ground)
+		for t in trees:
+			var tree := Node2D.new()
+			tree.position = Vector2(copy * W + t.x, 1)
+			_dead_tree(tree, t, color)
+			root.add_child(tree)
+	return root
+
+
+func _dead_tree(tree: Node2D, t: Dictionary, color: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = t.seed
+	var h: int = t.h
+	var w: int = t.w
+	var lean: float = t.lean
+	# Tronco: se afina hacia arriba y se inclina un poco.
+	var pts := PackedVector2Array()
+	pts.append(Vector2(-w - 1, 0))
+	pts.append(Vector2(-w, -h * 0.3))
+	pts.append(Vector2(-1 + lean * h, -h))
+	pts.append(Vector2(1 + lean * h, -h))
+	pts.append(Vector2(w, -h * 0.3))
+	pts.append(Vector2(w + 1, 0))
+	var trunk := Polygon2D.new()
+	trunk.polygon = pts
+	trunk.color = color
+	tree.add_child(trunk)
+	# Ramas secas en zigzag.
+	var n := rng.randi_range(2, 4)
+	for i in n:
+		var y0 := -h * rng.randf_range(0.45, 0.9)
+		var x0 := lean * -y0
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var len := rng.randf_range(h * 0.18, h * 0.38)
+		var mid := Vector2(x0 + side * len * 0.55, y0 - len * 0.35)
+		var tip := Vector2(x0 + side * len, y0 - len * rng.randf_range(0.5, 0.9))
+		var br := Polygon2D.new()
+		br.polygon = PackedVector2Array([Vector2(x0, y0 + 1.5), Vector2(x0, y0 - 0.5), mid + Vector2(0, -0.5), tip, mid + Vector2(0, 1)])
+		br.color = color
+		tree.add_child(br)
+		# Ramita.
+		var tw := Polygon2D.new()
+		var tw_tip := mid + Vector2(side * len * 0.15, -len * 0.45)
+		tw.polygon = PackedVector2Array([mid + Vector2(-0.5, 0), mid + Vector2(0.5, 0), tw_tip])
+		tw.color = color
+		tree.add_child(tw)
 
 
 func _make_clouds() -> Node2D:

@@ -6,31 +6,59 @@ extends Node
 ## suave; al aparecer (inicio o checkpoint) aplica la zona al instante.
 
 ## Zonas: desde x, nombre y paleta. Valores 0..1 = intensidad de cada efecto.
-const ZONES := [
+const PRADERA := [
 	{"from": -INF, "name": "dia",
 		"sky_top": Color("4a8fd4"), "sky_bottom": Color("bfe6f5"), "world": Color(1, 1, 1),
 		"bg": Color(1, 1, 1), "clouds": Color(1, 1, 1, 1), "sun": Color(1, 1, 1, 1), "sun_y": 18.0,
-		"leaves": 1.0, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.0, "crystal": 0.6},
+		"leaves": 1.0, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.0, "crystal": 0.6, "fly": Color(1, 0.95, 0.45), "fog_color": Color(0.85, 0.88, 0.92)},
 	{"from": 4000.0, "name": "atardecer",
 		"sky_top": Color("e2694a"), "sky_bottom": Color("ffc87a"), "world": Color(1.0, 0.86, 0.74),
 		"bg": Color(1.0, 0.78, 0.66), "clouds": Color(1.0, 0.72, 0.6, 1), "sun": Color(1.0, 0.6, 0.35, 1), "sun_y": 62.0,
-		"leaves": 0.6, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.0, "crystal": 0.7},
+		"leaves": 0.6, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.0, "crystal": 0.7, "fly": Color(1, 0.95, 0.45), "fog_color": Color(0.85, 0.88, 0.92)},
 	{"from": 8000.0, "name": "tormenta",
 		"sky_top": Color("3e4a5c"), "sky_bottom": Color("8a96a6"), "world": Color(0.72, 0.76, 0.84),
 		"bg": Color(0.62, 0.68, 0.78), "clouds": Color(0.55, 0.58, 0.65, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
-		"leaves": 0.0, "rain": 1.0, "fog": 1.0, "storm": 1.0, "fireflies": 0.0, "crystal": 0.8},
+		"leaves": 0.0, "rain": 1.0, "fog": 1.0, "storm": 1.0, "fireflies": 0.0, "crystal": 0.8, "fly": Color(1, 0.95, 0.45), "fog_color": Color(0.85, 0.88, 0.92)},
 	{"from": 11800.0, "name": "anochecer",
 		"sky_top": Color("1d1d4a"), "sky_bottom": Color("8a5a8c"), "world": Color(0.52, 0.52, 0.78),
 		"bg": Color(0.42, 0.44, 0.66), "clouds": Color(0.5, 0.46, 0.7, 0.7), "sun": Color(0.85, 0.9, 1.0, 0.9), "sun_y": 22.0,
-		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 1.0, "crystal": 1.6},
+		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 1.0, "crystal": 1.6, "fly": Color(1, 0.95, 0.45), "fog_color": Color(0.85, 0.88, 0.92)},
 ]
+## Bosque Marchito: entrada al crepúsculo -> corazón con niebla densa y
+## luciérnagas verdes -> pantano venenoso -> claro del árbol maldito.
+const BOSQUE := [
+	{"from": -INF, "name": "crepusculo",
+		"sky_top": Color("2b2140"), "sky_bottom": Color("b0647a"), "world": Color(0.86, 0.8, 0.88),
+		"bg": Color(1, 1, 1), "clouds": Color(0.5, 0.4, 0.5, 0.3), "sun": Color(1.0, 0.55, 0.45, 0.9), "sun_y": 70.0,
+		"leaves": 0.35, "rain": 0.0, "fog": 0.25, "storm": 0.0, "fireflies": 0.15, "crystal": 0.8,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.7, 0.62, 0.78)},
+	{"from": 2600.0, "name": "corazon",
+		"sky_top": Color("141c26"), "sky_bottom": Color("3d5a4c"), "world": Color(0.62, 0.72, 0.66),
+		"bg": Color(0.72, 0.85, 0.78), "clouds": Color(0.4, 0.5, 0.45, 0.3), "sun": Color(0.8, 0.95, 0.85, 0.5), "sun_y": 26.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.85, "storm": 0.0, "fireflies": 1.0, "crystal": 1.0,
+		"fly": Color(0.55, 1.0, 0.4), "fog_color": Color(0.55, 0.78, 0.6)},
+	{"from": 5200.0, "name": "pantano",
+		"sky_top": Color("1b2416"), "sky_bottom": Color("5f7a3a"), "world": Color(0.66, 0.78, 0.58),
+		"bg": Color(0.7, 0.86, 0.6), "clouds": Color(0.45, 0.55, 0.35, 0.3), "sun": Color(0.75, 1.0, 0.6, 0.4), "sun_y": 30.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.6, "storm": 0.0, "fireflies": 0.6, "crystal": 1.1,
+		"fly": Color(0.75, 1.0, 0.3), "fog_color": Color(0.6, 0.8, 0.35)},
+	{"from": 7400.0, "name": "claro",
+		"sky_top": Color("120d22"), "sky_bottom": Color("4b2c5c"), "world": Color(0.6, 0.56, 0.76),
+		"bg": Color(0.62, 0.55, 0.8), "clouds": Color(0.45, 0.35, 0.6, 0.3), "sun": Color(0.85, 0.9, 1.0, 0.95), "sun_y": 20.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.35, "storm": 0.0, "fireflies": 0.5, "crystal": 1.6,
+		"fly": Color(0.7, 0.55, 1.0), "fog_color": Color(0.55, 0.45, 0.7)},
+]
+const ZONE_SETS := {"pradera": PRADERA, "bosque": BOSQUE}
 const BLEND_TIME := 3.0
-const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal"]
+const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color"]
 
+## Conjunto de zonas del nivel: "pradera" o "bosque".
+@export var preset := "pradera"
 @export var player_path := NodePath("../sai")
 @export var background_path := NodePath("../Fondo")
 @export var crystal_path := NodePath("../Fragment")
 
+var ZONES: Array = PRADERA
 var zone := -1
 var current := {}  # paleta aplicada ahora
 var _from := {}
@@ -51,6 +79,7 @@ var crystal_light: PointLight2D
 
 
 func _ready() -> void:
+	ZONES = ZONE_SETS.get(preset, PRADERA)
 	player = get_node_or_null(player_path)
 	background = get_node_or_null(background_path)
 	tint = CanvasModulate.new()
@@ -118,7 +147,8 @@ func _apply(p: Dictionary) -> void:
 	_fade(rain, p.rain)
 	_fade(leaves, p.leaves)
 	_fade(fireflies, p.fireflies)
-	fog.modulate.a = p.fog
+	fog.modulate = Color(p.fog_color.r, p.fog_color.g, p.fog_color.b, p.fog)
+	fireflies.self_modulate = p.fly
 
 
 func _fade(ps: CPUParticles2D, v: float) -> void:
@@ -159,8 +189,8 @@ func _build_weather() -> void:
 
 	fog = TextureRect.new()
 	var g := Gradient.new()
-	g.set_color(0, Color(0.85, 0.88, 0.92, 0.0))
-	g.set_color(1, Color(0.85, 0.88, 0.92, 0.45))
+	g.set_color(0, Color(1, 1, 1, 0.0))
+	g.set_color(1, Color(1, 1, 1, 0.45))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_to = Vector2(0, 1)
@@ -216,7 +246,7 @@ func _build_weather() -> void:
 	fireflies = CPUParticles2D.new()
 	fireflies.amount = 40
 	fireflies.lifetime = 5.0
-	fireflies.texture = _pixel_texture(2, 2, Color(1.0, 0.95, 0.45))
+	fireflies.texture = _pixel_texture(2, 2, Color.WHITE)
 	fireflies.scale_amount_min = 2.0
 	fireflies.scale_amount_max = 4.0
 	fireflies.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -228,11 +258,11 @@ func _build_weather() -> void:
 	fireflies.tangential_accel_min = -12.0
 	fireflies.tangential_accel_max = 12.0
 	var fg := Gradient.new()
-	fg.set_color(0, Color(1, 1, 0.6, 0))
-	fg.set_color(1, Color(1, 1, 0.6, 0))
-	fg.add_point(0.3, Color(1, 1, 0.6, 1))
-	fg.add_point(0.6, Color(1, 0.9, 0.4, 0.3))
-	fg.add_point(0.8, Color(1, 1, 0.6, 1))
+	fg.set_color(0, Color(1, 1, 1, 0))
+	fg.set_color(1, Color(1, 1, 1, 0))
+	fg.add_point(0.3, Color(1, 1, 1, 1))
+	fg.add_point(0.6, Color(1, 1, 1, 0.3))
+	fg.add_point(0.8, Color(1, 1, 1, 1))
 	fireflies.color_ramp = fg
 	fireflies.preprocess = 5.0
 	weather.add_child(fireflies)

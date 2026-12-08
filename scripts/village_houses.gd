@@ -9,6 +9,8 @@ const FLAG := "casas_elegidas"
 
 @export var spots: Array[Vector2] = []
 @export var count := 3
+## Enemigos que atacan las casas (vacío = la mezcla por zona del nivel 1).
+@export var enemy_kinds: Array[String] = []
 
 
 func _ready() -> void:
@@ -23,5 +25,6 @@ func _ready() -> void:
 		var h: Node2D = HOUSE.instantiate()
 		h.name = "Casa%d" % i
 		h.set("house_id", i)
+		h.set("enemy_kinds", enemy_kinds)
 		h.position = spots[i]
 		add_child(h)

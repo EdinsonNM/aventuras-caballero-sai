@@ -71,34 +71,34 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p8lyb"]
 size = Vector2(7, 14)
 
-[node name="zombie" type="CharacterBody2D" unique_id=1378076367]
+[node name="zombie" type="CharacterBody2D" unique_id=2132647280]
 floor_snap_length = 4.0
 script = ExtResource("1_gl10n")
 chase_speed = 38.0
 max_hp = 2
 speed = 18.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=383239764]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=723702290]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_a0lpg")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=623498727]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=580739077]
 position = Vector2(0, -8)
 scale = Vector2(0.75, 0.75)
 sprite_frames = SubResource("SpriteFrames_i1x1v")
 animation = &"walk"
 autoplay = "walk"
 
-[node name="WallRay" type="RayCast2D" parent="." unique_id=1953837350]
+[node name="WallRay" type="RayCast2D" parent="." unique_id=2021929322]
 position = Vector2(0, -8)
 target_position = Vector2(7.5, 0)
 
-[node name="FloorRay" type="RayCast2D" parent="." unique_id=267633010]
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=1948443606]
 position = Vector2(6.5, -2)
 target_position = Vector2(0, 10)
 
-[node name="Hitbox" type="Area2D" parent="." unique_id=465622669]
+[node name="Hitbox" type="Area2D" parent="." unique_id=1372518258]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=2045322026]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1269208523]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_p8lyb")

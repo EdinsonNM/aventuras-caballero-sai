@@ -72,38 +72,38 @@ size = Vector2(8, 22)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xro8k"]
 size = Vector2(16, 18)
 
-[node name="skeleton" type="CharacterBody2D" unique_id=637827752]
+[node name="skeleton" type="CharacterBody2D" unique_id=162899061]
 floor_snap_length = 4.0
 script = ExtResource("1_5365w")
 max_hp = 3
 speed = 22.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=240850428]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=930430285]
 position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_038oa")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=936169736]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1491492528]
 position = Vector2(0, -14)
 sprite_frames = SubResource("SpriteFrames_pxfki")
 animation = &"walk"
 autoplay = "walk"
 
-[node name="WallRay" type="RayCast2D" parent="." unique_id=414531101]
+[node name="WallRay" type="RayCast2D" parent="." unique_id=1911923726]
 position = Vector2(0, -12)
 target_position = Vector2(8, 0)
 
-[node name="FloorRay" type="RayCast2D" parent="." unique_id=1681940443]
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=788125975]
 position = Vector2(7, -2)
 target_position = Vector2(0, 10)
 
-[node name="Hitbox" type="Area2D" parent="." unique_id=51946690]
+[node name="Hitbox" type="Area2D" parent="." unique_id=758028875]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1420149493]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1193756937]
 position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_quxur")
 
-[node name="AttackBox" type="Area2D" parent="." unique_id=493155901]
+[node name="AttackBox" type="Area2D" parent="." unique_id=1695621436]
 position = Vector2(14, -10)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackBox" unique_id=1267386555]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackBox" unique_id=2052282019]
 shape = SubResource("RectangleShape2D_xro8k")

@@ -12,6 +12,7 @@ const ENEMIES := {
 	"zombie": preload("res://scenes/enemies/zombie.tscn"),
 	"zombie_female": preload("res://scenes/enemies/zombie_female.tscn"),
 	"skeleton": preload("res://scenes/enemies/skeleton.tscn"),
+	"wolf": preload("res://scenes/enemies/wolf.tscn"),
 }
 ## Enemigos según la zona del nivel (x hasta la que vale cada grupo).
 const MIX := [
@@ -47,6 +48,8 @@ const RESIDENTS := {
 const SPACING := 20.0
 
 @export var house_id := 0
+## Si no está vacío, reemplaza la mezcla de enemigos por zona (otros niveles).
+@export var enemy_kinds: Array[String] = []
 @export var enemy_count := 4
 
 var enemies: Array = []
@@ -104,6 +107,8 @@ func _spawn_enemies() -> void:
 		if global_position.x < m.to:
 			kinds = m.kinds
 			break
+	if not enemy_kinds.is_empty():
+		kinds = enemy_kinds
 	var n := enemy_count + (1 if global_position.x > 8000.0 else 0)
 	for i in n:
 		var kind: String = kinds[rng.randi() % kinds.size()]

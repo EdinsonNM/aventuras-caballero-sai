@@ -1,0 +1,151 @@
+extends Node2D
+## Claro del árbol maldito: cuando Sai entra, se cierra un muro de piedra a
+## su espalda y despierta el Ent. Al vencerlo se abre el muro y aparece el
+## fragmento del Cristal del Alba. Muestra la barra de vida del jefe.
+
+const FRAGMENT := preload("res://scenes/fragment.tscn")
+const TILESET := preload("res://assets/sprites/forest/forest_tileset.png")
+
+@export var boss_path := NodePath("Ent")
+## Columna del muro (x local) y del fragmento.
+@export var wall_x := 0.0
+@export var trigger_x := 64.0
+@export var fragment_pos := Vector2(160, -40)
+@export var wall_height := 6
+
+var boss: Node2D
+var wall: StaticBody2D
+var started := false
+var bar_layer: CanvasLayer
+var bar: ProgressBar
+var bar_label: Label
+
+
+func _ready() -> void:
+	boss = get_node(boss_path)
+	boss.hp_changed.connect(_on_hp)
+	boss.phase_changed.connect(_on_phase)
+	boss.defeated.connect(_on_defeated)
+	_build_wall()
+	_build_bar()
+
+
+func _physics_process(_delta: float) -> void:
+	if started:
+		return
+	var p := get_tree().get_first_node_in_group("jugador") as Node2D
+	if p and p.global_position.x > global_position.x + trigger_x:
+		start_fight()
+
+
+func start_fight() -> void:
+	if started:
+		return
+	started = true
+	wall.position.y = 0.0
+	var cs: CollisionShape2D = wall.get_node("CollisionShape2D")
+	cs.set_deferred("disabled", false)
+	wall.visible = true
+	wall.position.y = wall_height * 16.0
+	var t := create_tween()
+	t.tween_property(wall, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Fx.shake(3.0, 0.4)
+	bar_layer.visible = true
+	boss.awaken()
+
+
+func _build_wall() -> void:
+	wall = StaticBody2D.new()
+	wall.name = "Muro"
+	wall.collision_layer = 1
+	wall.position = Vector2(wall_x, 0)
+	var cs := CollisionShape2D.new()
+	cs.name = "CollisionShape2D"
+	var r := RectangleShape2D.new()
+	r.size = Vector2(16, wall_height * 16)
+	cs.shape = r
+	cs.position = Vector2(0, -wall_height * 8.0)
+	cs.disabled = true
+	wall.add_child(cs)
+	for i in wall_height:
+		var s := Sprite2D.new()
+		var at := AtlasTexture.new()
+		at.atlas = TILESET
+		at.region = Rect2(8 * 16, (0 if i == wall_height - 1 else 1) * 16, 16, 16)
+		s.texture = at
+		s.position = Vector2(0, -8 - i * 16)
+		wall.add_child(s)
+	wall.visible = false
+	add_child(wall)
+
+
+func _build_bar() -> void:
+	bar_layer = CanvasLayer.new()
+	bar_layer.layer = 2
+	bar_layer.visible = false
+	add_child(bar_layer)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	box.anchor_left = 0.2
+	box.anchor_right = 0.8
+	box.anchor_top = 1.0
+	box.anchor_bottom = 1.0
+	box.offset_top = -86
+	box.offset_bottom = -24
+	box.add_theme_constant_override("separation", 6)
+	bar_layer.add_child(box)
+	bar_label = Label.new()
+	bar_label.text = "Ent Corrupto"
+	bar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar_label.add_theme_font_override("font", load("res://assets/fonts/PixelOperator8-Bold.ttf"))
+	bar_label.add_theme_font_size_override("font_size", 24)
+	bar_label.add_theme_color_override("font_color", Color(0.85, 1.0, 0.7))
+	bar_label.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.12))
+	bar_label.add_theme_constant_override("outline_size", 8)
+	box.add_child(bar_label)
+	bar = ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 22)
+	bar.show_percentage = false
+	bar.max_value = boss.max_hp
+	bar.value = boss.max_hp
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.1, 0.06, 0.14)
+	bg.border_color = Color(0.9, 0.85, 0.75)
+	bg.set_border_width_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.45, 0.85, 0.3)
+	fill.set_border_width_all(3)
+	fill.border_color = Color(0, 0, 0, 0)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fill)
+	box.add_child(bar)
+
+
+func _on_hp(hp: int, max_hp: int) -> void:
+	bar.max_value = max_hp
+	var t := create_tween()
+	t.tween_property(bar, "value", float(hp), 0.2)
+
+
+func _on_phase(_phase: int) -> void:
+	var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
+	fill.bg_color = Color(0.75, 0.35, 0.95)
+	bar_label.text = "Ent Corrupto ¡furioso!"
+
+
+func _on_defeated() -> void:
+	var t := create_tween()
+	t.tween_property(wall, "position:y", wall_height * 16.0, 0.6)
+	t.tween_callback(func():
+		wall.get_node("CollisionShape2D").set_deferred("disabled", true)
+		wall.visible = false)
+	bar_layer.visible = false
+	var frag: Node2D = FRAGMENT.instantiate()
+	frag.name = "Fragment"
+	frag.position = fragment_pos + Vector2(0, -40)
+	frag.modulate.a = 0.0
+	add_child(frag)
+	var ft := frag.create_tween().set_parallel()
+	ft.tween_property(frag, "position", fragment_pos, 1.0).set_trans(Tween.TRANS_SINE)
+	ft.tween_property(frag, "modulate:a", 1.0, 0.6)
+	Fx.puff(self, fragment_pos, Color(0.6, 0.95, 1.0))

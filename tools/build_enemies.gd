@@ -77,6 +77,36 @@ func _ready() -> void:
 	box.owner = s
 	bs.owner = s
 	_save(s, "skeleton")
+	# Bosque Marchito (ChatGPT): lobo, araña y fuego fatuo.
+	var wolf: Texture2D = load("res://assets/sprites/enemies/wolf.png")
+	var spider: Texture2D = load("res://assets/sprites/enemies/spider.png")
+	var wisp: Texture2D = load("res://assets/sprites/enemies/wisp.png")
+	f = SpriteFrames.new()
+	var wc := Vector2i(39, 20)
+	_add(f, "idle", wolf, wc, [[0, 0]], 1.0, true)
+	_add(f, "walk", wolf, wc, [[1, 0], [2, 0], [3, 0], [2, 0]], 7.0, true)
+	_add(f, "run", wolf, wc, [[1, 0], [2, 0], [3, 0]], 14.0, true)
+	_add(f, "windup", wolf, wc, [[4, 0]], 1.0, false)
+	_add(f, "lunge", wolf, wc, [[5, 0]], 1.0, false)
+	_save(_build("wolf", "res://scripts/enemies/wolf.gd", f, Vector2(22, 12), -10.0,
+		{"max_hp": 3, "speed": 26.0}), "wolf")
+
+	f = SpriteFrames.new()
+	var sc2 := Vector2i(28, 22)
+	_add(f, "idle", spider, sc2, [[0, 0], [2, 0]], 3.0, true)
+	_add(f, "walk", spider, sc2, [[1, 0], [2, 0]], 6.0, true)
+	_add(f, "attack", spider, sc2, [[3, 0]], 1.0, false)
+	var sp := _build("spider", "res://scripts/enemies/spider.gd", f, Vector2(14, 12), -11.0,
+		{"max_hp": 2})
+	sp.get_node("FloorRay").free()
+	_save(sp, "spider")
+
+	f = SpriteFrames.new()
+	_add(f, "walk", wisp, Vector2i(13, 15), [[0, 0], [1, 0], [2, 0], [3, 0]], 8.0, true)
+	var wi := _build("wisp", "res://scripts/enemies/wisp.gd", f, Vector2(10, 10), -7.0,
+		{"max_hp": 1})
+	wi.get_node("FloorRay").free()
+	_save(wi, "wisp")
 	print("enemigos generados")
 	get_tree().quit()
 
