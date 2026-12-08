@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/lever.gd" id="1_77l07"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p67in"]
+size = Vector2(14, 18)
+
+[node name="Lever" type="StaticBody2D" unique_id=1653307397]
+script = ExtResource("1_77l07")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=650554986]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_p67in")
+
+[node name="Stick" type="Node2D" parent="." unique_id=182633525]
+position = Vector2(0, -4)
+
+[node name="Rod" type="Polygon2D" parent="Stick" unique_id=1897212293]
+color = Color(0.5411765, 0.56078434, 0.6, 1)
+polygon = PackedVector2Array(-1, 0, 1, 0, 1, -12, -1, -12)
+
+[node name="Knob" type="Polygon2D" parent="Stick" unique_id=1269720750]
+color = Color(0.84705883, 0.22745098, 0.22745098, 1)
+polygon = PackedVector2Array(-3, -11, 3, -11, 3, -16, -3, -16)
+
+[node name="Base" type="Polygon2D" parent="." unique_id=2018146448]
+color = Color(0.3529412, 0.27450982, 0.21176471, 1)
+polygon = PackedVector2Array(-7, 0, 7, 0, 6, -5, -6, -5)
+
+[node name="Plate" type="Polygon2D" parent="." unique_id=2098495628]
+color = Color(0.8784314, 0.72156864, 0.2901961, 1)
+polygon = PackedVector2Array(-4, -5, 4, -5, 3, -7, -3, -7)

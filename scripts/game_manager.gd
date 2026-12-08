@@ -53,6 +53,9 @@ var fragments := 0
 const START_ABILITIES := ["double_jump", "dash"]
 var abilities := {"double_jump": true, "dash": true, "high_jump": false, "charged_attack": false}
 var checkpoint_position = null  # Vector2 o null
+## Cosas del nivel actual que ya pasaron (p. ej. el túnel secreto colapsado).
+## Se mantienen al reaparecer en un checkpoint y se borran al cambiar de nivel.
+var level_flags := {}
 
 var music: AudioStreamPlayer
 
@@ -87,6 +90,7 @@ func new_game() -> void:
 	for k in abilities.keys():
 		abilities[k] = k in START_ABILITIES
 	checkpoint_position = null
+	level_flags.clear()
 	show_story("intro", LEVELS[0].scene)
 
 
@@ -138,6 +142,7 @@ func lose_life() -> void:
 	if lives <= 0:
 		lives = MAX_LIVES
 		checkpoint_position = null
+		level_flags.clear()
 		show_story("game_over", LEVELS[current_level].scene)
 	else:
 		get_tree().reload_current_scene.call_deferred()
@@ -149,6 +154,7 @@ func complete_level() -> void:
 	if level.has("ability"):
 		abilities[level.ability] = true
 	checkpoint_position = null
+	level_flags.clear()
 	_coins_at_level_start = coins
 	current_level += 1
 	var next := TITLE_SCENE

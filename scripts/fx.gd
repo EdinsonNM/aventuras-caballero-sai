@@ -95,7 +95,7 @@ func debris(parent: Node, pos: Vector2, color: Color) -> void:
 
 
 ## Explosión: destello, fuego, humo y temblor de cámara.
-func explosion(parent: Node, pos: Vector2, radius := 40.0) -> void:
+func explosion(parent: Node, pos: Vector2, radius := 40.0, strong := true) -> void:
 	if parent == null:
 		return
 	var ring := Polygon2D.new()
@@ -115,5 +115,8 @@ func explosion(parent: Node, pos: Vector2, radius := 40.0) -> void:
 	_particles(parent, pos, Color(1, 0.6, 0.15), 28, radius * 5.0, 180.0, Vector2(0, 60), 3.0, 0.45)
 	_particles(parent, pos, Color(1, 0.95, 0.5), 14, radius * 3.0, 180.0, Vector2.ZERO, 2.0, 0.25)
 	_particles(parent, pos + Vector2(0, -6), Color(0.35, 0.32, 0.3, 0.8), 16, 50.0, 180.0, Vector2(0, -40), 4.0, 0.9)
-	shake(6.0, 0.35)
-	hitstop(0.06)
+	if strong:
+		shake(6.0, 0.35)
+		hitstop(0.06)
+	else:
+		shake(2.5, 0.2)
