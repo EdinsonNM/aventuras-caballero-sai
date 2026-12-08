@@ -4,11 +4,15 @@ extends Node
 
 signal coins_changed(value: int)
 signal lives_changed(value: int)
+signal health_changed(value: int, max_value: int)
 
 const MAX_LIVES := 3
+## Corazones de Sai dentro de cada vida.
+const MAX_HEALTH := 3
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const STORY_SCENE := "res://scenes/ui/story.tscn"
 
+## Páginas de historia: {"text", "image"} (la imagen es opcional).
 ## Cada nivel: escena, nombre, historia al terminarlo y habilidad que desbloquea.
 const LEVELS := [
 	{
@@ -21,25 +25,26 @@ const LEVELS := [
 
 const STORIES := {
 	"intro": [
-		"Hace mucho tiempo, el Cristal del Alba protegía el reino de Lumen con su luz.",
-		"Una noche, Morgrath el Nigromante rompió el cristal en cuatro fragmentos y los escondió por todo el reino.",
-		"Con su magia oscura despertó a los muertos y corrompió a las criaturas del bosque.",
-		"Sai, un joven caballero, juró recuperar los fragmentos y devolver la luz a Lumen.",
-		"Su viaje comienza en la Pradera de Lumen...",
+		{"text": "Hace mucho tiempo, el Cristal del Alba protegía el reino de Lumen con su luz.", "image": "res://assets/story/intro_01.png"},
+		{"text": "Una noche, Morgrath el Nigromante rompió el cristal en cuatro fragmentos y los escondió por todo el reino.", "image": "res://assets/story/intro_02.png"},
+		{"text": "Con su magia oscura despertó a los muertos y corrompió a las criaturas del bosque.", "image": "res://assets/story/intro_03.png"},
+		{"text": "Sai, un joven caballero, juró recuperar los fragmentos y devolver la luz a Lumen.", "image": "res://assets/story/intro_04.png"},
+		{"text": "Su viaje comienza en la Pradera de Lumen...", "image": "res://assets/story/intro_05.png"},
 	],
 	"after_level_01": [
-		"¡Sai encontró el primer fragmento del Cristal del Alba!",
-		"El fragmento brilla y llena a Sai de energía: ahora puede hacer DOBLE SALTO.",
-		"Pero el camino sigue hacia el Bosque Marchito, donde los muertos vigilan el segundo fragmento...",
-		"Continuará...",
+		{"text": "¡Sai encontró el primer fragmento del Cristal del Alba!", "image": "res://assets/story/after_01_a.png"},
+		{"text": "El fragmento brilla y llena a Sai de energía: ahora puede hacer DOBLE SALTO.", "image": "res://assets/story/after_01_b.png"},
+		{"text": "Pero el camino sigue hacia el Bosque Marchito, donde los muertos vigilan el segundo fragmento...", "image": "res://assets/story/after_01_c.png"},
+		{"text": "Continuará...", "image": "res://assets/story/after_01_c.png"},
 	],
 	"game_over": [
-		"Sai ha caído...",
-		"Pero un verdadero caballero nunca se rinde. ¡Inténtalo de nuevo!",
+		{"text": "Sai ha caído..."},
+		{"text": "Pero un verdadero caballero nunca se rinde. ¡Inténtalo de nuevo!"},
 	],
 }
 
 var lives := MAX_LIVES
+var health := MAX_HEALTH
 var coins := 0
 var current_level := 0
 var fragments := 0
@@ -69,6 +74,18 @@ func has_ability(ability: String) -> bool:
 
 func level_name() -> String:
 	return LEVELS[current_level].name
+
+
+func reset_health() -> void:
+	health = MAX_HEALTH
+	health_changed.emit(health, MAX_HEALTH)
+
+
+## Quita corazones y devuelve los que quedan.
+func damage(amount: int) -> int:
+	health = maxi(0, health - amount)
+	health_changed.emit(health, MAX_HEALTH)
+	return health
 
 
 func add_coin() -> void:

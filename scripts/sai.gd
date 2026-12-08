@@ -1,91 +1,470 @@
 extends CharacterBody2D
+## Sai, el caballero. Movimiento con aceleración, coyote time y jump buffer,
+## salto variable, doble salto (habilidad), dash, combo de 2 golpes, ataque
+## aéreo, pisotón, 3 corazones con retroceso e invencibilidad breve.
 
-const SPEED = 80.0
-const JUMP_VELOCITY = -300.0
+const RUN_SPEED := 95.0
+const ACCEL := 1000.0
+const AIR_ACCEL := 650.0
+const FRICTION := 1100.0
+const JUMP_VELOCITY := -300.0
+const JUMP_CUT := 0.45
+const MAX_FALL := 420.0
+const COYOTE_TIME := 0.1
+const JUMP_BUFFER_TIME := 0.12
+const DASH_SPEED := 240.0
+const DASH_TIME := 0.16
+const DASH_COOLDOWN := 0.45
+const INVULN_TIME := 1.2
+const HURT_TIME := 0.3
+## Distancia del centro del sprite a los pies (para el squash & stretch).
+const FEET := 8.25
 
-var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
-@onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var _frames: SpriteFrames = _animated_sprite.sprite_frames
+enum State { NORMAL, ATTACK, DASH, HURT, DEAD }
 
-var is_facing_right := true
-var is_attacking := false
+## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
+const ATTACKS := {
+	1: {"time": 0.24, "from": 0.03, "to": 0.16, "pos": Vector2(10, -3), "size": Vector2(16, 18), "lunge": 40.0, "damage": 1},
+	2: {"time": 0.30, "from": 0.05, "to": 0.20, "pos": Vector2(12, -2), "size": Vector2(22, 16), "lunge": 150.0, "damage": 2},
+	3: {"time": 0.26, "from": 0.02, "to": 0.20, "pos": Vector2(8, 4), "size": Vector2(22, 22), "lunge": 0.0, "damage": 1},
+}
+
+var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
+var state := State.NORMAL
+var facing := 1
+
+var coyote := 0.0
+var jump_buffer := 0.0
 var used_double_jump := false
+var jump_cut_done := false
+
+var dash_timer := 0.0
+var dash_cooldown := 0.0
+var air_dash_used := false
+var ghost_timer := 0.0
+
+var attack_step := 0
+var attack_timer := 0.0
+var combo_queued := false
+var hit_this_swing: Array = []
+
+var invuln := 0.0
+var hurt_timer := 0.0
+
+var squash := Vector2.ONE
+var was_on_floor := true
+var fall_speed := 0.0
+var run_dust_timer := 0.0
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var attack_area: Area2D = $AttackArea
+@onready var attack_shape: CollisionShape2D = get_node("AttackArea/attack-collision")
+@onready var base_scale: Vector2 = sprite.scale
+@onready var base_pos: Vector2 = sprite.position
+
+var sfx := {}
+
 
 func _ready() -> void:
 	add_to_group("jugador")
-	# Asegura que "peleando" no haga loop
-	if _frames.has_animation("peleando"):
-		_frames.set_animation_loop("peleando", false)
-	# Conecta el final de animación
-	_animated_sprite.animation_finished.connect(_on_animation_finished)
+	collision_layer = 2
+	collision_mask = 1
+	attack_area.collision_layer = 0
+	attack_area.collision_mask = 4
+	attack_area.monitoring = true
+	attack_shape.shape = attack_shape.shape.duplicate()
+	attack_shape.disabled = true
+	sprite.sprite_frames.set_animation_loop("peleando", false)
+	sprite.play("default")
+	_add_sfx("jump", "res://assets/sounds/jump.wav", -6.0)
+	_add_sfx("hurt", "res://assets/sounds/hurt.wav", 0.0)
+	_add_sfx("swing", "res://assets/sounds/tap.wav", -4.0)
+	_add_sfx("hit", "res://assets/sounds/explosion.wav", -12.0)
+	_add_sfx("dash", "res://assets/sounds/power_up.wav", -16.0)
 
-func updateAnimations(direction):
-	# Si está atacando, no cambiamos la animación de movimiento
-	if is_attacking:
-		return
-		
-	if not is_on_floor():
-		if velocity.y < 0:
-			_animated_sprite.play("saltando")
-		else:
-			_animated_sprite.play("cayendo")
+
+func _add_sfx(key: String, path: String, db: float) -> void:
+	var p := AudioStreamPlayer.new()
+	p.stream = load(path)
+	p.volume_db = db
+	add_child(p)
+	sfx[key] = p
+
+
+func _play(key: String, pitch := 1.0) -> void:
+	var p: AudioStreamPlayer = sfx.get(key)
+	if p:
+		p.pitch_scale = pitch * randf_range(0.95, 1.05)
+		p.play()
+
+
+func _physics_process(delta: float) -> void:
+	_tick_timers(delta)
+	match state:
+		State.NORMAL:
+			_state_normal(delta)
+		State.ATTACK:
+			_state_attack(delta)
+		State.DASH:
+			_state_dash(delta)
+		State.HURT:
+			_state_hurt(delta)
+		State.DEAD:
+			velocity.y = minf(velocity.y + gravity * delta, MAX_FALL)
+	if state != State.DEAD:
+		move_and_slide()
+		_after_move()
 	else:
-		if direction != 0:
-			_animated_sprite.play("caminando")
-		else:
-			_animated_sprite.play("default")
+		position += velocity * delta
+	_update_visuals(delta)
 
-func flip():
-	if (is_facing_right and velocity.x < 0) or (not is_facing_right and velocity.x > 0):
-		scale.x *= -1
-		is_facing_right = not is_facing_right
 
-func _physics_process(delta):
-	if not is_on_floor():
-		velocity.y += gravity * delta
-
+func _tick_timers(delta: float) -> void:
+	coyote = maxf(coyote - delta, 0.0)
+	jump_buffer = maxf(jump_buffer - delta, 0.0)
+	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
+	invuln = maxf(invuln - delta, 0.0)
 	if is_on_floor():
+		coyote = COYOTE_TIME
 		used_double_jump = false
-
+		air_dash_used = false
 	if Input.is_action_just_pressed("ui_accept"):
-		if is_on_floor():
-			velocity.y = JUMP_VELOCITY
-		elif GameManager.has_ability("double_jump") and not used_double_jump:
-			# Habilidad del primer fragmento del Cristal del Alba
-			used_double_jump = true
-			velocity.y = JUMP_VELOCITY
+		jump_buffer = JUMP_BUFFER_TIME
 
-	var direction = Input.get_axis("ui_left", "ui_right")
 
-	# ATACAR (solo si no estamos ya atacando)
-	if Input.is_action_just_pressed("attack") and not is_attacking:
-		is_attacking = true
-		$AttackArea.monitoring = true   # habilita el área
-		# NO detenemos la velocidad horizontal - permitimos movimiento durante ataque
-		_animated_sprite.play("peleando")
-		print("attacking..." )
-	
-	# Movimiento siempre activo, incluso durante ataque
-	if direction:
-		velocity.x = direction * SPEED
+# ====== ESTADOS ======
+
+func _state_normal(delta: float) -> void:
+	_apply_gravity(delta)
+	var dir := Input.get_axis("ui_left", "ui_right")
+	_run(dir, delta)
+	if dir != 0.0:
+		facing = 1 if dir > 0.0 else -1
+	_try_jump()
+	if Input.is_action_just_released("ui_accept") and velocity.y < 0.0 and not jump_cut_done:
+		velocity.y *= JUMP_CUT
+		jump_cut_done = true
+	if Input.is_action_just_pressed("dash"):
+		_try_dash()
+	elif Input.is_action_just_pressed("attack"):
+		_start_attack(1 if is_on_floor() else 3)
+	_update_animation()
+
+
+func _state_attack(delta: float) -> void:
+	attack_timer += delta
+	var data: Dictionary = ATTACKS[attack_step]
+	if attack_step == 3:
+		# En el aire Sai queda un instante suspendido.
+		velocity.y = minf(velocity.y + gravity * 0.45 * delta, MAX_FALL)
+		var dir := Input.get_axis("ui_left", "ui_right")
+		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, AIR_ACCEL * delta)
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
-	
-	# Flip siempre activo
-	flip()
-	
-	# Solo actualizamos animaciones si no está atacando
-	if not is_attacking:
-		updateAnimations(direction)
+		_apply_gravity(delta)
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.8 * delta)
+	if Input.is_action_just_pressed("attack") and attack_step == 1 and attack_timer > 0.06:
+		combo_queued = true
+	if Input.is_action_just_pressed("ui_accept") and (is_on_floor() or coyote > 0.0):
+		_end_attack()
+		_try_jump()
+		return
+	var active: bool = attack_timer >= data.from and attack_timer <= data.to
+	attack_shape.disabled = not active
+	if active:
+		_check_attack_hits(data)
+	if attack_timer >= data.time:
+		if combo_queued and is_on_floor():
+			_start_attack(2)
+		else:
+			_end_attack()
 
-	move_and_slide()
 
-func _on_animation_finished():
-	# Solo liberamos el estado si terminó "peleando"
-	if _animated_sprite.animation == "peleando":
-		is_attacking = false
-		$AttackArea.monitoring = false
-		print("end attack")
-		
-func is_attacking_now():
-	return is_attacking
+func _state_dash(delta: float) -> void:
+	dash_timer -= delta
+	velocity = Vector2(facing * DASH_SPEED, 0.0)
+	ghost_timer -= delta
+	if ghost_timer <= 0.0:
+		ghost_timer = 0.03
+		_spawn_ghost()
+	if dash_timer <= 0.0 or is_on_wall():
+		state = State.NORMAL
+		velocity.x = facing * RUN_SPEED
+
+
+func _state_hurt(delta: float) -> void:
+	hurt_timer -= delta
+	_apply_gravity(delta)
+	velocity.x = move_toward(velocity.x, 0.0, 300.0 * delta)
+	if hurt_timer <= 0.0:
+		state = State.NORMAL
+
+
+# ====== MOVIMIENTO ======
+
+func _apply_gravity(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y = minf(velocity.y + gravity * delta, MAX_FALL)
+
+
+func _run(dir: float, delta: float) -> void:
+	var accel := ACCEL if is_on_floor() else AIR_ACCEL
+	if dir != 0.0:
+		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, accel * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, (FRICTION if is_on_floor() else AIR_ACCEL) * delta)
+
+
+func _try_jump() -> void:
+	if jump_buffer <= 0.0:
+		return
+	if coyote > 0.0:
+		_jump()
+	elif GameManager.has_ability("double_jump") and not used_double_jump:
+		# Habilidad del primer fragmento del Cristal del Alba.
+		used_double_jump = true
+		_jump()
+		Fx.puff(get_parent(), global_position + Vector2(0, FEET), Color(0.6, 0.95, 1.0))
+
+
+func _jump() -> void:
+	velocity.y = JUMP_VELOCITY
+	jump_buffer = 0.0
+	coyote = 0.0
+	jump_cut_done = false
+	squash = Vector2(0.7, 1.35)
+	_play("jump")
+	if is_on_floor():
+		Fx.dust(get_parent(), global_position + Vector2(0, FEET), 5)
+
+
+func _try_dash() -> void:
+	if dash_cooldown > 0.0:
+		return
+	if not is_on_floor():
+		if air_dash_used:
+			return
+		air_dash_used = true
+	state = State.DASH
+	dash_timer = DASH_TIME
+	dash_cooldown = DASH_COOLDOWN
+	ghost_timer = 0.0
+	squash = Vector2(1.4, 0.75)
+	sprite.play("caminando")
+	sprite.pause()
+	_play("dash", 1.6)
+	if is_on_floor():
+		Fx.dust(get_parent(), global_position + Vector2(-facing * 4, FEET), 6)
+
+
+func _after_move() -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not was_on_floor:
+		# Aterrizaje: aplastado proporcional a la velocidad de caída.
+		var k := clampf(fall_speed / 400.0, 0.15, 1.0)
+		squash = Vector2(1.0 + 0.4 * k, 1.0 - 0.35 * k)
+		if fall_speed > 120.0:
+			Fx.dust(get_parent(), global_position + Vector2(0, FEET), 8)
+	if on_floor and absf(velocity.x) > 60.0 and state == State.NORMAL:
+		run_dust_timer -= get_physics_process_delta_time()
+		if run_dust_timer <= 0.0:
+			run_dust_timer = 0.2
+			Fx.dust(get_parent(), global_position + Vector2(-facing * 3, FEET), 2)
+	fall_speed = velocity.y if not on_floor else 0.0
+	was_on_floor = on_floor
+
+
+# ====== ATAQUE ======
+
+func _start_attack(step: int) -> void:
+	state = State.ATTACK
+	attack_step = step
+	attack_timer = 0.0
+	combo_queued = false
+	hit_this_swing.clear()
+	var data: Dictionary = ATTACKS[step]
+	var rect: RectangleShape2D = attack_shape.shape
+	rect.size = data.size
+	attack_shape.position = data.pos
+	attack_shape.disabled = true
+	attack_area.scale.x = facing
+	if data.lunge > 0.0 and is_on_floor():
+		velocity.x = facing * data.lunge
+	sprite.speed_scale = 1.0 if step != 2 else 1.3
+	sprite.play("peleando")
+	sprite.frame = 0
+	_play("swing", 1.0 + 0.2 * (step - 1))
+	_spawn_slash(step)
+	if step == 2:
+		squash = Vector2(1.25, 0.85)
+
+
+func _end_attack() -> void:
+	state = State.NORMAL
+	attack_step = 0
+	attack_shape.disabled = true
+	sprite.speed_scale = 1.0
+	sprite.rotation = 0.0
+
+
+func _check_attack_hits(data: Dictionary) -> void:
+	var hit_any := false
+	for body in attack_area.get_overlapping_bodies():
+		if body in hit_this_swing or not body.has_method("take_damage"):
+			continue
+		if body.get("dead"):
+			continue
+		hit_this_swing.append(body)
+		body.take_damage(data.damage, global_position)
+		hit_any = true
+	if hit_any:
+		_play("hit", 1.4)
+		Fx.hitstop(0.05 if attack_step != 2 else 0.08)
+		Fx.shake(1.5 if attack_step != 2 else 3.0, 0.12)
+		if attack_step == 3:
+			# Rebote al golpear en el aire.
+			velocity.y = -200.0
+			used_double_jump = false
+			air_dash_used = false
+
+
+## Arco blanco que dibuja el corte de la espada.
+func _spawn_slash(step: int) -> void:
+	var arc := Polygon2D.new()
+	var pts := PackedVector2Array()
+	var r_out := 13.0 if step != 2 else 16.0
+	var r_in := r_out - 4.0
+	var a0 := -1.3
+	var a1 := 1.0
+	if step == 2:
+		a0 = -0.5
+		a1 = 0.6
+	elif step == 3:
+		a0 = -0.6
+		a1 = 1.8
+	var n := 8
+	for i in n + 1:
+		var a := lerpf(a0, a1, float(i) / n)
+		pts.append(Vector2(cos(a), sin(a)) * r_out)
+	for i in range(n, -1, -1):
+		var a := lerpf(a0, a1, float(i) / n)
+		pts.append(Vector2(cos(a), sin(a)) * r_in * (0.6 if i == 0 or i == n else 1.0))
+	arc.polygon = pts
+	arc.color = Color(1, 1, 1, 0.85) if step != 2 else Color(1, 0.95, 0.7, 0.9)
+	arc.position = Vector2(2 * facing, -2)
+	arc.scale = Vector2(facing, 1)
+	arc.z_index = 6
+	add_child(arc)
+	var t := arc.create_tween().set_parallel()
+	t.tween_property(arc, "scale", Vector2(facing * 1.25, 1.25), 0.14)
+	t.tween_property(arc, "modulate:a", 0.0, 0.16)
+	t.chain().tween_callback(arc.queue_free)
+
+
+func _spawn_ghost() -> void:
+	var g := Sprite2D.new()
+	g.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	g.flip_h = sprite.flip_h
+	g.global_position = sprite.global_position
+	g.scale = sprite.scale
+	g.modulate = Color(0.55, 0.85, 1.0, 0.6)
+	g.z_index = 4
+	get_parent().add_child(g)
+	var t := g.create_tween()
+	t.tween_property(g, "modulate:a", 0.0, 0.2)
+	t.tween_callback(g.queue_free)
+
+
+# ====== DAÑO ======
+
+func is_attacking_now() -> bool:
+	return state == State.ATTACK
+
+
+func take_hit(amount: int, from_pos: Vector2) -> void:
+	if invuln > 0.0 or state == State.DEAD or state == State.DASH:
+		return
+	_end_attack()
+	var left := GameManager.damage(amount)
+	_play("hurt")
+	Fx.shake(3.0, 0.2)
+	Fx.hitstop(0.08)
+	Fx.flash(sprite, Color(3, 0.6, 0.6), 0.25)
+	if left <= 0:
+		die()
+		return
+	state = State.HURT
+	hurt_timer = HURT_TIME
+	invuln = INVULN_TIME
+	var push := signf(global_position.x - from_pos.x)
+	if push == 0.0:
+		push = -facing
+	velocity = Vector2(push * 160.0, -170.0)
+
+
+## Rebote al pisar un enemigo.
+func bounce() -> void:
+	velocity.y = -230.0
+	used_double_jump = false
+	air_dash_used = false
+	squash = Vector2(0.75, 1.3)
+	Fx.hitstop(0.04)
+
+
+func die() -> void:
+	if state == State.DEAD:
+		return
+	state = State.DEAD
+	invuln = 0.0
+	velocity = Vector2(0, -220)
+	$CollisionShape2D.set_deferred("disabled", true)
+	sprite.play("cayendo")
+	var t := create_tween()
+	t.tween_property(sprite, "rotation", facing * -PI, 0.6)
+	await get_tree().create_timer(1.1).timeout
+	GameManager.lose_life()
+
+
+## Caer al vacío quita una vida completa.
+func fall_death() -> void:
+	if state == State.DEAD:
+		return
+	state = State.DEAD
+	velocity = Vector2.ZERO
+	_play("hurt")
+	Fx.shake(2.0, 0.2)
+	await get_tree().create_timer(0.6).timeout
+	GameManager.lose_life()
+
+
+# ====== VISUALES ======
+
+func _update_animation() -> void:
+	if is_on_floor():
+		if absf(velocity.x) > 8.0:
+			sprite.play("caminando")
+			sprite.speed_scale = clampf(absf(velocity.x) / RUN_SPEED, 0.5, 1.2)
+		else:
+			sprite.play("default")
+			sprite.speed_scale = 1.0
+	else:
+		sprite.speed_scale = 1.0
+		if velocity.y < 0.0:
+			sprite.play("saltando")
+		else:
+			sprite.play("cayendo")
+
+
+func _update_visuals(delta: float) -> void:
+	sprite.flip_h = facing < 0
+	squash = squash.lerp(Vector2.ONE, minf(1.0, 14.0 * delta))
+	sprite.scale = base_scale * squash
+	sprite.position = base_pos + Vector2(0, FEET * (1.0 - squash.y))
+	if state == State.ATTACK and attack_step == 3:
+		sprite.rotation = facing * 0.25
+	elif state != State.DEAD:
+		sprite.rotation = 0.0
+	# Parpadeo durante la invencibilidad.
+	if invuln > 0.0:
+		sprite.modulate.a = 0.35 if int(invuln * 16.0) % 2 == 0 else 1.0
+	else:
+		sprite.modulate.a = 1.0

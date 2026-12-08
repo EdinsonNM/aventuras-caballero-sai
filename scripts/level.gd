@@ -5,5 +5,6 @@ extends Node2D
 
 
 func _ready() -> void:
+	GameManager.reset_health()
 	if GameManager.checkpoint_position != null:
 		player.global_position = GameManager.checkpoint_position
