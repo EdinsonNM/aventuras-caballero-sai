@@ -57,5 +57,7 @@ func _key(img: Image) -> void:
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
 			var d := absf(c.r - bg.r) + absf(c.g - bg.g) + absf(c.b - bg.b)
-			if d < 0.3 or (c.r > 0.85 and c.b > 0.8 and c.g < 0.3):
+			# KEY_SOFT=1: solo el color del fondo (para dibujos con mucho violeta).
+			var strong := c.r > 0.85 and c.b > 0.8 and c.g < 0.3 and not OS.has_environment("KEY_SOFT")
+			if d < (0.22 if OS.has_environment("KEY_SOFT") else 0.3) or strong:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))

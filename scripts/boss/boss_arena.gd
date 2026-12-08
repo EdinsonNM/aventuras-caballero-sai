@@ -12,6 +12,9 @@ const TILESET := preload("res://assets/sprites/forest/forest_tileset.png")
 @export var trigger_x := 64.0
 @export var fragment_pos := Vector2(160, -40)
 @export var wall_height := 6
+@export var boss_name := "Ent Corrupto"
+## Hoja de tiles para el muro (por defecto la del bosque).
+@export var wall_tileset: Texture2D
 
 var boss: Node2D
 var wall: StaticBody2D
@@ -70,7 +73,7 @@ func _build_wall() -> void:
 	for i in wall_height:
 		var s := Sprite2D.new()
 		var at := AtlasTexture.new()
-		at.atlas = TILESET
+		at.atlas = wall_tileset if wall_tileset else TILESET
 		at.region = Rect2(8 * 16, (0 if i == wall_height - 1 else 1) * 16, 16, 16)
 		s.texture = at
 		s.position = Vector2(0, -8 - i * 16)
@@ -95,7 +98,7 @@ func _build_bar() -> void:
 	box.add_theme_constant_override("separation", 6)
 	bar_layer.add_child(box)
 	bar_label = Label.new()
-	bar_label.text = "Ent Corrupto"
+	bar_label.text = boss_name
 	bar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar_label.add_theme_font_override("font", load("res://assets/fonts/PixelOperator8-Bold.ttf"))
 	bar_label.add_theme_font_size_override("font_size", 24)
@@ -127,10 +130,10 @@ func _on_hp(hp: int, max_hp: int) -> void:
 	t.tween_property(bar, "value", float(hp), 0.2)
 
 
-func _on_phase(_phase: int) -> void:
+func _on_phase(phase: int) -> void:
 	var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
-	fill.bg_color = Color(0.75, 0.35, 0.95)
-	bar_label.text = "Ent Corrupto ¡furioso!"
+	fill.bg_color = Color(0.75, 0.35, 0.95) if phase == 2 else Color(0.95, 0.3, 0.45)
+	bar_label.text = boss_name + (" ¡furioso!" if phase == 2 else " ¡desatado!")
 
 
 func _on_defeated() -> void:

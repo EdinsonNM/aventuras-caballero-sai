@@ -107,6 +107,38 @@ func _ready() -> void:
 		{"max_hp": 1})
 	wi.get_node("FloorRay").free()
 	_save(wi, "wisp")
+	# Cuevas Púrpura (ChatGPT): gólem de cristal, gusano de roca y bicho de cristal.
+	var golem: Texture2D = load("res://assets/sprites/enemies/golem.png")
+	var worm: Texture2D = load("res://assets/sprites/enemies/worm.png")
+	var bug: Texture2D = load("res://assets/sprites/enemies/crystal_bug.png")
+	f = SpriteFrames.new()
+	var gc := Vector2i(44, 30)
+	_add(f, "idle", golem, gc, [[0, 0]], 1.0, true)
+	_add(f, "walk", golem, gc, [[1, 0], [2, 0], [3, 0], [2, 0]], 5.0, true)
+	_add(f, "windup", golem, gc, [[4, 0]], 1.0, false)
+	_add(f, "smash", golem, gc, [[5, 0]], 1.0, false)
+	_save(_build("golem", "res://scripts/enemies/golem.gd", f, Vector2(22, 26), -15.0,
+		{"max_hp": 4, "speed": 14.0, "stompable": false}), "golem")
+
+	f = SpriteFrames.new()
+	var wmc := Vector2i(50, 26)
+	_add(f, "hidden", worm, wmc, [[0, 0]], 1.0, true)
+	_add(f, "rise", worm, wmc, [[1, 0], [2, 0]], 6.0, false)
+	_add(f, "bite", worm, wmc, [[2, 0], [3, 0]], 5.0, true)
+	_add(f, "sink", worm, wmc, [[1, 0], [0, 0]], 6.0, false)
+	_add(f, "walk", worm, wmc, [[0, 0]], 1.0, true)
+	var wm := _build("worm", "res://scripts/enemies/worm.gd", f, Vector2(16, 22), -13.0,
+		{"max_hp": 2, "speed": 0.0})
+	wm.get_node("FloorRay").free()
+	_save(wm, "worm")
+
+	f = SpriteFrames.new()
+	var bc := Vector2i(24, 16)
+	_add(f, "walk", bug, bc, [[0, 0], [1, 0]], 6.0, true)
+	_add(f, "curl", bug, bc, [[2, 0]], 1.0, false)
+	_add(f, "ball", bug, bc, [[3, 0]], 1.0, true)
+	_save(_build("crystal_bug", "res://scripts/enemies/crystal_bug.gd", f, Vector2(14, 11), -8.0,
+		{"max_hp": 2, "speed": 20.0}), "crystal_bug")
 	print("enemigos generados")
 	get_tree().quit()
 
