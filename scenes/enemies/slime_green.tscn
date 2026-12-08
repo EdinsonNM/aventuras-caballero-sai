@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1_sarh6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_green.png" id="2_0rhbn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wmdco"]
+size = Vector2(12, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rbxej"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bawvr"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_excjk"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4kiwh"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80bgf"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(0, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lydve"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(24, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4i5iu"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(48, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wh6x8"]
+atlas = ExtResource("2_0rhbn")
+region = Rect2(72, 24, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_i7l2o"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rbxej")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bawvr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_excjk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4kiwh")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_80bgf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lydve")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4i5iu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wh6x8")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nwhoj"]
+size = Vector2(10, 7)
+
+[node name="slime_green" type="CharacterBody2D" unique_id=1404881567]
+floor_snap_length = 4.0
+script = ExtResource("1_sarh6")
+speed = 25.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1874087672]
+position = Vector2(0, -4.5)
+shape = SubResource("RectangleShape2D_wmdco")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1594330254]
+position = Vector2(0, -12)
+sprite_frames = SubResource("SpriteFrames_i7l2o")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=689349909]
+position = Vector2(0, -4.5)
+target_position = Vector2(9, 0)
+
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=517831217]
+position = Vector2(8, -2)
+target_position = Vector2(0, 10)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1860069086]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=831852546]
+position = Vector2(0, -4.5)
+shape = SubResource("RectangleShape2D_nwhoj")

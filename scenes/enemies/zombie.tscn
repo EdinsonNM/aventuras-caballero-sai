@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/chaser.gd" id="1_gl10n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/zombie.png" id="2_rdvt3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a0lpg"]
+size = Vector2(9, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bgxja"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(0, 90, 48, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_irn3l"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(0, 90, 48, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p4ex4"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(48, 90, 48, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7s1wu"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(96, 90, 48, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1m5pk"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(144, 90, 48, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i8kx7"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(192, 90, 48, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xb2l8"]
+atlas = ExtResource("2_rdvt3")
+region = Rect2(0, 120, 48, 30)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_i1x1v"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bgxja")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_irn3l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p4ex4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7s1wu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1m5pk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i8kx7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xb2l8")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p8lyb"]
+size = Vector2(7, 14)
+
+[node name="zombie" type="CharacterBody2D" unique_id=1378076367]
+floor_snap_length = 4.0
+script = ExtResource("1_gl10n")
+chase_speed = 38.0
+max_hp = 2
+speed = 18.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=383239764]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_a0lpg")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=623498727]
+position = Vector2(0, -8)
+scale = Vector2(0.75, 0.75)
+sprite_frames = SubResource("SpriteFrames_i1x1v")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=1953837350]
+position = Vector2(0, -8)
+target_position = Vector2(7.5, 0)
+
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=267633010]
+position = Vector2(6.5, -2)
+target_position = Vector2(0, 10)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=465622669]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=2045322026]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_p8lyb")

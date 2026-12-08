@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/skeleton.gd" id="1_5365w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/skeleton.png" id="2_esykl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_038oa"]
+size = Vector2(10, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mw36"]
+atlas = ExtResource("2_esykl")
+region = Rect2(185, 0, 37, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0h66"]
+atlas = ExtResource("2_esykl")
+region = Rect2(0, 0, 37, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ucyf"]
+atlas = ExtResource("2_esykl")
+region = Rect2(37, 0, 37, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vncds"]
+atlas = ExtResource("2_esykl")
+region = Rect2(74, 0, 37, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmy85"]
+atlas = ExtResource("2_esykl")
+region = Rect2(111, 0, 37, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2t5sy"]
+atlas = ExtResource("2_esykl")
+region = Rect2(148, 0, 37, 30)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pxfki"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3mw36")
+}],
+"loop": 0,
+"name": &"slash",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0h66")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ucyf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vncds")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmy85")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2t5sy")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_quxur"]
+size = Vector2(8, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xro8k"]
+size = Vector2(16, 18)
+
+[node name="skeleton" type="CharacterBody2D" unique_id=637827752]
+floor_snap_length = 4.0
+script = ExtResource("1_5365w")
+max_hp = 3
+speed = 22.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=240850428]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_038oa")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=936169736]
+position = Vector2(0, -14)
+sprite_frames = SubResource("SpriteFrames_pxfki")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=414531101]
+position = Vector2(0, -12)
+target_position = Vector2(8, 0)
+
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=1681940443]
+position = Vector2(7, -2)
+target_position = Vector2(0, 10)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=51946690]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1420149493]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_quxur")
+
+[node name="AttackBox" type="Area2D" parent="." unique_id=493155901]
+position = Vector2(14, -10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackBox" unique_id=1267386555]
+shape = SubResource("RectangleShape2D_xro8k")
