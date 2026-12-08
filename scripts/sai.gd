@@ -220,14 +220,14 @@ func _try_jump() -> void:
 	if coyote > 0.0:
 		_jump()
 	elif GameManager.has_ability("double_jump") and not used_double_jump:
-		# Habilidad del primer fragmento del Cristal del Alba.
 		used_double_jump = true
 		_jump()
 		Fx.puff(get_parent(), global_position + Vector2(0, FEET), Color(0.6, 0.95, 1.0))
 
 
 func _jump() -> void:
-	velocity.y = JUMP_VELOCITY
+	# Habilidad del primer fragmento del Cristal del Alba: salto más alto.
+	velocity.y = JUMP_VELOCITY * (1.15 if GameManager.has_ability("high_jump") else 1.0)
 	jump_buffer = 0.0
 	coyote = 0.0
 	jump_cut_done = false

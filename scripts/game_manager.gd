@@ -18,7 +18,7 @@ const LEVELS := [
 	{
 		"scene": "res://scenes/levels/level_01.tscn",
 		"name": "Pradera de Lumen",
-		"ability": "double_jump",
+		"ability": "high_jump",
 		"story_after": "after_level_01",
 	},
 ]
@@ -33,7 +33,7 @@ const STORIES := {
 	],
 	"after_level_01": [
 		{"text": "¡Sai encontró el primer fragmento del Cristal del Alba!", "image": "res://assets/story/after_01_a.png"},
-		{"text": "El fragmento brilla y llena a Sai de energía: ahora puede hacer DOBLE SALTO.", "image": "res://assets/story/after_01_b.png"},
+		{"text": "El fragmento brilla y llena a Sai de energía: ahora salta MÁS ALTO.", "image": "res://assets/story/after_01_b.png"},
 		{"text": "Pero el camino sigue hacia el Bosque Marchito, donde los muertos vigilan el segundo fragmento...", "image": "res://assets/story/after_01_c.png"},
 		{"text": "Continuará...", "image": "res://assets/story/after_01_c.png"},
 	],
@@ -48,7 +48,10 @@ var health := MAX_HEALTH
 var coins := 0
 var current_level := 0
 var fragments := 0
-var abilities := {"double_jump": false, "dash": false, "charged_attack": false}
+## El doble salto y el dash se tienen desde el principio; cada fragmento da
+## una habilidad nueva.
+const START_ABILITIES := ["double_jump", "dash"]
+var abilities := {"double_jump": true, "dash": true, "high_jump": false, "charged_attack": false}
 var checkpoint_position = null  # Vector2 o null
 
 var music: AudioStreamPlayer
@@ -82,7 +85,7 @@ func new_game() -> void:
 	current_level = 0
 	fragments = 0
 	for k in abilities.keys():
-		abilities[k] = false
+		abilities[k] = k in START_ABILITIES
 	checkpoint_position = null
 	show_story("intro", LEVELS[0].scene)
 
