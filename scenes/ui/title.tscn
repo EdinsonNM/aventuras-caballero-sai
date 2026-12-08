@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/title.gd" id="1_title"]
 [ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="2_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8.ttf" id="3_font"]
-[ext_resource type="AudioStream" path="res://assets/music/time_for_adventure.mp3" id="4_music"]
+[ext_resource type="Texture2D" path="res://assets/story/intro_01.png" id="4_bg"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -23,6 +23,27 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.431373, 0.682353, 0.87451, 1)
 
+[node name="Art" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.1, 0.45)
+
 [node name="Box" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -36,9 +57,9 @@ theme_override_constants/separation = 24
 [node name="Title" type="Label" parent="Box"]
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.2, 1)
-theme_override_constants/outline_size = 10
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("2_bold")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 56
 text = "Aventura del
 Caballero Sai"
 horizontal_alignment = 1
@@ -46,19 +67,17 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="Box"]
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.2, 1)
-theme_override_constants/outline_size = 6
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 24
 text = "El Cristal del Alba"
 horizontal_alignment = 1
 
 [node name="Start" type="Label" parent="Box"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.2, 1)
+theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 24
 text = "Pulsa ENTER para empezar"
 horizontal_alignment = 1
-
-[node name="Music" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_music")
-autoplay = true

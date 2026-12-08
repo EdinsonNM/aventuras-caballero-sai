@@ -1,9 +1,10 @@
 extends Control
-## Muestra páginas de historia (ilustración arriba, texto debajo).
+## Muestra páginas de historia: ilustración a pantalla completa y el texto
+## sobre una franja oscura abajo.
 ## Enter/Espacio avanza; si el texto aún se escribe, lo completa.
 
 @onready var image_rect: TextureRect = $Image
-@onready var frame: Panel = $Frame
+@onready var band: TextureRect = $Band
 @onready var text_label: Label = $Text
 @onready var hint_label: Label = $Hint
 var pages: Array = []
@@ -57,6 +58,14 @@ func _show_page() -> void:
 func _set_image(path: String) -> void:
 	current_image = path
 	image_rect.texture = load(path) if path != "" else null
-	frame.visible = image_rect.texture != null
-	# Sin imagen, el texto ocupa el centro de la pantalla.
-	text_label.offset_top = 470.0 if image_rect.texture else 60.0
+	var has_image := image_rect.texture != null
+	band.visible = has_image
+	# Con imagen, el texto va en la franja de abajo; sin ella, al centro.
+	if has_image:
+		text_label.anchor_top = 1.0
+		text_label.offset_top = -170.0
+		text_label.offset_bottom = -40.0
+	else:
+		text_label.anchor_top = 0.0
+		text_label.offset_top = 60.0
+		text_label.offset_bottom = -56.0
