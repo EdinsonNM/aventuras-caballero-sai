@@ -11,16 +11,16 @@ colors = PackedColorArray(1, 0.95, 0.4, 1, 0.8, 0.15, 0.05, 0, 1, 0.55, 0.1, 1)
 offsets = PackedFloat32Array(0, 1, 0.45)
 colors = PackedColorArray(0.35, 0.33, 0.32, 0.7, 0.6, 0.6, 0.6, 0, 0.5, 0.5, 0.5, 0.4)
 
-[node name="VillageHouse" type="Node2D" unique_id=1057913598]
+[node name="VillageHouse" type="Node2D" unique_id=187643212]
 script = ExtResource("1_ypnju")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=389288956]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1217397842]
 z_index = -1
 texture = ExtResource("2_ktno1")
 offset = Vector2(0, -26)
 hframes = 2
 
-[node name="Fire" type="CPUParticles2D" parent="." unique_id=258971824]
+[node name="Fire" type="CPUParticles2D" parent="." unique_id=119949108]
 z_index = 1
 position = Vector2(0, -43.68)
 amount = 36
@@ -36,7 +36,7 @@ scale_amount_min = 2.0
 scale_amount_max = 3.5
 color_ramp = SubResource("Gradient_6t7n4")
 
-[node name="Smoke" type="CPUParticles2D" parent="." unique_id=891504848]
+[node name="Smoke" type="CPUParticles2D" parent="." unique_id=1649586417]
 z_index = 1
 position = Vector2(0, -53.2)
 amount = 14
@@ -52,5 +52,5 @@ scale_amount_min = 3.0
 scale_amount_max = 5.0
 color_ramp = SubResource("Gradient_5waqn")
 
-[node name="Door" type="Marker2D" parent="." unique_id=402815102]
+[node name="Door" type="Marker2D" parent="." unique_id=70826875]
 position = Vector2(-13, 0)

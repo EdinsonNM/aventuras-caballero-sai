@@ -23,6 +23,29 @@ const MIX := [
 ## Distancia a la que los enemigos dejan la casa y van a por Sai.
 @export var engage_distance := 150.0
 
+## Quién vive en cada casa: familia (padre, madre y 1-2 hijas), señora sola
+## o viejito. Se elige al azar y se guarda en GameManager.level_flags.
+const RESIDENTS := {
+	"familia": {"speaker": "man", "others": ["woman", "girl"], "coins": 10, "lines": [
+		"¡Gracias por salvar a nuestra familia!",
+		"¡Nuestras hijas están a salvo gracias a ti!",
+		"¡Toda la familia te lo agradece, Sai!",
+	]},
+	"senora": {"speaker": "lady", "others": [], "coins": 8, "lines": [
+		"¡Ay, qué susto! Gracias, caballero.",
+		"¡Eres muy valiente, Sai! Toma esto.",
+		"¡Mi casita está a salvo! Gracias.",
+	]},
+	"viejito": {"speaker": "oldman", "others": [], "coins": 8, "lines": [
+		"En mis tiempos... ¡gracias, joven caballero!",
+		"Estos huesos ya no pelean. ¡Gracias, Sai!",
+		"¡Toma, muchacho, te lo has ganado!",
+	]},
+}
+
+## Separación entre aldeanos en la fila (px).
+const SPACING := 20.0
+
 @export var house_id := 0
 @export var enemy_count := 4
 
@@ -38,12 +61,35 @@ var _bump := 0.8
 
 
 func _ready() -> void:
+	_clear_yard.call_deferred()
 	if GameManager.level_flags.get(flag_key(), false):
 		_set_saved_look()
 		_spawn_villager(false)
 		return
 	sprite.frame = 1
 	_spawn_enemies()
+
+
+## Los enemigos sueltos del nivel no deben quedarse junto a la casa: taparían
+## a los aldeanos cuando salgan.
+func _clear_yard(puff := false) -> void:
+	var group := get_tree().current_scene.get_node_or_null("enemigos") if get_tree().current_scene else null
+	if group == null:
+		group = owner.get_node_or_null("enemigos") if owner else null
+	if group == null:
+		var p := get_parent()
+		while p and group == null:
+			group = p.get_node_or_null("enemigos")
+			p = p.get_parent()
+	if group == null:
+		return
+	for e in group.get_children():
+		if e is Node2D:
+			var d: Vector2 = (e as Node2D).global_position - global_position
+			if absf(d.x) < 360.0 and absf(d.y) < 160.0:
+				if puff:
+					Fx.puff(get_parent(), (e as Node2D).global_position - get_parent().global_position + Vector2(0, -8), Color(0.85, 0.85, 0.85))
+				e.queue_free()
 
 
 func flag_key() -> String:
@@ -130,10 +176,18 @@ func _rescue() -> void:
 	fire.emitting = false
 	smoke.emitting = false
 	Fx.puff(self, Vector2(0, -36), Color(0.85, 0.85, 0.85))
+	_clear_yard(true)
 	sprite.frame = 0
 	rescued.emit()
 	await get_tree().create_timer(0.6).timeout
 	_spawn_villager(true)
+
+
+func resident_type() -> String:
+	var key := "casa_tipo_%d" % house_id
+	if not GameManager.level_flags.has(key):
+		GameManager.level_flags[key] = RESIDENTS.keys().pick_random()
+	return GameManager.level_flags[key]
 
 
 func _set_saved_look() -> void:
@@ -144,9 +198,46 @@ func _set_saved_look() -> void:
 
 
 func _spawn_villager(thank: bool) -> void:
-	var v: Node2D = VILLAGER.instantiate()
-	v.position = door.position
-	v.set("home_x", global_position.x + door.position.x)
-	add_child(v)
-	if thank:
-		v.thank()
+	var r: Dictionary = RESIDENTS[resident_type()]
+	var kinds: Array = [r.speaker] + r.others
+	# Familia: a veces con dos hijas.
+	if resident_type() == "familia" and (house_id % 2 == 1):
+		kinds.append("girl")
+	# Salen por la puerta y se ponen en fila hacia el lado de Sai, separados
+	# para que no se tapen entre ellos.
+	var sai := get_tree().get_first_node_in_group("jugador") as Node2D
+	var door_x := global_position.x + door.position.x
+	var dir := -1.0
+	if sai and sai.global_position.x > global_position.x:
+		dir = 1.0
+	var lead_x := door_x + dir * 34.0
+	if sai and absf(sai.global_position.x - door_x) < 60.0:
+		lead_x = door_x + dir * 20.0
+	var people := []
+	var xs := []
+	for i in kinds.size():
+		var v: Node2D = VILLAGER.instantiate()
+		v.name = "Aldeano%d" % i
+		v.set("kind", kinds[i])
+		var x := lead_x - dir * SPACING * i
+		xs.append(x)
+		v.position = (door.position + Vector2(-dir * 4.0 * i, 0)) if thank else Vector2(x - global_position.x, 0)
+		add_child(v)
+		people.append(v)
+	if not thank:
+		return
+	var gmin: float = xs.min() - 12.0
+	var gmax: float = xs.max() + 12.0
+	for i in range(1, people.size()):
+		_follow_later(people[i], xs[i], 0.35 * i)
+	people[0].thank(xs[0], r.lines.pick_random(), r.coins, gmin, gmax)
+
+
+func _follow_later(v: Node2D, x: float, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	if is_instance_valid(v):
+		v.walk_to(x)
+
+
+func residents() -> Array:
+	return get_children().filter(func(c): return c.name.begins_with("Aldeano"))

@@ -34,28 +34,14 @@ func _ready() -> void:
 	await _wait(1.5)
 	_shot("03_inicio")
 
-	# Casa en llamas con enemigos atacando.
-	await _load(spots[3] + Vector2(-400, -6))
-	var sai: CharacterBody2D = level.get_node("sai")
-	var house: Node2D = level.get_node("Casas/Casa3")
-	house.engage_distance = 20.0
-	sai.global_position = spots[3] + Vector2(-75, -20)
-	await _wait(0.6)
-	sai.set_physics_process(false)
-	await _wait(1.6)
-	_shot("04_casa_atacada")
-
-	# El aldeano da las gracias.
-	sai.global_position = house.global_position + Vector2(-60, -2)
-	await _wait(0.2)
-	for e in house._alive():
-		e.take_damage(99, sai.global_position)
-	await _wait(3.1)
-	_shot("05_aldeano")
+	# Casa en llamas con enemigos atacando y luego cada tipo de aldeano.
+	await _house_shot(spots[3], "familia", "04_casa_atacada", "05a_aldeanos_familia")
+	await _house_shot(spots[3], "senora", "", "05b_aldeana_senora")
+	await _house_shot(spots[3], "viejito", "", "05c_aldeano_viejito")
 
 	# Túnel secreto: la cadena de explosiones persigue a Sai.
 	await _load(Vector2(5370, -420))
-	sai = level.get_node("sai")
+	var sai: CharacterBody2D = level.get_node("sai")
 	var tunnel: Node2D = level.get_node("TunelSecreto")
 	for s in tunnel.get_node("Entrada").get_children():
 		s.queue_free()
@@ -80,11 +66,29 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func _load(checkpoint) -> void:
+func _house_shot(spot: Vector2, type: String, attacked_name: String, thanks_name: String) -> void:
+	await _load(spot + Vector2(-400, -6), {"casa_tipo_3": type})
+	var sai: CharacterBody2D = level.get_node("sai")
+	var house: Node2D = level.get_node("Casas/Casa3")
+	house.engage_distance = 20.0
+	sai.global_position = spot + Vector2(-80, -20)
+	await _wait(0.6)
+	sai.set_physics_process(false)
+	await _wait(1.6)
+	if attacked_name != "":
+		_shot(attacked_name)
+	for e in house._alive():
+		e.take_damage(99, sai.global_position)
+	await _wait(4.6)
+	_shot(thanks_name)
+
+
+func _load(checkpoint, flags := {}) -> void:
 	if level:
 		level.free()
 	GameManager.level_flags.clear()
 	GameManager.level_flags["casas_elegidas"] = [3, 5]
+	GameManager.level_flags.merge(flags, true)
 	GameManager.checkpoint_position = checkpoint
 	GameManager.reset_health()
 	level = load(LEVEL).instantiate()

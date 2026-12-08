@@ -1,79 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/villager.gd" id="1_bjpa3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/villager.png" id="2_i0lkk"]
+[ext_resource type="Script" path="res://scripts/villager.gd" id="1_kufqh"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_37mdv"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(0, 0, 21, 22)
+[node name="Villager" type="Node2D" unique_id=841627094]
+script = ExtResource("1_kufqh")
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6eh0s"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(21, 0, 21, 22)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_a0ief"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(0, 0, 21, 22)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ha15j"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(42, 0, 21, 22)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_dchh6"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(0, 0, 21, 22)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qaj6n"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(63, 0, 21, 22)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_aa0xh"]
-atlas = ExtResource("2_i0lkk")
-region = Rect2(0, 0, 21, 22)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_6eqhs"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_37mdv")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 1.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_6eh0s")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_a0ief")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ha15j")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_dchh6")
-}],
-"loop": 1,
-"name": &"walk",
-"speed": 8.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_qaj6n")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_aa0xh")
-}],
-"loop": 1,
-"name": &"wave",
-"speed": 3.0
-}]
-
-[node name="Villager" type="Node2D" unique_id=1242759760]
-script = ExtResource("1_bjpa3")
-
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1035630489]
-position = Vector2(0, -9)
-sprite_frames = SubResource("SpriteFrames_6eqhs")
-animation = &"idle"
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=552604152]

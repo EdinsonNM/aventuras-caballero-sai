@@ -24,6 +24,7 @@ func _ready() -> void:
 	# 2. Semilla forzada: casas 0, 2 y 5.
 	GameManager.level_flags.clear()
 	GameManager.level_flags["casas_elegidas"] = [0, 2, 5]
+	GameManager.level_flags["casa_tipo_0"] = "familia"
 	await _reload()
 	var house: Node2D = level.get_node("Casas/Casa0")
 	_check(house.global_position.is_equal_approx(spots[0]), "casa 0 en su sitio")
@@ -40,26 +41,37 @@ func _ready() -> void:
 		e.take_damage(99, sai.global_position)
 	await get_tree().create_timer(2.0).timeout
 	_check(house.saved and house.sprite.frame == 0 and not house.fire.emitting, "casa salvada, sin fuego")
-	var villager: Node2D = null
-	for c in house.get_children():
-		if c.name.begins_with("Villager") or c.get_script() == preload("res://scripts/villager.gd"):
-			villager = c
-	_check(villager != null, "sale el aldeano")
-	if villager:
-		_check(villager._bubble.visible and villager._label.text.begins_with("¡"), "el aldeano da las gracias: %s" % villager._label.text)
-	await get_tree().create_timer(1.0).timeout
+	var people: Array = house.residents()
+	var kinds := people.map(func(p): return p.kind)
+	_check(kinds.size() >= 3 and kinds[0] == "man" and "woman" in kinds and "girl" in kinds, "sale la familia: %s" % [kinds])
+	var villager: Node2D = people[0]
+	var h_man: float = villager.spr.sprite_frames.get_frame_texture("idle", 0).get_height()
+	var h_girl: float = people[kinds.find("girl")].spr.sprite_frames.get_frame_texture("idle", 0).get_height()
+	_check(h_man >= 24.0 and h_girl < h_man, "tamaño como Sai (padre %d px, hija %d px)" % [h_man, h_girl])
+	_check(villager.z_index > 0, "los aldeanos se dibujan delante de las monedas")
+	for i in 50:
+		if villager._bubble.visible:
+			break
+		await get_tree().create_timer(0.1).timeout
+	_check(villager._bubble.visible and villager._label.text in house.RESIDENTS.familia.lines, "el padre da las gracias: %s" % villager._label.text)
+	await get_tree().create_timer(2.4).timeout
 	var coins := []
 	for c in house.get_children():
 		if c.scene_file_path.ends_with("coin.tscn"):
 			coins.append(c)
 	_check(coins.size() >= 8, "lanza %d monedas" % coins.size())
+	var xs := coins.map(func(c): return roundi(c.global_position.x))
+	var distinct := {}
+	for x in xs:
+		distinct[x] = true
+	_check(distinct.size() >= coins.size() - 1, "monedas repartidas por el suelo, no apiladas")
 	var before := GameManager.coins
 	for c in coins:
 		sai.global_position = c.global_position + Vector2(0, 8)
 		sai.velocity = Vector2.ZERO
 		await get_tree().physics_frame
 		await get_tree().physics_frame
-	_check(GameManager.coins >= before + 8, "Sai recoge las monedas (%d -> %d)" % [before, GameManager.coins])
+	_check(GameManager.coins >= before + 10, "Sai recoge las monedas (%d -> %d)" % [before, GameManager.coins])
 	_check(GameManager.level_flags.get("casa_salvada_0", false), "queda guardada como salvada")
 
 	# 3. Al reaparecer: casa 0 salvada con su aldeano, la 2 sigue atacada.

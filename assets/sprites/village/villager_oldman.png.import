@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tfkl3w88x7j"
-path="res://.godot/imported/villager.png-52ab8699e200ec75da67f1be50436836.ctex"
+uid="uid://cbq7ntksyarng"
+path="res://.godot/imported/villager_oldman.png-efb48300200912638d6927b93f6507c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/village/villager.png"
-dest_files=["res://.godot/imported/villager.png-52ab8699e200ec75da67f1be50436836.ctex"]
+source_file="res://assets/sprites/village/villager_oldman.png"
+dest_files=["res://.godot/imported/villager_oldman.png-efb48300200912638d6927b93f6507c8.ctex"]
 
 [params]
 

@@ -11,6 +11,9 @@ var fails := 0
 func _ready() -> void:
 	level = load("res://scenes/levels/level_01.tscn").instantiate()
 	add_child(level)
+	# Las casas atacadas despejan a los enemigos sueltos de su alrededor al
+	# empezar: se cuentan los que quedan después de eso.
+	await get_tree().process_frame
 	await get_tree().physics_frame
 	for e in get_tree().get_nodes_in_group("enemigos"):
 		start[e] = e.global_position

@@ -64,29 +64,13 @@ func _particles(n: String, pos: Vector2, extents: Vector2, amount: int, life: fl
 	return p
 
 
+## El aldeano arma sus animaciones al aparecer según su tipo (villager.gd).
 func _villager() -> void:
-	var tex: Texture2D = load("res://assets/sprites/village/villager.png")
-	var cw := tex.get_width() / 4
-	var ch := tex.get_height()
-	var f := SpriteFrames.new()
-	f.remove_animation("default")
-	for a in [["idle", [0], 1.0], ["walk", [1, 0, 2, 0], 8.0], ["wave", [3, 0], 3.0]]:
-		f.add_animation(a[0])
-		f.set_animation_speed(a[0], a[2])
-		f.set_animation_loop(a[0], true)
-		for i in a[1]:
-			var at := AtlasTexture.new()
-			at.atlas = tex
-			at.region = Rect2(i * cw, 0, cw, ch)
-			f.add_frame(a[0], at)
 	var root := Node2D.new()
 	root.name = "Villager"
 	root.set_script(load("res://scripts/villager.gd"))
 	var spr := AnimatedSprite2D.new()
 	spr.name = "AnimatedSprite2D"
-	spr.sprite_frames = f
-	spr.animation = &"idle"
-	spr.position = Vector2(0, -ch / 2.0 + 2)
 	root.add_child(spr)
 	spr.owner = root
 	_save(root, "res://scenes/villager.tscn")
