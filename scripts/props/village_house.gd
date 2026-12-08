@@ -20,7 +20,8 @@ const MIX := [
 	{"to": 11800.0, "kinds": ["zombie", "zombie_female", "skeleton"]},
 	{"to": INF, "kinds": ["skeleton", "zombie_female", "skeleton"]},
 ]
-const ENGAGE_DISTANCE := 150.0
+## Distancia a la que los enemigos dejan la casa y van a por Sai.
+@export var engage_distance := 150.0
 
 @export var house_id := 0
 @export var enemy_count := 4
@@ -83,7 +84,7 @@ func _process(delta: float) -> void:
 		return
 	if not engaged:
 		var sai := get_tree().get_first_node_in_group("jugador") as Node2D
-		if sai and sai.global_position.distance_to(global_position) < ENGAGE_DISTANCE:
+		if sai and sai.global_position.distance_to(global_position) < engage_distance:
 			engage()
 			return
 		_bump -= delta
