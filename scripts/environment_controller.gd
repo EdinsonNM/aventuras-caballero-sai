@@ -48,11 +48,41 @@ const BOSQUE := [
 		"leaves": 0.0, "rain": 0.0, "fog": 0.35, "storm": 0.0, "fireflies": 0.5, "crystal": 1.6,
 		"fly": Color(0.7, 0.55, 1.0), "fog_color": Color(0.55, 0.45, 0.7)},
 ]
-const ZONE_SETS := {"pradera": PRADERA, "bosque": BOSQUE}
+## Cuevas Púrpura: entrada de la mina con antorchas -> galerías de cristal ->
+## río de ácido -> caverna oscura (solo ve la luz de Sai) -> santuario.
+## "dark" = intensidad de la luz que rodea a Sai (0 = sin luz propia).
+const CUEVA := [
+	{"from": -INF, "name": "entrada",
+		"sky_top": Color("140d1c"), "sky_bottom": Color("4a2c34"), "world": Color(0.9, 0.8, 0.74),
+		"bg": Color(1.0, 0.86, 0.76), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.15, "storm": 0.0, "fireflies": 0.35, "crystal": 0.8,
+		"fly": Color(1.0, 0.7, 0.35), "fog_color": Color(0.55, 0.4, 0.4), "dark": 0.15},
+	{"from": 1760.0, "name": "galerias",
+		"sky_top": Color("120c24"), "sky_bottom": Color("3c2466"), "world": Color(0.8, 0.72, 0.96),
+		"bg": Color(0.85, 0.75, 1.0), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.2, "storm": 0.0, "fireflies": 1.0, "crystal": 1.0,
+		"fly": Color(0.8, 0.55, 1.0), "fog_color": Color(0.5, 0.35, 0.75), "dark": 0.25},
+	{"from": 4000.0, "name": "rio",
+		"sky_top": Color("1a0a22"), "sky_bottom": Color("5a1e5a"), "world": Color(0.82, 0.64, 0.86),
+		"bg": Color(1.0, 0.7, 0.95), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.45, "storm": 0.0, "fireflies": 0.6, "crystal": 1.1,
+		"fly": Color(1.0, 0.5, 0.9), "fog_color": Color(0.75, 0.3, 0.75), "dark": 0.3},
+	{"from": 5920.0, "name": "caverna",
+		"sky_top": Color("05040a"), "sky_bottom": Color("120c1e"), "world": Color(0.14, 0.12, 0.22),
+		"bg": Color(0.16, 0.14, 0.24), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.25, "crystal": 1.4,
+		"fly": Color(0.6, 0.8, 1.0), "fog_color": Color(0.2, 0.15, 0.3), "dark": 1.0},
+	{"from": 7840.0, "name": "santuario",
+		"sky_top": Color("140a2a"), "sky_bottom": Color("4a2a7a"), "world": Color(0.72, 0.68, 0.96),
+		"bg": Color(0.8, 0.75, 1.0), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.25, "storm": 0.0, "fireflies": 1.0, "crystal": 1.6,
+		"fly": Color(0.6, 0.85, 1.0), "fog_color": Color(0.45, 0.35, 0.8), "dark": 0.25},
+]
+const ZONE_SETS := {"pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA}
 const BLEND_TIME := 3.0
-const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color"]
+const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 
-## Conjunto de zonas del nivel: "pradera" o "bosque".
+## Conjunto de zonas del nivel: "pradera", "bosque" o "cueva".
 @export var preset := "pradera"
 @export var player_path := NodePath("../sai")
 @export var background_path := NodePath("../Fondo")
@@ -76,6 +106,9 @@ var fireflies: CPUParticles2D
 var fog: TextureRect
 var flash: ColorRect
 var crystal_light: PointLight2D
+var player_light: PointLight2D  # luz alrededor de Sai (cuevas)
+var vignette: TextureRect  # oscuridad alrededor de Sai en las zonas oscuras
+var vig_scale := 1.0
 
 
 func _ready() -> void:
@@ -94,6 +127,15 @@ func _ready() -> void:
 		crystal_light.color = Color(0.55, 0.9, 1.0)
 		crystal_light.position = Vector2(0, -2)
 		crystal.add_child(crystal_light)
+	if player and ZONES.any(func(z): return z.get("dark", 0.0) > 0.0):
+		player_light = PointLight2D.new()
+		player_light.name = "LuzSai"
+		player_light.texture = _radial_texture()
+		player_light.texture_scale = 3.4
+		player_light.color = Color(1.0, 0.92, 0.82)
+		player_light.position = Vector2(0, -6)
+		player.add_child.call_deferred(player_light)
+		_build_vignette()
 	current = ZONES[0].duplicate()
 
 
@@ -130,9 +172,10 @@ func _process(delta: float) -> void:
 		var t := smoothstep(0.0, 1.0, _blend)
 		var mix := {}
 		for k in KEYS:
-			mix[k] = lerp(_from[k], _to[k], t)
+			mix[k] = lerp(_from.get(k, 0.0), _to.get(k, 0.0), t)
 		_apply(mix)
 	_layout()
+	_update_vignette(delta)
 	_update_storm(delta)
 	if crystal_light:
 		var pulse := 1.0 + 0.15 * sin(Time.get_ticks_msec() / 300.0)
@@ -149,6 +192,9 @@ func _apply(p: Dictionary) -> void:
 	_fade(fireflies, p.fireflies)
 	fog.modulate = Color(p.fog_color.r, p.fog_color.g, p.fog_color.b, p.fog)
 	fireflies.self_modulate = p.fly
+	if player_light:
+		player_light.energy = p.get("dark", 0.0) * 1.15
+		vignette.modulate.a = clampf((p.get("dark", 0.0) - 0.3) / 0.7, 0.0, 1.0)
 
 
 func _fade(ps: CPUParticles2D, v: float) -> void:
@@ -304,3 +350,42 @@ func _radial_texture() -> GradientTexture2D:
 	t.width = 64
 	t.height = 64
 	return t
+
+
+## Oscuridad en pantalla con un hueco de luz que sigue a Sai. La onda de
+## luz (y el resplandor que deja) agranda el hueco un rato.
+func _build_vignette() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.set_color(1, Color(0.01, 0.0, 0.03, 0.97))
+	g.add_point(0.16, Color(0, 0, 0, 0))
+	g.add_point(0.3, Color(0.01, 0.0, 0.03, 0.75))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 256
+	t.height = 256
+	vignette = TextureRect.new()
+	vignette.name = "Oscuridad"
+	vignette.texture = t
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.modulate.a = 0.0
+	weather.add_child(vignette)
+	weather.move_child(vignette, 0)
+
+
+func _update_vignette(delta: float) -> void:
+	if vignette == null:
+		return
+	var lit := not get_tree().get_nodes_in_group("luz_temporal").is_empty()
+	vig_scale = move_toward(vig_scale, 2.6 if lit else 1.0, delta * (4.0 if lit else 0.8))
+	var size := get_viewport().get_visible_rect().size
+	var side := size.x * 2.2 * vig_scale
+	vignette.size = Vector2(side, side)
+	var screen := get_viewport().get_canvas_transform() * (player.global_position + Vector2(0, -8))
+	vignette.position = screen - vignette.size / 2.0
+	# Fuera de la pantalla queda negro: rellena los bordes con el color final.
+	vignette.visible = vignette.modulate.a > 0.01

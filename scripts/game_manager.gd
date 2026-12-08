@@ -27,6 +27,12 @@ const LEVELS := [
 		"ability": "charged_attack",
 		"story_after": "after_level_02",
 	},
+	{
+		"scene": "res://scenes/levels/level_03.tscn",
+		"name": "Cuevas Púrpura",
+		"ability": "wall_jump",
+		"story_after": "after_level_03",
+	},
 ]
 
 const STORIES := {
@@ -47,7 +53,13 @@ const STORIES := {
 		{"text": "¡Sai venció al Ent corrupto y la luz volvió al Bosque Marchito!", "image": "res://assets/story/after_02_a.png"},
 		{"text": "El segundo fragmento llena su espada de luz: si mantiene el ataque y lo suelta, lanza una ONDA DE LUZ.", "image": "res://assets/story/after_02_b.png"},
 		{"text": "Pero Morgrath esconde el tercer fragmento en las Cuevas Púrpura, entre cristales oscuros...", "image": "res://assets/story/after_02_c.png"},
-		{"text": "Continuará...", "image": "res://assets/story/after_02_c.png"},
+		{"text": "¡Adelante, Sai! Las Cuevas Púrpura te esperan.", "image": "res://assets/story/after_02_c.png"},
+	],
+	"after_level_03": [
+		{"text": "¡Sai derrotó al Gólem Guardián y las cuevas brillan otra vez!", "image": "res://assets/story/after_03_a.png"},
+		{"text": "El tercer fragmento le da un nuevo poder: SALTO DE PARED. Pegado a una pared, salta otra vez hacia arriba.", "image": "res://assets/story/after_03_b.png"},
+		{"text": "Con tres fragmentos, Sai ve por fin el Castillo de Morgrath, donde se esconde el último...", "image": "res://assets/story/after_03_c.png"},
+		{"text": "Continuará...", "image": "res://assets/story/after_03_c.png"},
 	],
 	"game_over": [
 		{"text": "Sai ha caído..."},
@@ -63,7 +75,7 @@ var fragments := 0
 ## El doble salto y el dash se tienen desde el principio; cada fragmento da
 ## una habilidad nueva.
 const START_ABILITIES := ["double_jump", "dash"]
-var abilities := {"double_jump": true, "dash": true, "high_jump": false, "charged_attack": false}
+var abilities := {"double_jump": true, "dash": true, "high_jump": false, "charged_attack": false, "wall_jump": false}
 var checkpoint_position = null  # Vector2 o null
 ## Cosas del nivel actual que ya pasaron (p. ej. el túnel secreto colapsado).
 ## Se mantienen al reaparecer en un checkpoint y se borran al cambiar de nivel.

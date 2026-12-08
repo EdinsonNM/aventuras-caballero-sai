@@ -11,6 +11,7 @@ var hit := []
 
 
 func _ready() -> void:
+	add_to_group("luz_temporal")
 	collision_layer = 0
 	collision_mask = 4
 	monitoring = true
@@ -45,6 +46,7 @@ func _ready() -> void:
 	light.texture = tex
 	light.color = Color(0.6, 0.9, 1.0)
 	light.energy = 1.2
+	light.texture_scale = 2.5
 	add_child(light)
 	z_index = 5
 
@@ -55,6 +57,7 @@ func _physics_process(delta: float) -> void:
 	if life < 0.2:
 		modulate.a = maxf(0.0, life / 0.2)
 	if life <= 0.0:
+		_leave_glow()
 		queue_free()
 		return
 	if int(life * 30.0) % 2 == 0:
@@ -65,6 +68,31 @@ func _physics_process(delta: float) -> void:
 		if body.get("dead"):
 			continue
 		hit.append(body)
-		body.take_damage(damage, global_position - Vector2(dir * 10, 0))
+		# Algunos objetos solo reaccionan a la luz (gólems, interruptores).
+		if body.has_method("take_light"):
+			body.take_light(damage, global_position - Vector2(dir * 10, 0))
+		else:
+			body.take_damage(damage, global_position - Vector2(dir * 10, 0))
 		Fx.hitstop(0.04)
 		Fx.shake(2.0, 0.1)
+
+
+## Deja un resplandor que se apaga poco a poco: en las zonas oscuras de la
+## cueva la onda ilumina el camino unos segundos.
+func _leave_glow() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var l := PointLight2D.new()
+	for c in get_children():
+		if c is PointLight2D:
+			l.texture = c.texture
+	l.color = Color(0.6, 0.9, 1.0)
+	l.texture_scale = 4.0
+	l.energy = 1.1
+	l.position = position
+	l.add_to_group("luz_temporal")
+	parent.add_child(l)
+	var t := l.create_tween()
+	t.tween_property(l, "energy", 0.0, 2.5).set_ease(Tween.EASE_IN)
+	t.tween_callback(l.queue_free)

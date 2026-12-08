@@ -6,7 +6,8 @@ extends CanvasLayer
 const PIXEL := 4.0  # el juego usa zoom 4
 const W := 384  # ancho de un tramo repetible, en píxeles del juego
 
-## "pradera" (colinas y árboles redondos) o "bosque" (árboles muertos).
+## "pradera" (colinas y árboles redondos), "bosque" (árboles muertos) o
+## "cueva" (paredes de roca, cristales y estalactitas).
 @export var style := "pradera"
 @export var sky_top := Color("4a8fd4")
 @export var sky_bottom := Color("bfe6f5")
@@ -42,6 +43,19 @@ func _ready() -> void:
 	_add_sun()
 	clouds = _make_clouds()
 	_add_layer(clouds, 0.04, 0.02, 18.0)
+	if style == "cueva":
+		clouds.visible = false
+		sun.visible = false
+		# Pared del fondo con vetas de cristal, techo con estalactitas y
+		# estalagmitas cada vez más cerca y oscuras.
+		_add_layer(_make_ridge(Color("3a2550"), Color("5c3a7c"), 60.0, 16.0, [2, 3, 5], 51, false), 0.06, 0.03, 70.0)
+		_add_layer(_make_crystals(Color("a070e0"), Color("e2c4ff"), 61, 0.0), 0.1, 0.05, 74.0)
+		_add_layer(_make_ceiling(Color("1c1428"), 71, 14, 40), 0.12, 0.06, 6.0)
+		_add_layer(_make_spires(Color("2a1d3c"), 81, 18, 46, 10, 22), 0.22, 0.1, 104.0)
+		_add_layer(_make_crystals(Color("7e4cc8"), Color("cfa6ff"), 91, 2.0), 0.3, 0.14, 110.0)
+		_add_layer(_make_ceiling(Color("120c1b"), 93, 20, 56), 0.35, 0.16, -2.0)
+		_add_layer(_make_spires(Color("140e1e"), 101, 28, 64, 18, 34), 0.5, 0.24, 134.0)
+		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)
 		_add_layer(_make_dead_trees(Color("3a3550"), 5, 26, 44, 9, 16), 0.18, 0.09, 96.0)
@@ -265,4 +279,99 @@ func _make_clouds() -> Node2D:
 				b.position = Vector2(k[0], k[1])
 				cloud.add_child(b)
 			root.add_child(cloud)
+	return root
+
+
+## Techo de roca con estalactitas colgando (de arriba hacia abajo).
+func _make_ceiling(color: Color, seed_val: int, min_h: int, max_h: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var drips := []
+	var x := 0.0
+	while x < W - 6:
+		drips.append([x, rng.randi_range(4, 9), rng.randi_range(min_h / 3, max_h)])
+		x += rng.randi_range(6, 16)
+	for copy in 3:
+		var slab := Polygon2D.new()
+		slab.polygon = PackedVector2Array([Vector2(copy * W, -400), Vector2(copy * W + W, -400),
+			Vector2(copy * W + W, 0), Vector2(copy * W, 0)])
+		slab.color = color
+		root.add_child(slab)
+		for d in drips:
+			var p := Polygon2D.new()
+			var w: float = d[1]
+			var h: float = d[2]
+			var bx: float = copy * W + d[0]
+			# Escalonado de 1 px para que parezca pixel art.
+			var pts := PackedVector2Array()
+			var steps := int(h / 2.0)
+			for i in steps + 1:
+				var t := float(i) / steps
+				pts.append(Vector2(bx + roundf(w * 0.5 * t), roundf(h * t)))
+			for i in range(steps, -1, -1):
+				var t := float(i) / steps
+				pts.append(Vector2(bx + w - roundf(w * 0.5 * t), roundf(h * t)))
+			p.polygon = pts
+			p.color = color
+			root.add_child(p)
+	return root
+
+
+## Estalagmitas: picos de roca que suben desde un suelo oscuro.
+func _make_spires(color: Color, seed_val: int, min_h: int, max_h: int, min_gap: int, max_gap: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var list := []
+	var x := float(rng.randi_range(0, min_gap))
+	while x < W - 8:
+		list.append([x, rng.randi_range(6, 14), rng.randi_range(min_h, max_h)])
+		x += rng.randi_range(min_gap, max_gap)
+	for copy in 3:
+		var ground := Polygon2D.new()
+		ground.polygon = PackedVector2Array([Vector2(copy * W, 0), Vector2(copy * W + W, 0), Vector2(copy * W + W, 400), Vector2(copy * W, 400)])
+		ground.color = color
+		root.add_child(ground)
+		for s in list:
+			var p := Polygon2D.new()
+			var bx: float = copy * W + s[0]
+			var w: float = s[1]
+			var h: float = s[2]
+			p.polygon = PackedVector2Array([Vector2(bx - w, 1), Vector2(bx - w * 0.55, -h * 0.45),
+				Vector2(bx - 1, -h), Vector2(bx + 1, -h), Vector2(bx + w * 0.5, -h * 0.5), Vector2(bx + w, 1)])
+			p.color = color
+			root.add_child(p)
+	return root
+
+
+## Racimos de cristales brillantes (sin suelo propio: van sobre otra capa).
+func _make_crystals(color: Color, light: Color, seed_val: int, lift: float) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var list := []
+	var x := float(rng.randi_range(10, 40))
+	while x < W - 10:
+		list.append([x, rng.randi_range(2, 4), rng.randi_range(0, 9999)])
+		x += rng.randi_range(40, 90)
+	for copy in 3:
+		for c in list:
+			var r2 := RandomNumberGenerator.new()
+			r2.seed = c[2]
+			for k in c[1]:
+				var h := r2.randi_range(6, 14)
+				var w := r2.randi_range(2, 4)
+				var lean := r2.randf_range(-0.4, 0.4)
+				var bx: float = copy * W + c[0] + (k - c[1] / 2.0) * 4.0
+				var p := Polygon2D.new()
+				p.polygon = PackedVector2Array([Vector2(bx - w, lift), Vector2(bx - w + lean * h, lift - h * 0.8),
+					Vector2(bx + lean * h, lift - h), Vector2(bx + w + lean * h, lift - h * 0.8), Vector2(bx + w, lift)])
+				p.color = color
+				root.add_child(p)
+				var f := Polygon2D.new()
+				f.polygon = PackedVector2Array([Vector2(bx - 1, lift - 1), Vector2(bx - 1 + lean * h, lift - h * 0.8),
+					Vector2(bx + lean * h, lift - h + 1), Vector2(bx + lean * h * 0.5, lift - 1)])
+				f.color = light
+				root.add_child(f)
 	return root

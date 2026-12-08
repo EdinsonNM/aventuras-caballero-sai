@@ -24,6 +24,10 @@ enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING }
 
 ## Ataque cargado (segundo fragmento): mantener J y soltar.
 const CHARGE_TIME := 0.7
+## Salto de pared (tercer fragmento): deslizarse por una pared y saltar desde ella.
+const WALL_SLIDE_SPEED := 55.0
+const WALL_JUMP_PUSH := 165.0
+const WALL_LOCK_TIME := 0.16
 const LIGHT_WAVE := preload("res://scripts/light_wave.gd")
 
 ## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
@@ -57,6 +61,12 @@ var hurt_timer := 0.0
 
 var charge := 0.0
 var charge_ready := false
+
+var wall_slide := false
+var wall_dir := 0.0  # -1 pared a la izquierda, 1 a la derecha
+var wall_lock := 0.0
+## Vagoneta en la que va montado (las cuevas): no se camina, solo se salta.
+var cart: Node2D = null
 
 var vine: Node2D = null
 var swing_len := 40.0
@@ -142,6 +152,7 @@ func _tick_timers(delta: float) -> void:
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
 	invuln = maxf(invuln - delta, 0.0)
 	vine_cooldown = maxf(vine_cooldown - delta, 0.0)
+	wall_lock = maxf(wall_lock - delta, 0.0)
 	_tick_charge(delta)
 	if is_on_floor():
 		coyote = COYOTE_TIME
@@ -156,9 +167,17 @@ func _tick_timers(delta: float) -> void:
 func _state_normal(delta: float) -> void:
 	_apply_gravity(delta)
 	var dir := Input.get_axis("move_left", "move_right")
-	_run(dir, delta)
+	if cart and is_instance_valid(cart) and cart.carrying(self):
+		dir = 0.0
+		velocity.x = 0.0 if is_on_floor() else cart.ride_speed()
+	elif wall_lock > 0.0:
+		dir = 0.0
+		velocity.x = move_toward(velocity.x, 0.0, 120.0 * delta)
+	else:
+		_run(dir, delta)
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
+	_update_wall_slide(dir)
 	_try_jump()
 	if Input.is_action_just_released("jump") and velocity.y < 0.0 and not jump_cut_done:
 		velocity.y *= JUMP_CUT
@@ -330,10 +349,39 @@ func _try_jump() -> void:
 		return
 	if coyote > 0.0:
 		_jump()
+	elif wall_slide:
+		_wall_jump()
 	elif GameManager.has_ability("double_jump") and not used_double_jump:
 		used_double_jump = true
 		_jump()
 		Fx.puff(get_parent(), global_position + Vector2(0, FEET), Color(0.6, 0.95, 1.0))
+
+
+## Pegado a una pared en el aire y empujando hacia ella: cae despacio.
+func _update_wall_slide(dir: float) -> void:
+	wall_slide = false
+	if not GameManager.has_ability("wall_jump") or is_on_floor() or not is_on_wall():
+		return
+	var n := get_wall_normal().x
+	if n == 0.0 or dir == 0.0 or signf(dir) != -signf(n):
+		return
+	wall_slide = true
+	wall_dir = -signf(n)
+	if velocity.y > WALL_SLIDE_SPEED:
+		velocity.y = WALL_SLIDE_SPEED
+		if Engine.get_physics_frames() % 6 == 0:
+			Fx.dust(get_parent(), global_position + Vector2(wall_dir * 6, 2), 1)
+
+
+func _wall_jump() -> void:
+	wall_slide = false
+	used_double_jump = false
+	air_dash_used = false
+	facing = -int(wall_dir)
+	velocity.x = -wall_dir * WALL_JUMP_PUSH
+	wall_lock = WALL_LOCK_TIME
+	_jump()
+	Fx.puff(get_parent(), global_position + Vector2(wall_dir * 6, 0), Color(0.85, 0.75, 1.0))
 
 
 func _jump() -> void:

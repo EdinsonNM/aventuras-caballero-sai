@@ -5,6 +5,8 @@ extends Area2D
 @export var size := Vector2(64, 12)
 @export var damage := 1
 @export var bounce := -340.0
+## Color de las burbujas (verde en el pantano, violeta en el ácido de la cueva).
+@export var bubble_color := Color(0.75, 1.0, 0.35, 0.9)
 
 var cooldown := 0.0
 
@@ -24,7 +26,7 @@ func _ready() -> void:
 	bubbles.amount = maxi(4, int(size.x / 10.0))
 	bubbles.lifetime = 1.1
 	var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0.75, 1.0, 0.35, 0.9))
+	img.fill(bubble_color)
 	bubbles.texture = ImageTexture.create_from_image(img)
 	bubbles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	bubbles.emission_rect_extents = Vector2(size.x / 2.0 - 2.0, 1)
@@ -53,6 +55,6 @@ func _physics_process(delta: float) -> void:
 		if cooldown <= 0.0 and body.has_method("take_hit"):
 			cooldown = 0.6
 			body.take_hit(damage, body.global_position + Vector2(0, 20))
-			Fx.puff(get_parent(), get_parent().to_local(body.global_position) + Vector2(0, 6), Color(0.6, 1.0, 0.3))
+			Fx.puff(get_parent(), get_parent().to_local(body.global_position) + Vector2(0, 6), bubble_color)
 		if "velocity" in body and body.velocity.y > bounce * 0.5:
 			body.velocity.y = bounce
