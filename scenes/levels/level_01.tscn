@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/stone_block.tscn" id="20_svp4f"]
 [ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="21_1b0o8"]
 [ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="22_w4kkx"]
+[ext_resource type="Script" path="res://scripts/environment_controller.gd" id="23_1b0o8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gpek0"]
 texture = ExtResource("2_0e5os")
@@ -787,3 +788,6 @@ position = Vector2(13556.333, -232)
 [node name="crate_15" parent="Objetos" unique_id=1654325503 instance=ExtResource("21_1b0o8")]
 position = Vector2(13538.333, -232)
 drop = "coin"
+
+[node name="Ambiente" type="Node" parent="." unique_id=1847368133]
+script = ExtResource("23_1b0o8")

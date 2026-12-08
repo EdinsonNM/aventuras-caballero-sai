@@ -14,12 +14,15 @@ const W := 384  # ancho de un tramo repetible, en píxeles del juego
 var layers: Array = []  # [{node, fx, fy, base_y}]
 var clouds: Node2D
 var cloud_x := 0.0
+var sky_gradient: Gradient
+var sun: Node2D
 
 
 func _ready() -> void:
 	layer = -10
 	var sky := TextureRect.new()
 	var grad := Gradient.new()
+	sky_gradient = grad
 	grad.set_color(0, sky_top)
 	grad.set_color(1, sky_bottom)
 	var gt := GradientTexture2D.new()
@@ -40,6 +43,18 @@ func _ready() -> void:
 	_add_layer(_make_ridge(Color("9fbfe0"), Color("e8f2fb"), 34.0, 16.0, [2, 5, 9], 11, true), 0.1, 0.05, 70.0)
 	_add_layer(_make_ridge(Color("79b37a"), Color("8fc78a"), 22.0, 8.0, [3, 4, 7], 23, false), 0.25, 0.12, 92.0)
 	_add_layer(_make_trees(Color("3f7f4e"), Color("2f6a40")), 0.45, 0.22, 112.0)
+
+
+## Cambia los colores del fondo (lo usa el controlador de ambiente).
+## bg tiñe montañas, colinas y árboles; clouds tiñe las nubes; sun_y es la
+## altura del sol en píxeles del juego.
+func set_palette(top: Color, bottom: Color, bg: Color, cloud_tint: Color, sun_color: Color, sun_y: float) -> void:
+	sky_gradient.set_color(0, top)
+	sky_gradient.set_color(1, bottom)
+	for l in layers:
+		(l.node as Node2D).modulate = cloud_tint if l.node == clouds else bg
+	sun.modulate = sun_color
+	sun.position.y = sun_y * PIXEL
 
 
 func _add_layer(node: Node2D, fx: float, fy: float, base_y: float) -> void:
@@ -64,7 +79,7 @@ func _process(delta: float) -> void:
 
 
 func _add_sun() -> void:
-	var sun := Node2D.new()
+	sun = Node2D.new()
 	sun.scale = Vector2(PIXEL, PIXEL)
 	sun.position = Vector2(220, 18) * PIXEL
 	var glow := _circle(14, Color(1, 0.97, 0.8, 0.35))
