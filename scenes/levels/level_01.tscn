@@ -9,6 +9,11 @@
 [ext_resource type="AudioStream" uid="uid://li31oq4i1qwo" path="res://assets/music/time_for_adventure.mp3" id="7_1bv4p"]
 [ext_resource type="PackedScene" uid="uid://cpabx2amq2c3f" path="res://scenes/zombie.tscn" id="8_g8tx7"]
 
+[ext_resource type="Script" path="res://scripts/level.gd" id="9_level"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/fragment.tscn" id="11_frag"]
+[ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="12_cp"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gpek0"]
 texture = ExtResource("2_0e5os")
 0:0/0 = 0
@@ -222,7 +227,8 @@ _data = {
 &"move": SubResource("Animation_yamwx")
 }
 
-[node name="game" type="Node2D"]
+[node name="level_01" type="Node2D"]
+script = ExtResource("9_level")
 metadata/_edit_horizontal_guides_ = [200.0]
 
 [node name="TileMap" type="TileMap" parent="."]
@@ -702,3 +708,14 @@ position = Vector2(13730, -300)
 
 [node name="zombie43" parent="." instance=ExtResource("8_g8tx7")]
 position = Vector2(13701, -302)
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="Checkpoint1" parent="." instance=ExtResource("12_cp")]
+position = Vector2(3432, -504)
+
+[node name="Checkpoint2" parent="." instance=ExtResource("12_cp")]
+position = Vector2(10552, -616)
+
+[node name="Fragment" parent="." instance=ExtResource("11_frag")]
+position = Vector2(13944, -512)

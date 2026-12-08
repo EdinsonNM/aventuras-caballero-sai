@@ -15,8 +15,7 @@ func _on_body_entered(body):
 
 
 func _on_timer_timeout():
-	Engine.time_scale=1
-	get_tree().reload_current_scene()
+	GameManager.lose_life()
 
 
 var player_ref: Node = null  # guardamos referencia si el jugador está dentro
