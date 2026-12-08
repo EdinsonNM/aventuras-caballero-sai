@@ -97,6 +97,6 @@ theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
-text = "Mover: A / D o flechas    Saltar: Espacio o K    Atacar: J    Dash: L
-Mando: cruceta o stick · A salta · X ataca · B o RB dash"
+text = "Mover: A / D o flechas    Saltar: Espacio o K    Atacar: J    Dash: L    Usar: E
+Mando: cruceta o stick · A salta · X ataca · B o RB dash · Y usa"
 horizontal_alignment = 1
