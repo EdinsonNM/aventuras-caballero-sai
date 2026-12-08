@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/title.gd" id="1_title"]
 [ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="2_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8.ttf" id="3_font"]
-[ext_resource type="Texture2D" path="res://assets/story/intro_01.png" id="4_bg"]
+[ext_resource type="Texture2D" path="res://assets/splash.png" id="4_bg"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -42,7 +42,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.02, 0.03, 0.1, 0.45)
+color = Color(0.02, 0.03, 0.1, 0.25)
 
 [node name="Box" type="VBoxContainer" parent="."]
 layout_mode = 1
