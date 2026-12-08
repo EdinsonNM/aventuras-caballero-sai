@@ -107,6 +107,15 @@ func damage(amount: int) -> int:
 	return health
 
 
+## Recupera corazones sin pasar del máximo. Devuelve false si ya estaba lleno.
+func heal(amount: int) -> bool:
+	if health >= MAX_HEALTH:
+		return false
+	health = mini(MAX_HEALTH, health + amount)
+	health_changed.emit(health, MAX_HEALTH)
+	return true
+
+
 func add_coin() -> void:
 	coins += 1
 	coins_changed.emit(coins)

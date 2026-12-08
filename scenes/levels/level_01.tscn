@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime_purple.tscn" id="12_vrcmr"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/zombie_female.tscn" id="13_svp4f"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="14_1b0o8"]
+[ext_resource type="PackedScene" path="res://scenes/health_potion.tscn" id="18_3g50r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gpek0"]
 texture = ExtResource("2_0e5os")
@@ -602,15 +603,29 @@ position = Vector2(7031, -653)
 [node name="HUD" parent="." unique_id=1488430969 instance=ExtResource("10_hud")]
 
 [node name="Checkpoint1" parent="." unique_id=249307419 instance=ExtResource("12_cp")]
-position = Vector2(3432, -504)
+position = Vector2(3336, -520)
 
 [node name="Checkpoint2" parent="." unique_id=595136959 instance=ExtResource("12_cp")]
-position = Vector2(10552, -616)
+position = Vector2(10672, -232)
 
 [node name="Fragment" parent="." unique_id=1910078153 instance=ExtResource("11_frag")]
-position = Vector2(13944, -512)
+position = Vector2(14016, -332.125)
 
 [node name="MuroCastillo" type="StaticBody2D" parent="." unique_id=670699208]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MuroCastillo" unique_id=2015269159]
 shape = SubResource("SegmentShape2D_3g50r")
+
+[node name="Pociones" type="Node2D" parent="." unique_id=708947778]
+
+[node name="Pocion1" parent="Pociones" unique_id=394208854 instance=ExtResource("18_3g50r")]
+position = Vector2(2620.8, -312)
+
+[node name="Pocion2" parent="Pociones" unique_id=1021849117 instance=ExtResource("18_3g50r")]
+position = Vector2(6036.8, -408)
+
+[node name="Pocion3" parent="Pociones" unique_id=1104713412 instance=ExtResource("18_3g50r")]
+position = Vector2(8985.6, -664)
+
+[node name="Pocion4" parent="Pociones" unique_id=1665685454 instance=ExtResource("18_3g50r")]
+position = Vector2(11798.4, -520)
