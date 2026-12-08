@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://scripts/story.gd" id="1_story"]
 [ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8.ttf" id="2_font"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.85, 0.75, 0.45, 1)
+
 [node name="Story" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -21,6 +29,34 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.05, 0.12, 1)
 
+[node name="Image" type="TextureRect" parent="."]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -384.0
+offset_top = 24.0
+offset_right = 384.0
+offset_bottom = 456.0
+grow_horizontal = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Frame" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -388.0
+offset_top = 20.0
+offset_right = 388.0
+offset_bottom = 460.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
 [node name="Text" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -29,7 +65,7 @@ anchor_bottom = 1.0
 offset_left = 80.0
 offset_top = 60.0
 offset_right = -80.0
-offset_bottom = -80.0
+offset_bottom = -56.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("2_font")
@@ -44,7 +80,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -48.0
+offset_top = -40.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.6, 0.6, 0.7, 1)

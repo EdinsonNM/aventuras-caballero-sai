@@ -51,9 +51,28 @@ var fragments := 0
 var abilities := {"double_jump": false, "dash": false, "charged_attack": false}
 var checkpoint_position = null  # Vector2 o null
 
+var music: AudioStreamPlayer
+
 var _coins_at_level_start := 0
 var _story_key := ""
 var _after_story := ""
+
+
+func _ready() -> void:
+	# Música global: sigue sonando al morir, recargar o cambiar de escena.
+	music = AudioStreamPlayer.new()
+	var stream: AudioStream = load("res://assets/music/time_for_adventure.mp3")
+	if "loop" in stream:
+		stream.loop = true
+	music.stream = stream
+	music.volume_db = -6.0
+	music.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(music)
+
+
+func play_music() -> void:
+	if not music.playing:
+		music.play()
 
 
 func new_game() -> void:
