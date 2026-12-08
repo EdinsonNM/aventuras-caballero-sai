@@ -21,6 +21,12 @@ const LEVELS := [
 		"ability": "high_jump",
 		"story_after": "after_level_01",
 	},
+	{
+		"scene": "res://scenes/levels/level_02.tscn",
+		"name": "Bosque Marchito",
+		"ability": "charged_attack",
+		"story_after": "after_level_02",
+	},
 ]
 
 const STORIES := {
@@ -35,7 +41,13 @@ const STORIES := {
 		{"text": "¡Sai encontró el primer fragmento del Cristal del Alba!", "image": "res://assets/story/after_01_a.png"},
 		{"text": "El fragmento brilla y llena a Sai de energía: ahora salta MÁS ALTO.", "image": "res://assets/story/after_01_b.png"},
 		{"text": "Pero el camino sigue hacia el Bosque Marchito, donde los muertos vigilan el segundo fragmento...", "image": "res://assets/story/after_01_c.png"},
-		{"text": "Continuará...", "image": "res://assets/story/after_01_c.png"},
+		{"text": "¡Adelante, Sai! El Bosque Marchito te espera.", "image": "res://assets/story/after_01_c.png"},
+	],
+	"after_level_02": [
+		{"text": "¡Sai venció al Ent corrupto y la luz volvió al Bosque Marchito!", "image": "res://assets/story/after_02_a.png"},
+		{"text": "El segundo fragmento llena su espada de luz: si mantiene el ataque y lo suelta, lanza una ONDA DE LUZ.", "image": "res://assets/story/after_02_b.png"},
+		{"text": "Pero Morgrath esconde el tercer fragmento en las Cuevas Púrpura, entre cristales oscuros...", "image": "res://assets/story/after_02_c.png"},
+		{"text": "Continuará...", "image": "res://assets/story/after_02_c.png"},
 	],
 	"game_over": [
 		{"text": "Sai ha caído..."},
