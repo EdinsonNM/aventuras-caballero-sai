@@ -69,7 +69,7 @@ func _ready() -> void:
 	root = Node2D.new()
 	root.name = "level_03"
 	root.set_script(load("res://scripts/level.gd"))
-	var grant: Array[String] = ["double_jump", "dash", "high_jump", "charged_attack"]
+	var grant: Array[String] = ["dash", "high_jump", "charged_attack"]
 	root.set("grant_abilities", grant)
 
 	var bg := CanvasLayer.new()
@@ -137,8 +137,8 @@ func _layout() -> void:
 	# --- Río de ácido ---
 	_flat(251, 262, RAIL_ROW)
 	_pool(263, 314, RAIL_ROW)  # se cruza en vagoneta
-	_flat(315, 335, -4)
-	_pool(336, 341, -4)
+	_flat(315, 338, -4)
+	_pool(339, 341, -4)  # corto: se salta con salto alto (sin doble salto)
 	_flat(342, 344, -4)  # islote con géiser
 	_pool(345, 356, -4)
 	for x in range(347, 355):
@@ -321,7 +321,7 @@ func _lights() -> void:
 	# Cristales luminosos.
 	i = 0
 	var glows := [[120, -1], [136, 0], [150, 0], [168, 0], [178, 0], [205, 0], [212, 0], [222, 0], [244, 0],
-		[340, 0], [362, 0], [386, 1], [404, 1], [425, 1], [437, 1], [458, 1], [470, 1], [484, 1],
+		[336, 0], [362, 0], [386, 1], [404, 1], [425, 1], [437, 1], [458, 1], [470, 1], [484, 1],
 		[506, 0], [516, 0], [526, 0], [536, 0]]
 	for g in glows:
 		var x: int = g[0]

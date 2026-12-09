@@ -51,7 +51,7 @@ func _ready() -> void:
 	root = Node2D.new()
 	root.name = "level_02"
 	root.set_script(load("res://scripts/level.gd"))
-	var grant: Array[String] = ["double_jump", "dash", "high_jump"]
+	var grant: Array[String] = ["dash", "high_jump"]
 	root.set("grant_abilities", grant)
 
 	var bg := CanvasLayer.new()

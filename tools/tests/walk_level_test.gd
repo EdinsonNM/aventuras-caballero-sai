@@ -1,6 +1,6 @@
 extends Node
-## Bot que recorre el nivel 1 de izquierda a derecha con salto, doble salto
-## y dash y comprueba que llega al Fragmento final.
+## Bot que recorre el nivel 1 de izquierda a derecha solo con salto simple
+## y dash (el doble salto se gana en el nivel 3) y comprueba que llega al Fragmento final.
 ## Si se atasca o cae, apunta el sitio y lo coloca más adelante para seguir.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/walk_level_test.tscn
 
@@ -12,7 +12,7 @@ var problems := []
 
 
 func _ready() -> void:
-	GameManager.abilities["double_jump"] = true
+	GameManager.abilities["double_jump"] = OS.get_environment("DJ") != ""
 	GameManager.abilities["high_jump"] = false
 	level = load("res://scenes/levels/level_01.tscn").instantiate()
 	add_child(level)
@@ -50,12 +50,15 @@ func _ready() -> void:
 		Input.action_press("move_right")
 		# Salto: ante pared (sin avanzar) o al borde de un hueco.
 		var on_floor := sai.is_on_floor()
+		var tr0 := float(OS.get_environment("TRX0")) if OS.get_environment("TRX0") != "" else INF
+		if sai.global_position.x > tr0 and sai.global_position.x < tr0 + 260.0 and frame % 3 == 0:
+			print("tr col %.1f y %.1f vy %.0f floor %s ledge %s gap %s jh %d" % [(sai.global_position.x + 16) / 16.0, (sai.global_position.y - 8) / 16.0, sai.velocity.y, on_floor, _ledge_above_ahead(), _gap_ahead(), jump_hold])
 		var stalled := frame - best_frame > 10
 		if jump_hold > 0:
 			jump_hold -= 1
 			if jump_hold == 0:
 				Input.action_release("jump")
-		elif on_floor and (stalled or _gap_ahead()):
+		elif on_floor and (stalled or _gap_ahead() or _ledge_above_ahead()):
 			Input.action_press("jump")
 			jump_hold = 22
 			air_jumped = false
@@ -95,6 +98,25 @@ func _ready() -> void:
 	print(("OK    " if ok else "FALLO ") + "llega al Fragmento (%d problemas, %.0f s de juego)" % [problems.size(), frame / 60.0])
 	print("RESULTADO: ", "OK" if ok and problems.is_empty() else "FALLO")
 	get_tree().quit(0 if ok and problems.is_empty() else 1)
+
+
+## Repisa o escalón delante y algo más arriba (hasta 2 bloques): subirse.
+func _ledge_above_ahead() -> bool:
+	var space := sai.get_world_2d().direct_space_state
+	var pq := PhysicsPointQueryParameters2D.new()
+	pq.collision_mask = 1
+	for dx in [22.0, 38.0]:
+		for dy in [-6.0, -22.0]:
+			pq.position = sai.global_position + Vector2(dx, dy)
+			if space.intersect_point(pq).is_empty():
+				continue
+			pq.position.y -= 16.0
+			var free_above := space.intersect_point(pq).is_empty()
+			pq.position.x -= dx
+			var free_here := space.intersect_point(pq).is_empty()
+			if free_above and free_here:
+				return true
+	return false
 
 
 func _gap_ahead() -> bool:

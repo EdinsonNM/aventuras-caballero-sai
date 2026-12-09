@@ -37,7 +37,7 @@ func _ready() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(fade)
 	GameManager.play_music()
-	for a in ["double_jump", "dash", "high_jump", "charged_attack"]:
+	for a in ["dash", "high_jump", "charged_attack"]:
 		GameManager.abilities[a] = true
 
 	# [columna, fila, segundos]

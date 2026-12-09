@@ -1,6 +1,6 @@
 extends Node
 ## Bot que recorre las Cuevas Púrpura de izquierda a derecha (sin enemigos):
-## salta, usa doble salto y dash, enciende los interruptores con la onda de
+## salta (sin doble salto: se gana al vencer al Gólem), usa salto alto y dash, enciende los interruptores con la onda de
 ## luz, espera a las plataformas con ritmo, sube por los géiseres y cruza el
 ## río de ácido en la vagoneta, hasta entrar al santuario del jefe.
 ## Si se atasca o cae, lo apunta y lo coloca más adelante.
@@ -40,11 +40,15 @@ func _ready() -> void:
 	var rode := false
 	var launched_by := {}
 	var safe_y := sai.global_position.y
+	GameManager.abilities["double_jump"] = false
+	GameManager.abilities["wall_jump"] = false
 	while frame < 60 * 400:
 		frame += 1
 		if GameManager.health < GameManager.MAX_HEALTH:
 			GameManager.reset_health()
 		var on_floor := sai.is_on_floor()
+		if OS.get_environment("TRACE") != "" and sai.global_position.x > 335*16 and sai.global_position.x < 360*16 and frame % 6 == 0:
+			print("tr col %.1f y %.0f vy %.0f floor %s gap %s jh %d" % [sai.global_position.x / 16.0, sai.global_position.y / 16.0, sai.velocity.y, on_floor, _gap_ahead(), jump_hold])
 		if on_floor:
 			safe_y = sai.global_position.y
 		var riding: bool = sai.cart != null and sai.cart.carrying(sai)
@@ -75,6 +79,10 @@ func _ready() -> void:
 		var waiting := false
 		if gz and not gz.erupting and on_floor:
 			waiting = true
+		var gl := _geyser_near()
+		if gl and gl.erupting and sai.velocity.y < -450.0 and not launched_by.has(gl):
+			launched_by[gl] = true
+			stats.geiseres += 1
 		elif gz and gz.erupting and not launched_by.has(gz):
 			launched_by[gz] = true
 			stats.geiseres += 1
@@ -168,6 +176,14 @@ func _geyser_here() -> Node2D:
 	return null
 
 
+func _geyser_near() -> Node2D:
+	for g in get_tree().get_nodes_in_group("geiseres"):
+		var d: Vector2 = g.global_position - sai.global_position
+		if absf(d.x) < 16.0 and d.y > -0.0 and d.y < 200.0:
+			return g
+	return null
+
+
 func _rhythm_wait() -> bool:
 	var on_rhythm := false
 	for p in get_tree().get_nodes_in_group("plataformas_cristal"):
@@ -224,13 +240,11 @@ func _gap_ahead() -> bool:
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
 		return true
-	var pq := PhysicsPointQueryParameters2D.new()
-	pq.position = sai.global_position + Vector2(22, 10)
-	pq.collide_with_areas = true
-	pq.collide_with_bodies = false
-	pq.collision_mask = 0xFFFFFFFF
-	for r in space.intersect_point(pq):
-		if r.collider.is_in_group("veneno"):
+	# Ácido (sus áreas no tienen capa: se mira su rectángulo).
+	for w in get_tree().get_nodes_in_group("veneno"):
+		var dx: float = sai.global_position.x + 24.0 - w.global_position.x
+		var dy: float = w.global_position.y - sai.global_position.y
+		if absf(dx) < w.size.x / 2.0 and dy > -8.0 and dy < 40.0:
 			return true
 	return false
 

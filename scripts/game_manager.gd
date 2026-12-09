@@ -31,6 +31,7 @@ const LEVELS := [
 		"scene": "res://scenes/levels/level_03.tscn",
 		"name": "Cuevas Púrpura",
 		"ability": "wall_jump",
+		"extra_abilities": ["double_jump"],
 		"story_after": "after_level_03",
 	},
 ]
@@ -57,7 +58,8 @@ const STORIES := {
 	],
 	"after_level_03": [
 		{"text": "¡Sai derrotó al Gólem Guardián y las cuevas brillan otra vez!", "image": "res://assets/story/after_03_a.png"},
-		{"text": "El tercer fragmento le da un nuevo poder: SALTO DE PARED. Pegado a una pared, salta otra vez hacia arriba.", "image": "res://assets/story/after_03_b.png"},
+		{"text": "El tercer fragmento le da DOS poderes: DOBLE SALTO, para saltar otra vez en el aire...", "image": "res://assets/story/after_03_b.png"},
+		{"text": "...y SALTO DE PARED: pegado a una pared, salta otra vez hacia arriba.", "image": "res://assets/story/after_03_b.png"},
 		{"text": "Con tres fragmentos, Sai ve por fin el Castillo de Morgrath, donde se esconde el último...", "image": "res://assets/story/after_03_c.png"},
 		{"text": "Continuará...", "image": "res://assets/story/after_03_c.png"},
 	],
@@ -72,10 +74,10 @@ var health := MAX_HEALTH
 var coins := 0
 var current_level := 0
 var fragments := 0
-## El doble salto y el dash se tienen desde el principio; cada fragmento da
-## una habilidad nueva.
-const START_ABILITIES := ["double_jump", "dash"]
-var abilities := {"double_jump": true, "dash": true, "high_jump": false, "charged_attack": false, "wall_jump": false}
+## El dash se tiene desde el principio; cada fragmento da habilidades nuevas
+## (el 3.º da el doble salto y el salto de pared).
+const START_ABILITIES := ["dash"]
+var abilities := {"double_jump": false, "dash": true, "high_jump": false, "charged_attack": false, "wall_jump": false}
 var checkpoint_position = null  # Vector2 o null
 ## Cosas del nivel actual que ya pasaron (p. ej. el túnel secreto colapsado).
 ## Se mantienen al reaparecer en un checkpoint y se borran al cambiar de nivel.
@@ -177,6 +179,8 @@ func complete_level() -> void:
 	fragments += 1
 	if level.has("ability"):
 		abilities[level.ability] = true
+	for a in level.get("extra_abilities", []):
+		abilities[a] = true
 	checkpoint_position = null
 	level_flags.clear()
 	_coins_at_level_start = coins

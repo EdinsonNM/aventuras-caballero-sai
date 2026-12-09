@@ -1,6 +1,6 @@
 extends Node
 ## Bot que recorre el Bosque Marchito de izquierda a derecha (sin enemigos)
-## con salto, doble salto, salto alto, dash y lianas, hasta entrar al claro
+## con salto, salto alto, dash y lianas (sin doble salto), hasta entrar al claro
 ## del jefe. Si se atasca o cae, lo apunta y lo coloca más adelante.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/walk_level_02_test.tscn
 
@@ -13,6 +13,8 @@ var hits := 0
 
 
 func _ready() -> void:
+	GameManager.abilities["double_jump"] = false
+	GameManager.abilities["wall_jump"] = false
 	GameManager.current_level = 1
 	GameManager.checkpoint_position = null
 	GameManager.level_flags.clear()

@@ -32,7 +32,7 @@
 
 [node name="level_02" type="Node2D" unique_id=1185372185]
 script = ExtResource("1_xwa1x")
-grant_abilities = Array[String](["double_jump", "dash", "high_jump"])
+grant_abilities = Array[String](["dash", "high_jump"])
 
 [node name="Fondo" type="CanvasLayer" parent="." unique_id=1439728378]
 script = ExtResource("2_6ms8u")
