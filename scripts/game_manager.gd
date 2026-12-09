@@ -5,8 +5,13 @@ extends Node
 signal coins_changed(value: int)
 signal lives_changed(value: int)
 signal health_changed(value: int, max_value: int)
+## Se ganó una vida extra por juntar monedas.
+signal extra_life
 
 const MAX_LIVES := 3
+## Cada 50 monedas: +1 vida y el contador vuelve a empezar.
+const COINS_PER_LIFE := 50
+const LIVES_CAP := 99
 ## Corazones de Sai dentro de cada vida.
 const MAX_HEALTH := 3
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
@@ -149,9 +154,34 @@ func heal(amount: int) -> bool:
 	return true
 
 
-func add_coin() -> void:
-	coins += 1
+func add_coin(amount := 1) -> void:
+	coins += amount
+	var gained := false
+	while coins >= COINS_PER_LIFE:
+		coins -= COINS_PER_LIFE
+		if lives < LIVES_CAP:
+			lives += 1
+			gained = true
 	coins_changed.emit(coins)
+	if gained:
+		lives_changed.emit(lives)
+		extra_life.emit()
+		var snd := AudioStreamPlayer.new()
+		snd.stream = preload("res://assets/sounds/power_up.wav")
+		snd.volume_db = -2.0
+		snd.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(snd)
+		snd.finished.connect(snd.queue_free)
+		snd.play()
+
+
+## Monedas colocadas en el nivel: una vez recogidas no vuelven al morir.
+func coin_taken(id: String) -> bool:
+	return level_flags.get("moneda:" + id, false)
+
+
+func mark_coin(id: String) -> void:
+	level_flags["moneda:" + id] = true
 
 
 func set_checkpoint(pos: Vector2) -> void:
@@ -161,12 +191,14 @@ func set_checkpoint(pos: Vector2) -> void:
 func lose_life() -> void:
 	Engine.time_scale = 1
 	lives -= 1
-	# Las monedas del nivel reaparecen al recargar, así que se descuentan.
-	coins = _coins_at_level_start
+	# Al morir se conservan las monedas y las vidas ganadas: las monedas ya
+	# recogidas del nivel no reaparecen (level_flags), así no se repiten.
 	lives_changed.emit(lives)
-	coins_changed.emit(coins)
 	if lives <= 0:
+		# Fin de partida: el nivel empieza de cero, con sus monedas.
 		lives = MAX_LIVES
+		coins = _coins_at_level_start
+		coins_changed.emit(coins)
 		checkpoint_position = null
 		level_flags.clear()
 		show_story("game_over", LEVELS[current_level].scene)
