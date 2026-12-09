@@ -56,6 +56,20 @@ func _ready() -> void:
 	GameManager.reset_health()
 	_shot("11_jefe")
 	var boss: Node = level.get_node("Santuario/GolemGuardian")
+	# Terremoto: aviso en el suelo y ondas de cristal que Sai salta.
+	await _wait(0.1)
+	boss.shards_left = 0
+	boss._quake_windup()
+	await _wait(0.5)
+	_shot("11b_aviso_terremoto")
+	while boss.mode != boss.QUAKE:
+		await get_tree().physics_frame
+	await _wait(0.22)
+	sai2.velocity.y = -330.0
+	await _wait(0.2)
+	GameManager.reset_health()
+	_shot("11c_ondas_de_choque")
+	await _wait(1.5)
 	boss.take_damage(boss.max_hp / 3 + 1, sai2.global_position)
 	await _wait(1.6)
 	GameManager.reset_health()

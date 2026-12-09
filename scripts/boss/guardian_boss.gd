@@ -1,6 +1,8 @@
 extends CharacterBody2D
 ## Gólem Guardián, protector del tercer fragmento (jefe de las Cuevas Púrpura).
-## Fase 1: golpe de puños a quien se acerque y lluvia de cristales sobre Sai.
+## Fase 1: golpe de puños a quien se acerque, lluvia de cristales sobre Sai y
+## terremoto: avisa (el suelo brilla) y lanza ondas de cristal por el suelo
+## que hay que saltar (1, 2 o 3 seguidas según la fase).
 ## Fase 2 (2/3 de vida): se agrieta, embiste de lado a lado y queda aturdido
 ## al chocar con la pared (momento para atacarle).
 ## Fase 3 (1/3 de vida): todo más rápido, más cristales y llama a dos bichos
@@ -14,6 +16,7 @@ const SHEET_A := preload("res://assets/sprites/boss/guardian_a.png")
 const SHEET_B := preload("res://assets/sprites/boss/guardian_b.png")
 const SHARD := preload("res://scripts/props/crystal_shard.gd")
 const BUG := preload("res://scenes/enemies/crystal_bug.tscn")
+const WAVE := preload("res://scripts/props/shockwave.gd")
 
 @export var max_hp := 30
 @export var slam_reach := 70.0
@@ -24,7 +27,7 @@ const BUG := preload("res://scenes/enemies/crystal_bug.tscn")
 ## Altura (y global) desde la que caen los cristales.
 @export var ceiling_y := -200.0
 
-enum { SLEEP, IDLE, WINDUP, SLAM, RAIN, CHARGE_WINDUP, CHARGE, STUN, ROAR, DEAD }
+enum { SLEEP, IDLE, WINDUP, SLAM, RAIN, CHARGE_WINDUP, CHARGE, STUN, ROAR, DEAD, QUAKE_WINDUP, QUAKE }
 var mode := SLEEP
 var hp := 30
 var phase := 1
@@ -34,6 +37,9 @@ var shards_left := 0
 var shard_timer := 0.0
 var charge_dir := -1.0
 var facing := -1.0
+var waves_left := 0
+var wave_timer := 0.0
+var warn: Polygon2D  # aviso en el suelo antes del terremoto
 
 var sprite: AnimatedSprite2D
 var slam_box: Area2D
@@ -136,6 +142,8 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	timer -= delta
+	if warn and warn.visible and mode != QUAKE_WINDUP:
+		warn.visible = false
 	_contact()
 	_tick_shards(delta)
 	velocity = Vector2.ZERO
@@ -188,6 +196,18 @@ func _physics_process(delta: float) -> void:
 		STUN:
 			if timer <= 0.0:
 				_idle()
+		QUAKE_WINDUP:
+			sprite.position.x = randf_range(-1.2, 1.2)
+			if warn:
+				warn.color.a = 0.25 + 0.45 * absf(sin(timer * 14.0))
+			if timer <= 0.0:
+				_quake_slam()
+		QUAKE:
+			wave_timer -= delta
+			if waves_left > 0 and wave_timer <= 0.0:
+				_quake_slam()
+			elif waves_left <= 0 and timer <= 0.0:
+				_idle()
 
 
 func _idle() -> void:
@@ -209,6 +229,8 @@ func _choose() -> void:
 		mode = WINDUP
 		timer = 0.8 if phase == 1 else 0.55
 		_play("windup")
+	elif randf() < [0.35, 0.3, 0.35][phase - 1]:
+		_quake_windup()
 	elif phase >= 2 and randf() < 0.55:
 		mode = CHARGE_WINDUP
 		timer = 0.7
@@ -231,6 +253,49 @@ func _slam() -> void:
 	Fx.shake(5.0, 0.3)
 	for i in 5:
 		Fx.dust(get_parent(), position + Vector2(facing * (14 + i * 12), 0), 3)
+
+
+## Terremoto: levanta los puños y el suelo de la arena brilla para avisar.
+func _quake_windup() -> void:
+	mode = QUAKE_WINDUP
+	timer = 0.9 if phase == 1 else 0.75
+	waves_left = phase  # 1, 2 o 3 ondas seguidas
+	_play("windup")
+	if warn == null:
+		warn = Polygon2D.new()
+		warn.top_level = true
+		warn.z_index = 2
+		var y := global_position.y
+		warn.polygon = PackedVector2Array([Vector2(arena_left - 20, y - 2), Vector2(arena_right + 20, y - 2),
+			Vector2(arena_right + 20, y + 1), Vector2(arena_left - 20, y + 1)])
+		add_child(warn)
+	warn.color = Color(1.0, 0.5, 1.0, 0.0)
+	warn.visible = true
+	Fx.shake(1.5, timer)
+
+
+func _quake_slam() -> void:
+	mode = QUAKE
+	waves_left -= 1
+	wave_timer = 0.75 if phase == 2 else 0.6
+	timer = 0.9
+	sprite.position.x = 0.0
+	_play("slam")
+	if warn:
+		warn.visible = false
+	Fx.shake(6.0, 0.35)
+	var speed: float = [150.0, 175.0, 200.0][phase - 1]
+	for d in [-1.0, 1.0]:
+		var w := Area2D.new()
+		w.set_script(WAVE)
+		w.dir = d
+		w.speed = speed
+		w.min_x = arena_left - 30.0
+		w.max_x = arena_right + 30.0
+		get_parent().add_child(w)
+		w.global_position = global_position + Vector2(d * 26.0, 0)
+	for i in 6:
+		Fx.dust(get_parent(), position + Vector2(randf_range(-30, 30), 0), 3)
 
 
 func _tick_shards(delta: float) -> void:
@@ -318,6 +383,11 @@ func _die() -> void:
 	dead = true
 	mode = DEAD
 	shards_left = 0
+	waves_left = 0
+	if warn:
+		warn.visible = false
+	for w in get_tree().get_nodes_in_group("ondas_choque"):
+		w.queue_free()
 	slam_box.monitoring = false
 	collision_layer = 0
 	hitbox.set_deferred("monitoring", false)

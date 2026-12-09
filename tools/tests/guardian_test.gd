@@ -50,6 +50,56 @@ func _ready() -> void:
 			break
 		await get_tree().physics_frame
 	_check(slammed, "golpea el suelo si Sai está cerca")
+	# Terremoto: aviso en el suelo y ondas de cristal que hay que saltar.
+	sai.global_position = arena.global_position + Vector2(120, -12)
+	await _frames(5)
+	var warned := false
+	var waves := 0
+	boss._quake_windup()
+	for i in 60:
+		if boss.warn and boss.warn.visible:
+			warned = true
+		await get_tree().physics_frame
+	_check(warned, "antes del terremoto el suelo brilla para avisar")
+	for i in 30:
+		waves = maxi(waves, get_tree().get_nodes_in_group("ondas_choque").size())
+		await get_tree().physics_frame
+	_check(waves >= 2, "el terremoto lanza ondas de cristal por el suelo (%d)" % waves)
+	# Quieto en el suelo: le hacen daño.
+	GameManager.reset_health()
+	sai.invuln = 0.0
+	var h0 := GameManager.health
+	for i in 150:
+		await get_tree().physics_frame
+	_check(GameManager.health < h0, "si Sai se queda en el suelo la onda le hace daño")
+	# Saltando a tiempo: la esquiva.
+	for i in 200:
+		_heal()
+		await get_tree().physics_frame
+		if boss.mode == boss.IDLE:
+			break
+	GameManager.reset_health()
+	sai.invuln = 0.0
+	sai.global_position = arena.global_position + Vector2(120, -12)
+	await _frames(20)
+	h0 = GameManager.health
+	boss._quake_windup()
+	var jumped := 0
+	for i in 200:
+		for w in get_tree().get_nodes_in_group("ondas_choque"):
+			var d: float = (w.global_position.x - sai.global_position.x) * -w.dir
+			if d > 10.0 and d < 26.0 and sai.is_on_floor() and not w.done:
+				Input.action_press("jump")
+				jumped += 1
+		if not sai.is_on_floor():
+			pass
+		elif Input.is_action_pressed("jump"):
+			pass
+		await get_tree().physics_frame
+		if sai.velocity.y > 0.0:
+			Input.action_release("jump")
+	Input.action_release("jump")
+	_check(jumped > 0 and GameManager.health == h0, "con un salto simple se esquiva la onda")
 	# Fase 2.
 	sai.global_position = arena.global_position + Vector2(120, -12)
 	boss.take_damage(boss.hp - boss.max_hp * 2 / 3 + 1, sai.global_position)
