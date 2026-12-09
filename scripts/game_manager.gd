@@ -47,7 +47,15 @@ const LEVELS := [
 		"extra_abilities": ["double_jump"],
 		"story_after": "after_level_03",
 	},
+	{
+		"scene": "res://scenes/levels/level_04.tscn",
+		"name": "Castillo de Morgrath",
+		"music": "res://assets/music/castillo_morgrath.ogg",
+		"boss_music": "res://assets/music/jefe_final.ogg",
+		"story_after": "after_level_04",
+	},
 ]
+const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
 
 const STORIES := {
 	"intro": [
@@ -74,7 +82,14 @@ const STORIES := {
 		{"text": "El tercer fragmento le da DOS poderes: DOBLE SALTO, para saltar otra vez en el aire...", "image": "res://assets/story/after_03_b.png"},
 		{"text": "...y SALTO DE PARED: pegado a una pared, salta otra vez hacia arriba.", "image": "res://assets/story/after_03_b.png"},
 		{"text": "Con tres fragmentos, Sai ve por fin el Castillo de Morgrath, donde se esconde el último...", "image": "res://assets/story/after_03_c.png"},
-		{"text": "Continuará...", "image": "res://assets/story/after_03_c.png"},
+		{"text": "¡Adelante, Sai! El Castillo de Morgrath te espera. Es la última batalla.", "image": "res://assets/story/after_03_c.png"},
+	],
+	"after_level_04": [
+		{"text": "¡Sai derrotó a Morgrath el Nigromante! Su magia oscura se deshizo en humo.", "image": "res://assets/story/ending_01.png"},
+		{"text": "Sai recuperó el cuarto fragmento. Juntos, los cuatro volvieron a formar el Cristal del Alba.", "image": "res://assets/story/ending_02.png"},
+		{"text": "La luz del cristal cubrió todo el reino: la pradera, el bosque y las cuevas volvieron a brillar.", "image": "res://assets/story/ending_03.png"},
+		{"text": "Los aldeanos liberados celebraron con flores y fuegos artificiales al valiente caballero.", "image": "res://assets/story/ending_04.png"},
+		{"text": "Y así, Sai el caballero trajo de vuelta la luz a Lumen para siempre.", "image": "res://assets/story/ending_04.png"},
 	],
 	"game_over": [
 		{"text": "Sai ha caído..."},
@@ -147,7 +162,7 @@ func level_music() -> String:
 
 func boss_music() -> void:
 	jingle.stop()
-	play_track(MUSIC_BOSS, 0.6)
+	play_track(LEVELS[current_level].get("boss_music", MUSIC_BOSS), 0.6)
 
 
 ## Jingle de victoria al vencer a un jefe; luego vuelve la música del nivel.
@@ -345,10 +360,11 @@ func complete_level() -> void:
 	level_flags.clear()
 	_coins_at_level_start = coins
 	current_level += 1
-	var next := TITLE_SCENE
+	var next := CREDITS_SCENE
 	if current_level < LEVELS.size():
 		next = LEVELS[current_level].scene
 	else:
+		# Fin del juego: historia final, créditos y vuelta al título.
 		current_level = LEVELS.size() - 1
 	show_story(level.get("story_after", ""), next)
 

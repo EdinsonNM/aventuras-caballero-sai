@@ -78,7 +78,41 @@ const CUEVA := [
 		"leaves": 0.0, "rain": 0.0, "fog": 0.25, "storm": 0.0, "fireflies": 1.0, "crystal": 1.6,
 		"fly": Color(0.6, 0.85, 1.0), "fog_color": Color(0.45, 0.35, 0.8), "dark": 0.25},
 ]
-const ZONE_SETS := {"pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA}
+## Castillo de Morgrath: murallas bajo la tormenta -> patio -> torres con
+## viento -> mazmorras con lava -> biblioteca oscura -> salón del trono.
+const CASTILLO := [
+	{"from": -INF, "name": "murallas",
+		"sky_top": Color("15132a"), "sky_bottom": Color("4a3a6a"), "world": Color(0.74, 0.74, 0.9),
+		"bg": Color(0.8, 0.8, 0.95), "clouds": Color(0.45, 0.42, 0.6, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 1.0, "fog": 0.4, "storm": 1.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.45, 0.42, 0.62), "dark": 0.1},
+	{"from": 1800.0, "name": "patio",
+		"sky_top": Color("1a1530"), "sky_bottom": Color("5a3a5a"), "world": Color(0.8, 0.76, 0.88),
+		"bg": Color(0.85, 0.78, 0.95), "clouds": Color(0.5, 0.42, 0.6, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.5, "fog": 0.25, "storm": 0.6, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.5, 0.42, 0.6), "dark": 0.1},
+	{"from": 3360.0, "name": "torres",
+		"sky_top": Color("0f0e22"), "sky_bottom": Color("3a3466"), "world": Color(0.72, 0.74, 0.92),
+		"bg": Color(0.78, 0.8, 1.0), "clouds": Color(0.42, 0.42, 0.62, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.7, "fog": 0.15, "storm": 0.8, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.4, 0.42, 0.62), "dark": 0.1},
+	{"from": 4220.0, "name": "mazmorras",
+		"sky_top": Color("120808"), "sky_bottom": Color("3a1410"), "world": Color(0.82, 0.62, 0.56),
+		"bg": Color(0.8, 0.55, 0.5), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 0.5, "crystal": 1.0,
+		"fly": Color(1.0, 0.55, 0.2), "fog_color": Color(0.6, 0.25, 0.15), "dark": 0.35},
+	{"from": 6260.0, "name": "biblioteca",
+		"sky_top": Color("05040a"), "sky_bottom": Color("100c1a"), "world": Color(0.16, 0.14, 0.24),
+		"bg": Color(0.2, 0.16, 0.28), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.3, "crystal": 1.4,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.2, 0.15, 0.3), "dark": 1.0},
+	{"from": 7530.0, "name": "trono",
+		"sky_top": Color("1a0c2a"), "sky_bottom": Color("4a2060"), "world": Color(0.78, 0.68, 0.92),
+		"bg": Color(0.85, 0.7, 1.0), "clouds": Color(1, 1, 1, 0), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.2, "storm": 0.0, "fireflies": 0.6, "crystal": 1.6,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.45, 0.25, 0.6), "dark": 0.2},
+]
+const ZONE_SETS := {"pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
 const BLEND_TIME := 3.0
 const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 

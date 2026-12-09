@@ -56,6 +56,16 @@ func _ready() -> void:
 		_add_layer(_make_ceiling(Color("120c1b"), 93, 20, 56), 0.35, 0.16, -2.0)
 		_add_layer(_make_spires(Color("140e1e"), 101, 28, 64, 18, 34), 0.5, 0.24, 134.0)
 		return
+	if style == "castillo":
+		clouds.modulate = Color(0.45, 0.42, 0.6)
+		sun.visible = false
+		# Montañas lejanas, el castillo de Morgrath con torres y ventanas
+		# encendidas, y murallas cada vez más cerca y oscuras.
+		_add_layer(_make_ridge(Color("2c2540"), Color("3e3458"), 40.0, 14.0, [2, 3, 5], 61, false), 0.05, 0.03, 80.0)
+		_add_layer(_make_towers(Color("231d33"), Color(1.0, 0.8, 0.35), 11, 40, 90, 50, 110), 0.12, 0.06, 96.0)
+		_add_layer(_make_towers(Color("1a1526"), Color(0.6, 1.0, 0.45), 23, 26, 60, 34, 70), 0.25, 0.12, 112.0)
+		_add_layer(_make_walls(Color("120e1a"), 31), 0.45, 0.22, 132.0)
+		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)
 		_add_layer(_make_dead_trees(Color("3a3550"), 5, 26, 44, 9, 16), 0.18, 0.09, 96.0)
@@ -374,4 +384,87 @@ func _make_crystals(color: Color, light: Color, seed_val: int, lift: float) -> N
 					Vector2(bx + lean * h, lift - h + 1), Vector2(bx + lean * h * 0.5, lift - 1)])
 				f.color = light
 				root.add_child(f)
+	return root
+
+
+## Torres de castillo con almenas, tejados en punta y ventanas encendidas.
+func _make_towers(color: Color, window: Color, seed_val: int, min_h: int, max_h: int, min_gap: int, max_gap: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var list := []
+	var x := float(rng.randi_range(0, min_gap))
+	while x < W - 12:
+		list.append([x, rng.randi_range(7, 12), rng.randi_range(min_h, max_h), rng.randi() % 3, rng.randi_range(0, 9999)])
+		x += rng.randi_range(min_gap, max_gap)
+	for copy in 3:
+		var ground := Polygon2D.new()
+		ground.polygon = PackedVector2Array([Vector2(copy * W, -6), Vector2(copy * W + W, -6), Vector2(copy * W + W, 400), Vector2(copy * W, 400)])
+		ground.color = color
+		root.add_child(ground)
+		for t in list:
+			var bx: float = copy * W + t[0]
+			var w: float = t[1]
+			var h: float = t[2]
+			var body := Polygon2D.new()
+			body.polygon = PackedVector2Array([Vector2(bx - w, 0), Vector2(bx - w, -h), Vector2(bx + w, -h), Vector2(bx + w, 0)])
+			body.color = color
+			root.add_child(body)
+			if t[3] == 0:
+				var roof := Polygon2D.new()
+				roof.polygon = PackedVector2Array([Vector2(bx - w - 2, -h), Vector2(bx, -h - w * 1.8), Vector2(bx + w + 2, -h)])
+				roof.color = color
+				root.add_child(roof)
+			else:
+				var k := -w
+				while k < w:
+					var m := Polygon2D.new()
+					m.polygon = PackedVector2Array([Vector2(bx + k, -h), Vector2(bx + k, -h - 3), Vector2(bx + k + 2, -h - 3), Vector2(bx + k + 2, -h)])
+					m.color = color
+					root.add_child(m)
+					k += 4
+			var r2 := RandomNumberGenerator.new()
+			r2.seed = t[4]
+			for j in r2.randi_range(1, 3):
+				var wy := -h + 6 + j * 9
+				if wy > -4:
+					break
+				var win := Polygon2D.new()
+				var wx := bx + r2.randi_range(-int(w) + 2, int(w) - 4)
+				win.polygon = PackedVector2Array([Vector2(wx, wy), Vector2(wx + 2, wy), Vector2(wx + 2, wy + 3), Vector2(wx, wy + 3)])
+				win.color = window
+				root.add_child(win)
+	return root
+
+
+## Muralla cercana con almenas.
+func _make_walls(color: Color, seed_val: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	for copy in 3:
+		var base := Polygon2D.new()
+		base.polygon = PackedVector2Array([Vector2(copy * W, -14), Vector2(copy * W + W, -14), Vector2(copy * W + W, 400), Vector2(copy * W, 400)])
+		base.color = color
+		root.add_child(base)
+		var x := 0
+		while x < W:
+			var m := Polygon2D.new()
+			m.polygon = PackedVector2Array([Vector2(copy * W + x, -14), Vector2(copy * W + x, -19), Vector2(copy * W + x + 5, -19), Vector2(copy * W + x + 5, -14)])
+			m.color = color
+			root.add_child(m)
+			x += 9
+		for k in 3:
+			var tx := copy * W + 40 + k * 128
+			var tw := Polygon2D.new()
+			tw.polygon = PackedVector2Array([Vector2(tx - 10, -14), Vector2(tx - 10, -44), Vector2(tx + 10, -44), Vector2(tx + 10, -14)])
+			tw.color = color
+			root.add_child(tw)
+			var j := -10
+			while j < 10:
+				var c := Polygon2D.new()
+				c.polygon = PackedVector2Array([Vector2(tx + j, -44), Vector2(tx + j, -48), Vector2(tx + j + 3, -48), Vector2(tx + j + 3, -44)])
+				c.color = color
+				root.add_child(c)
+				j += 5
 	return root

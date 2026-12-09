@@ -6,10 +6,11 @@ const DIALOG := preload("res://scripts/ui/boss_dialog.gd")
 const DIR := "res://assets/sounds/boss/"
 
 
-## Sonido de un ataque; `name` es el archivo de assets/sounds/boss sin .wav.
+## Sonido de un ataque; `name` es el archivo de assets/sounds/boss sin .wav
+## (o una ruta res:// completa).
 static func sfx(node: Node, name: String, db := -4.0, pitch := 1.0, vary := 0.08) -> void:
 	var p := AudioStreamPlayer.new()
-	p.stream = load(DIR + name + ".wav")
+	p.stream = load(name if name.begins_with("res://") else DIR + name + ".wav")
 	p.pitch_scale = pitch * randf_range(1.0 - vary, 1.0 + vary)
 	p.volume_db = db
 	p.bus = "Master"

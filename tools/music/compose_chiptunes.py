@@ -248,9 +248,124 @@ def victoria():
     tr.noise(2 * beat, 1.2, 0.05, decay=3, period=2)
     tr.save("victoria", 5.0)
 
+# --- Nivel 4: Castillo de Morgrath (órgano oscuro, marcha) --------------------
+def castillo():
+    bpm = 108
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("D", "m"), ("D", "m"), ("A#", "M"), ("A", "M"),
+            ("G", "m"), ("D", "m"), ("E", "dim"), ("A", "M"),
+            ("D", "m"), ("F", "M"), ("G", "m"), ("A", "M"),
+            ("A#", "M"), ("G", "m"), ("A", "M"), ("A", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 3)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        # Órgano: acorde sostenido (cuadradas finas) + bajo de marcha.
+        for f in chord_notes(root, kind, 3):
+            tr.tone(t0, bar * 0.98, f, "square", 0.035, duty=0.25, decay=0.3, vib=0.004)
+        lo = chord_notes(root, kind, 2)
+        for k in range(4):
+            tr.tone(t0 + k * beat, beat * 0.55, lo[0] / 2 if k % 2 == 0 else lo[2] / 2, "tri", 0.26, decay=4)
+        tr.kick(t0, 0.4)
+        tr.kick(t0 + 2 * beat, 0.3)
+        tr.snare(t0 + 3 * beat + beat / 2, 0.08)
+        for k in range(4):
+            tr.hat(t0 + k * beat + beat / 2, 0.04)
+        # Campana lejana cada dos compases.
+        if b % 2 == 0:
+            tr.tone(t0, 2.5, freq("D6") if b % 4 == 0 else freq("A5"), "tri", 0.05, decay=1.6)
+    mel = [("-", 4), ("-", 4),
+           ("D5", 1), ("F5", 1), ("A5", 2), ("G5", 1), ("F5", 1), ("E5", 2),
+           ("D5", 1.5), ("E5", 0.5), ("F5", 1), ("G5", 1), ("A5", 3), ("C#5", 1),
+           ("D5", 1), ("F5", 1), ("A5", 1), ("D6", 1), ("C6", 2), ("A#5", 2),
+           ("A5", 1), ("G5", 1), ("F5", 1), ("E5", 1), ("C#5", 2), ("E5", 2),
+           ("F5", 2), ("A5", 2), ("G5", 1), ("F5", 1), ("E5", 1), ("D5", 1),
+           ("A#4", 2), ("D5", 1), ("F5", 1), ("A5", 4),
+           ("A#5", 1), ("A5", 1), ("G5", 1), ("F5", 1), ("E5", 2), ("C#5", 2), ("E5", 2), ("A5", 2)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.1, duty=0.25, decay=0.7, vib=0.01)
+    tr.echo(beat * 0.75, 0.25)
+    tr.save("castillo_morgrath", length, fade_tail=1.5)
+
+
+# --- Jefe final: Morgrath (rápida, coro de cuadradas, campanas) --------------
+def jefe_final():
+    bpm = 168
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("D", "m"), ("A#", "M"), ("C", "M"), ("A", "M"),
+            ("D", "m"), ("A#", "M"), ("G", "m"), ("A", "M"),
+            ("F", "M"), ("C", "M"), ("D", "m"), ("A#", "M"),
+            ("G", "m"), ("E", "dim"), ("A", "M"), ("A", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        for k in range(16):
+            f = lo[0] if k % 8 not in (6, 7) else lo[1]
+            tr.tone(t0 + k * beat / 4, beat / 4 * 0.85, f / 2, "tri", 0.22, decay=10)
+        for f in chord_notes(root, kind, 4):
+            tr.tone(t0, bar * 0.95, f, "square", 0.03, duty=0.5, decay=0.6, vib=0.006)
+        for k in range(4):
+            tr.kick(t0 + k * beat, 0.42)
+            if k % 2 == 1:
+                tr.snare(t0 + k * beat, 0.2)
+        for k in range(8):
+            tr.hat(t0 + k * beat / 2 + beat / 4, 0.05)
+        if b % 4 == 0:
+            tr.noise(t0, 1.0, 0.07, decay=3, period=3)  # platillo
+    mel = [("D5", 1), ("F5", 1), ("A5", 1), ("D6", 1), ("C#6", 2), ("A5", 2),
+           ("A#5", 1), ("A5", 1), ("G5", 1), ("F5", 1), ("E5", 4),
+           ("D5", 1), ("F5", 1), ("A5", 1), ("D6", 1), ("E6", 2), ("F6", 2),
+           ("E6", 1), ("D6", 1), ("C#6", 1), ("A5", 1), ("E5", 4),
+           ("F5", 2), ("A5", 2), ("C6", 2), ("A5", 2),
+           ("D6", 1.5), ("C6", 0.5), ("A#5", 2), ("A5", 4),
+           ("G5", 1), ("A#5", 1), ("D6", 2), ("C#6", 1), ("E6", 1), ("A6", 2),
+           ("G6", 1), ("F6", 1), ("E6", 1), ("C#6", 1), ("A5", 4)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.11, duty=0.25, decay=0.9, vib=0.01)
+    tr.save("jefe_final", length, fade_tail=1)
+
+
+# --- Final y créditos: luz que vuelve (mayor, tranquila) ---------------------
+def final():
+    bpm = 92
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("C", "M"), ("G", "M"), ("A", "m"), ("F", "M"),
+            ("C", "M"), ("G", "M"), ("F", "M"), ("G", "M"),
+            ("A", "m"), ("F", "M"), ("C", "M"), ("G", "M"),
+            ("F", "M"), ("G", "M"), ("C", "M"), ("C", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 4)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        ch = chord_notes(root, kind, 4)
+        for k in range(8):
+            tr.tone(t0 + k * beat / 2, beat / 2 * 0.9, ch[[0, 1, 2, 1][k % 4]], "square", 0.04, duty=0.125, decay=5)
+        lo = chord_notes(root, kind, 2)
+        tr.tone(t0, beat * 1.8, lo[0], "tri", 0.25, decay=1.2)
+        tr.tone(t0 + 2 * beat, beat * 1.8, lo[2], "tri", 0.2, decay=1.2)
+        tr.hat(t0 + beat, 0.03)
+        tr.hat(t0 + 3 * beat, 0.03)
+    mel = [("E5", 2), ("G5", 1), ("C6", 1), ("B5", 2), ("G5", 2),
+           ("A5", 2), ("C6", 1), ("E6", 1), ("D6", 3), ("C6", 1),
+           ("E5", 2), ("G5", 1), ("C6", 1), ("D6", 2), ("B5", 2),
+           ("A5", 1), ("C6", 1), ("B5", 1), ("A5", 1), ("G5", 4),
+           ("A5", 2), ("C6", 2), ("E6", 2), ("C6", 2),
+           ("F5", 2), ("A5", 1), ("C6", 1), ("B5", 4),
+           ("A5", 1), ("B5", 1), ("C6", 2), ("D6", 2), ("G5", 2),
+           ("F5", 1), ("G5", 1), ("B5", 1), ("D6", 1), ("C6", 4)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.12, duty=0.25, decay=0.6, vib=0.012)
+    tr.echo(beat / 2, 0.3)
+    tr.save("final", length, fade_tail=2)
+
 
 if __name__ == "__main__":
     bosque()
     cuevas()
     jefe()
     victoria()
+    castillo()
+    jefe_final()
+    final()
