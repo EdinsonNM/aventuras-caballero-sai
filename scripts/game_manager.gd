@@ -1,0 +1,386 @@
+extends Node
+## Estado global del juego (autoload "GameManager"): vidas, monedas,
+## niveles, checkpoints, habilidades e historia.
+
+signal coins_changed(value: int)
+signal lives_changed(value: int)
+signal health_changed(value: int, max_value: int)
+signal shield_changed(value: int)
+## Se ganó una vida extra por juntar monedas.
+signal extra_life
+
+const MAX_LIVES := 3
+## Cada 50 monedas: +1 vida y el contador vuelve a empezar.
+const COINS_PER_LIFE := 50
+const LIVES_CAP := 99
+## Corazones de Sai dentro de cada vida.
+const MAX_HEALTH := 3
+## Con pociones se pueden juntar corazones extra hasta aquí.
+const HEALTH_CAP := 6
+## Corazones azules de escudo (pociones de escudo).
+const SHIELD_CAP := 4
+const TITLE_SCENE := "res://scenes/ui/title.tscn"
+const STORY_SCENE := "res://scenes/ui/story.tscn"
+
+## Páginas de historia: {"text", "image"} (la imagen es opcional).
+## Cada nivel: escena, nombre, historia al terminarlo y habilidad que desbloquea.
+const LEVELS := [
+	{
+		"scene": "res://scenes/levels/level_01.tscn",
+		"name": "Pradera de Lumen",
+		"music": "res://assets/music/time_for_adventure.mp3",
+		"ability": "high_jump",
+		"story_after": "after_level_01",
+	},
+	{
+		"scene": "res://scenes/levels/level_02.tscn",
+		"name": "Bosque Marchito",
+		"music": "res://assets/music/bosque_marchito.ogg",
+		"ability": "charged_attack",
+		"story_after": "after_level_02",
+	},
+	{
+		"scene": "res://scenes/levels/level_03.tscn",
+		"name": "Cuevas Púrpura",
+		"music": "res://assets/music/cuevas_purpura.ogg",
+		"ability": "wall_jump",
+		"extra_abilities": ["double_jump"],
+		"story_after": "after_level_03",
+	},
+	{
+		"scene": "res://scenes/levels/level_04.tscn",
+		"name": "Castillo de Morgrath",
+		"music": "res://assets/music/castillo_morgrath.ogg",
+		"boss_music": "res://assets/music/jefe_final.ogg",
+		"story_after": "after_level_04",
+	},
+]
+const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
+
+const STORIES := {
+	"intro": [
+		{"text": "Hace mucho tiempo, el Cristal del Alba protegía el reino de Lumen con su luz.", "image": "res://assets/story/intro_01.png"},
+		{"text": "Una noche, Morgrath el Nigromante rompió el cristal en cuatro fragmentos y los escondió por todo el reino.", "image": "res://assets/story/intro_02.png"},
+		{"text": "Con su magia oscura despertó a los muertos y corrompió a las criaturas del bosque.", "image": "res://assets/story/intro_03.png"},
+		{"text": "Sai, un joven caballero, juró recuperar los fragmentos y devolver la luz a Lumen.", "image": "res://assets/story/intro_04.png"},
+		{"text": "Su viaje comienza en la Pradera de Lumen...", "image": "res://assets/story/intro_05.png"},
+	],
+	"after_level_01": [
+		{"text": "¡Sai encontró el primer fragmento del Cristal del Alba!", "image": "res://assets/story/after_01_a.png"},
+		{"text": "El fragmento brilla y llena a Sai de energía: ahora salta MÁS ALTO.", "image": "res://assets/story/after_01_b.png"},
+		{"text": "Pero el camino sigue hacia el Bosque Marchito, donde los muertos vigilan el segundo fragmento...", "image": "res://assets/story/after_01_c.png"},
+		{"text": "¡Adelante, Sai! El Bosque Marchito te espera.", "image": "res://assets/story/after_01_c.png"},
+	],
+	"after_level_02": [
+		{"text": "¡Sai venció al Ent corrupto y la luz volvió al Bosque Marchito!", "image": "res://assets/story/after_02_a.png"},
+		{"text": "El segundo fragmento llena su espada de luz: si mantiene el ataque y lo suelta, lanza una ONDA DE LUZ.", "image": "res://assets/story/after_02_b.png"},
+		{"text": "Pero Morgrath esconde el tercer fragmento en las Cuevas Púrpura, entre cristales oscuros...", "image": "res://assets/story/after_02_c.png"},
+		{"text": "¡Adelante, Sai! Las Cuevas Púrpura te esperan.", "image": "res://assets/story/after_02_c.png"},
+	],
+	"after_level_03": [
+		{"text": "¡Sai derrotó al Gólem Guardián y las cuevas brillan otra vez!", "image": "res://assets/story/after_03_a.png"},
+		{"text": "El tercer fragmento le da DOS poderes: DOBLE SALTO, para saltar otra vez en el aire...", "image": "res://assets/story/after_03_b.png"},
+		{"text": "...y SALTO DE PARED: pegado a una pared, salta otra vez hacia arriba.", "image": "res://assets/story/after_03_b.png"},
+		{"text": "Con tres fragmentos, Sai ve por fin el Castillo de Morgrath, donde se esconde el último...", "image": "res://assets/story/after_03_c.png"},
+		{"text": "¡Adelante, Sai! El Castillo de Morgrath te espera. Es la última batalla.", "image": "res://assets/story/after_03_c.png"},
+	],
+	"after_level_04": [
+		{"text": "¡Sai derrotó a Morgrath el Nigromante! Su magia oscura se deshizo en humo.", "image": "res://assets/story/ending_01.png"},
+		{"text": "Sai recuperó el cuarto fragmento. Juntos, los cuatro volvieron a formar el Cristal del Alba.", "image": "res://assets/story/ending_02.png"},
+		{"text": "La luz del cristal cubrió todo el reino: la pradera, el bosque y las cuevas volvieron a brillar.", "image": "res://assets/story/ending_03.png"},
+		{"text": "Los aldeanos liberados celebraron con flores y fuegos artificiales al valiente caballero.", "image": "res://assets/story/ending_04.png"},
+		{"text": "Y así, Sai el caballero trajo de vuelta la luz a Lumen para siempre.", "image": "res://assets/story/ending_04.png"},
+	],
+	"game_over": [
+		{"text": "Sai ha caído..."},
+		{"text": "Pero un verdadero caballero nunca se rinde. ¡Inténtalo de nuevo!"},
+	],
+}
+
+var lives := MAX_LIVES
+var health := MAX_HEALTH
+var shield := 0
+var coins := 0
+var current_level := 0
+var fragments := 0
+## El dash se tiene desde el principio; cada fragmento da habilidades nuevas
+## (el 3.º da el doble salto y el salto de pared).
+const START_ABILITIES := ["dash"]
+var abilities := {"double_jump": false, "dash": true, "high_jump": false, "charged_attack": false, "wall_jump": false}
+var checkpoint_position = null  # Vector2 o null
+## Cosas del nivel actual que ya pasaron (p. ej. el túnel secreto colapsado).
+## Se mantienen al reaparecer en un checkpoint y se borran al cambiar de nivel.
+var level_flags := {}
+
+const MUSIC_DB := -6.0
+const MUSIC_DEFAULT := "res://assets/music/time_for_adventure.mp3"
+const MUSIC_BOSS := "res://assets/music/jefe.ogg"
+const MUSIC_VICTORY := "res://assets/music/victoria.ogg"
+var music: AudioStreamPlayer  # el que suena ahora
+var _music_b: AudioStreamPlayer
+var jingle: AudioStreamPlayer
+var current_track := ""
+var _after_jingle := ""
+var _fades := {}
+
+var _coins_at_level_start := 0
+var _story_key := ""
+var _after_story := ""
+
+
+func _ready() -> void:
+	# Música global: sigue sonando al morir, recargar o cambiar de escena.
+	# Dos reproductores para pasar de una pista a otra con fundido.
+	music = _make_player()
+	_music_b = _make_player()
+	jingle = _make_player()
+	jingle.finished.connect(_on_jingle_finished)
+
+
+func _make_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.volume_db = MUSIC_DB
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(p)
+	return p
+
+
+## Música del título o del nivel actual (al entrar o reaparecer en un nivel
+## vuelve la suya, también si se murió peleando con el jefe).
+func play_music(track := "") -> void:
+	if track == "":
+		track = level_music()
+	if jingle.playing:
+		_after_jingle = track
+		return
+	play_track(track)
+
+
+func level_music() -> String:
+	return LEVELS[current_level].get("music", MUSIC_DEFAULT)
+
+
+func boss_music() -> void:
+	jingle.stop()
+	play_track(LEVELS[current_level].get("boss_music", MUSIC_BOSS), 0.6)
+
+
+## Jingle de victoria al vencer a un jefe; luego vuelve la música del nivel.
+func victory_music() -> void:
+	_fade_out(music, 0.4)
+	current_track = ""
+	jingle.stream = load(MUSIC_VICTORY)
+	if "loop" in jingle.stream:
+		jingle.stream.loop = false
+	jingle.volume_db = MUSIC_DB + 2.0
+	jingle.play()
+	_after_jingle = level_music()
+
+
+func _on_jingle_finished() -> void:
+	if _after_jingle != "":
+		play_track(_after_jingle, 1.5)
+		_after_jingle = ""
+
+
+## Cambia de pista con fundido cruzado; si ya suena esa, no hace nada.
+func play_track(path: String, fade := 1.0) -> void:
+	if path == current_track and music.playing:
+		return
+	current_track = path
+	var stream: AudioStream = load(path)
+	if "loop" in stream:
+		stream.loop = true
+	var old := music
+	music = _music_b
+	_music_b = old
+	if _fades.has(old):
+		_fades[old].kill()
+	_fade_out(old, fade)
+	music.stream = stream
+	if _fades.has(music):
+		_fades[music].kill()
+	if old.playing and fade > 0.0:
+		music.volume_db = -40.0
+		var t := create_tween()
+		t.tween_property(music, "volume_db", MUSIC_DB, fade)
+		_fades[music] = t
+	else:
+		music.volume_db = MUSIC_DB
+	music.play()
+
+
+func _fade_out(p: AudioStreamPlayer, time: float) -> void:
+	if not p.playing:
+		return
+	if time <= 0.0:
+		p.stop()
+		return
+	var t := create_tween()
+	t.tween_property(p, "volume_db", -40.0, time)
+	t.tween_callback(p.stop)
+	_fades[p] = t
+
+
+func new_game() -> void:
+	lives = MAX_LIVES
+	health = MAX_HEALTH
+	shield = 0
+	coins = 0
+	_coins_at_level_start = 0
+	current_level = 0
+	fragments = 0
+	for k in abilities.keys():
+		abilities[k] = k in START_ABILITIES
+	checkpoint_position = null
+	level_flags.clear()
+	show_story("intro", LEVELS[0].scene)
+
+
+func has_ability(ability: String) -> bool:
+	return abilities.get(ability, false)
+
+
+func level_name() -> String:
+	return LEVELS[current_level].name
+
+
+## Vida llena (3 corazones) y sin escudo: al empezar o al perder una vida.
+func reset_health() -> void:
+	health = MAX_HEALTH
+	shield = 0
+	health_changed.emit(health, MAX_HEALTH)
+	shield_changed.emit(shield)
+
+
+## Al entrar en un nivel: rellena hasta 3 pero conserva los corazones extra
+## y el escudo que se traían.
+func refill_health() -> void:
+	health = maxi(health, MAX_HEALTH)
+	health_changed.emit(health, MAX_HEALTH)
+	shield_changed.emit(shield)
+
+
+## Quita corazones (primero los azules del escudo) y devuelve los rojos que
+## quedan.
+func damage(amount: int) -> int:
+	if shield > 0:
+		var used := mini(shield, amount)
+		shield -= used
+		amount -= used
+		shield_changed.emit(shield)
+	if amount > 0:
+		health = maxi(0, health - amount)
+		health_changed.emit(health, MAX_HEALTH)
+	return health
+
+
+## Recupera corazones; con la vida llena suma corazones extra hasta
+## HEALTH_CAP. Devuelve false si ya no caben más.
+func heal(amount: int) -> bool:
+	if health >= HEALTH_CAP:
+		return false
+	health = mini(HEALTH_CAP, health + amount)
+	health_changed.emit(health, MAX_HEALTH)
+	return true
+
+
+## Poción de escudo: corazones azules que se gastan antes que los rojos.
+func add_shield(amount: int) -> bool:
+	if shield >= SHIELD_CAP:
+		return false
+	shield = mini(SHIELD_CAP, shield + amount)
+	shield_changed.emit(shield)
+	return true
+
+
+func add_coin(amount := 1) -> void:
+	coins += amount
+	var gained := false
+	while coins >= COINS_PER_LIFE:
+		coins -= COINS_PER_LIFE
+		if lives < LIVES_CAP:
+			lives += 1
+			gained = true
+	coins_changed.emit(coins)
+	if gained:
+		lives_changed.emit(lives)
+		extra_life.emit()
+		var snd := AudioStreamPlayer.new()
+		snd.stream = preload("res://assets/sounds/power_up.wav")
+		snd.volume_db = -2.0
+		snd.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(snd)
+		snd.finished.connect(snd.queue_free)
+		snd.play()
+
+
+## Monedas colocadas en el nivel: una vez recogidas no vuelven al morir.
+func coin_taken(id: String) -> bool:
+	return level_flags.get("moneda:" + id, false)
+
+
+func mark_coin(id: String) -> void:
+	level_flags["moneda:" + id] = true
+
+
+func set_checkpoint(pos: Vector2) -> void:
+	checkpoint_position = pos
+
+
+func lose_life() -> void:
+	Engine.time_scale = 1
+	lives -= 1
+	health = MAX_HEALTH
+	shield = 0
+	# Al morir se conservan las monedas y las vidas ganadas: las monedas ya
+	# recogidas del nivel no reaparecen (level_flags), así no se repiten.
+	lives_changed.emit(lives)
+	if lives <= 0:
+		# Fin de partida: el nivel empieza de cero, con sus monedas.
+		lives = MAX_LIVES
+		coins = _coins_at_level_start
+		coins_changed.emit(coins)
+		play_music()
+		checkpoint_position = null
+		level_flags.clear()
+		show_story("game_over", LEVELS[current_level].scene)
+	else:
+		get_tree().reload_current_scene.call_deferred()
+
+
+func complete_level() -> void:
+	var level: Dictionary = LEVELS[current_level]
+	fragments += 1
+	if level.has("ability"):
+		abilities[level.ability] = true
+	for a in level.get("extra_abilities", []):
+		abilities[a] = true
+	checkpoint_position = null
+	level_flags.clear()
+	_coins_at_level_start = coins
+	current_level += 1
+	var next := CREDITS_SCENE
+	if current_level < LEVELS.size():
+		next = LEVELS[current_level].scene
+	else:
+		# Fin del juego: historia final, créditos y vuelta al título.
+		current_level = LEVELS.size() - 1
+	show_story(level.get("story_after", ""), next)
+
+
+func show_story(key: String, then_scene: String) -> void:
+	if key == "" or not STORIES.has(key):
+		get_tree().change_scene_to_file.call_deferred(then_scene)
+		return
+	_story_key = key
+	_after_story = then_scene
+	get_tree().change_scene_to_file.call_deferred(STORY_SCENE)
+
+
+func story_pages() -> Array:
+	return STORIES.get(_story_key, [])
+
+
+func story_finished() -> void:
+	get_tree().change_scene_to_file.call_deferred(_after_story)

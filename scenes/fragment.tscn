@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fragment.gd" id="1_frag"]
+[ext_resource type="AudioStream" path="res://assets/sounds/power_up.wav" id="2_snd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_frag"]
+radius = 8.0
+
+[node name="Fragment" type="Area2D"]
+collision_mask = 2
+script = ExtResource("1_frag")
+
+[node name="Crystal" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Crystal"]
+color = Color(0.6, 0.95, 1, 0.35)
+polygon = PackedVector2Array(0, -12, 8, -2, 0, 8, -8, -2)
+
+[node name="Shape" type="Polygon2D" parent="Crystal"]
+color = Color(0.35, 0.85, 1, 1)
+polygon = PackedVector2Array(0, -9, 5, -2, 0, 5, -5, -2)
+
+[node name="Shine" type="Polygon2D" parent="Crystal"]
+color = Color(1, 1, 1, 0.9)
+polygon = PackedVector2Array(-1, -6, 1, -4, -1, -1, -3, -3)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("CircleShape2D_frag")
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_snd")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/villager.gd" id="1_kufqh"]
+
+[node name="Villager" type="Node2D" unique_id=841627094]
+script = ExtResource("1_kufqh")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=552604152]

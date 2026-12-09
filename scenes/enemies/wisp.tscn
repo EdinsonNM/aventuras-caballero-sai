@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/wisp.gd" id="1_lr7m8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/wisp.png" id="2_kbnmt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1ot5"]
+size = Vector2(10, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ciays"]
+atlas = ExtResource("2_kbnmt")
+region = Rect2(0, 0, 13, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mmrw3"]
+atlas = ExtResource("2_kbnmt")
+region = Rect2(13, 0, 13, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7hpk8"]
+atlas = ExtResource("2_kbnmt")
+region = Rect2(26, 0, 13, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e8knu"]
+atlas = ExtResource("2_kbnmt")
+region = Rect2(39, 0, 13, 15)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_yolb8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ciays")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mmrw3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7hpk8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e8knu")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8g53s"]
+size = Vector2(8, 8)
+
+[node name="wisp" type="CharacterBody2D" unique_id=1499199506]
+floor_snap_length = 4.0
+script = ExtResource("1_lr7m8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=651150489]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_m1ot5")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=962836917]
+position = Vector2(0, -7)
+sprite_frames = SubResource("SpriteFrames_yolb8")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=1935149202]
+position = Vector2(0, -5)
+target_position = Vector2(8, 0)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=625775592]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1567834998]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_8g53s")
