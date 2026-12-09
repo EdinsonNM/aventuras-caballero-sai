@@ -1,8 +1,10 @@
 extends Area2D
-## Botellita de vida: recupera un corazón. Si Sai tiene la vida llena, se
-## queda en su sitio para más tarde.
+## Botellita de vida: da un corazón; con la vida llena suma corazones extra
+## (hasta GameManager.HEALTH_CAP). La de escudo (kind = "escudo") da
+## corazones azules. Si ya no caben más, se queda en su sitio.
 
 @export var heal_amount := 1
+@export_enum("vida", "escudo") var kind := "vida"
 
 var taken := false
 
@@ -19,13 +21,18 @@ func _ready() -> void:
 func _on_body_entered(body: Node) -> void:
 	if taken or not body.is_in_group("jugador"):
 		return
-	if not GameManager.heal(heal_amount):
+	var ok := GameManager.add_shield(heal_amount) if kind == "escudo" else GameManager.heal(heal_amount)
+	if not ok:
 		return
 	taken = true
-	$Sound.play()
-	Fx.puff(get_parent(), global_position + Vector2(0, -8), Color(1, 0.45, 0.5))
+	if kind != "escudo":
+		$Sound.play()  # la de escudo suena desde el aura de Sai
+	Fx.puff(get_parent(), global_position + Vector2(0, -8), Color(0.5, 0.8, 1.0) if kind == "escudo" else Color(1, 0.45, 0.5))
 	var t := create_tween()
 	t.tween_property($Bottle, "scale", Vector2(1.6, 1.6), 0.12)
 	t.parallel().tween_property($Bottle, "modulate:a", 0.0, 0.2)
-	await $Sound.finished
+	if kind != "escudo":
+		await $Sound.finished
+	else:
+		await get_tree().create_timer(0.3).timeout
 	queue_free()

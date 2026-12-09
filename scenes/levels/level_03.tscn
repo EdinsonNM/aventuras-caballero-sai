@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/cave/cave_tileset.png" id="31_u5pqs"]
 [ext_resource type="Script" path="res://scripts/boss/guardian_boss.gd" id="32_66fwr"]
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="33_4ghe2"]
+[ext_resource type="PackedScene" path="res://scenes/shield_potion.tscn" id="34_an42a"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ka1dv"]
 
@@ -1422,7 +1423,7 @@ drop = "coin"
 
 [node name="crate_7" parent="Objetos" unique_id=1811457056 instance=ExtResource("19_yx8lb")]
 position = Vector2(6184, -64)
-drop = "coins"
+drop = "shield"
 
 [node name="barrel_5" parent="Objetos" unique_id=1802297146 instance=ExtResource("20_wkwep")]
 position = Vector2(6888, -96)
@@ -1792,3 +1793,14 @@ ceiling_y = -272.0
 script = ExtResource("33_4ghe2")
 preset = "cueva"
 crystal_path = NodePath("../Santuario/Fragment")
+
+[node name="Escudos" type="Node2D" parent="." unique_id=1498651193]
+
+[node name="Escudo1" parent="Escudos" unique_id=1329476705 instance=ExtResource("34_an42a")]
+position = Vector2(3320, -142.0625)
+
+[node name="Escudo2" parent="Escudos" unique_id=496195094 instance=ExtResource("34_an42a")]
+position = Vector2(7270, -62.078125)
+
+[node name="Escudo3" parent="Escudos" unique_id=786910805 instance=ExtResource("34_an42a")]
+position = Vector2(7960, -62.0625)

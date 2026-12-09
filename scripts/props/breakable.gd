@@ -4,11 +4,12 @@ extends StaticBody2D
 
 const COIN := preload("res://scenes/coin.tscn")
 const POTION := preload("res://scenes/health_potion.tscn")
+const SHIELD := preload("res://scenes/shield_potion.tscn")
 
 @export var hp := 1
 @export var stompable := true
 @export var debris_color := Color(0.6, 0.4, 0.22)
-## "" (nada), "coin", "coins" (3 monedas) o "potion".
+## "" (nada), "coin", "coins" (3 monedas), "potion" o "shield" (escudo).
 @export var drop := ""
 
 var broken := false
@@ -76,6 +77,8 @@ func break_apart() -> void:
 				_spawn(COIN, pos + Vector2((i - 1) * 12, -4 * (i % 2)))
 		"potion":
 			_spawn(POTION, global_position)
+		"shield":
+			_spawn(SHIELD, global_position)
 	queue_free()
 
 

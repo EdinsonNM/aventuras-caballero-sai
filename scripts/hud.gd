@@ -8,13 +8,34 @@ const Heart := preload("res://scripts/ui/heart.gd")
 @onready var level_label: Label = $Margin/Box/Level
 
 var hearts: Array = []
+var shields: Array = []
+## Fila de corazones azules (escudo) justo debajo de los rojos.
+var shield_box: HBoxContainer
 
 
 func _ready() -> void:
-	for i in GameManager.MAX_HEALTH:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", -6)
+	var box := hearts_box.get_parent()
+	var idx := hearts_box.get_index()
+	box.remove_child(hearts_box)
+	col.add_child(hearts_box)
+	shield_box = HBoxContainer.new()
+	shield_box.add_theme_constant_override("separation", hearts_box.get_theme_constant("separation"))
+	col.add_child(shield_box)
+	box.add_child(col)
+	box.move_child(col, idx)
+	for i in GameManager.HEALTH_CAP:
 		var h := Heart.new()
 		hearts_box.add_child(h)
 		hearts.append(h)
+	for i in GameManager.SHIELD_CAP:
+		var h := Heart.new()
+		h.blue = true
+		shield_box.add_child(h)
+		shields.append(h)
+	GameManager.shield_changed.connect(_update_shield)
+	_update_shield(GameManager.shield)
 	GameManager.lives_changed.connect(_update_lives)
 	GameManager.coins_changed.connect(_update_coins)
 	GameManager.health_changed.connect(_update_health)
@@ -27,10 +48,22 @@ func _ready() -> void:
 
 func _update_health(value: int, _max_value: int) -> void:
 	for i in hearts.size():
+		# Siempre se ven los 3 de base; los extra solo mientras se tienen.
+		hearts[i].visible = i < maxi(GameManager.MAX_HEALTH, value)
 		var was_full: bool = hearts[i].full
 		hearts[i].full = i < value
 		if was_full != hearts[i].full:
 			hearts[i].pop()
+
+
+func _update_shield(value: int) -> void:
+	for i in shields.size():
+		var was: bool = shields[i].visible
+		shields[i].visible = i < value
+		if shields[i].visible and not was:
+			shields[i].pop()
+	# Sin escudo la fila no ocupa sitio.
+	shield_box.visible = value > 0
 
 
 func _update_lives(value: int) -> void:

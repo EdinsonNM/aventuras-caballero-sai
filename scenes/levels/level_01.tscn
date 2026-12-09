@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="22_w4kkx"]
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="23_1b0o8"]
 [ext_resource type="Script" path="res://scripts/village_houses.gd" id="26_lswbx"]
+[ext_resource type="PackedScene" path="res://scenes/shield_potion.tscn" id="27_uujh0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gpek0"]
 texture = ExtResource("2_0e5os")
@@ -807,7 +808,7 @@ position = Vector2(8286.4, -566.0126)
 
 [node name="stone_block_5" parent="Objetos" unique_id=1625277397 instance=ExtResource("20_svp4f")]
 position = Vector2(11717.76, -536)
-drop = "coins"
+drop = "shield"
 
 [node name="stone_block_6" parent="Objetos" unique_id=1508363902 instance=ExtResource("20_svp4f")]
 position = Vector2(11717.76, -552)
@@ -853,3 +854,14 @@ script = ExtResource("23_1b0o8")
 [node name="Casas" type="Node2D" parent="." unique_id=979006181]
 script = ExtResource("26_lswbx")
 spots = Array[Vector2]([Vector2(844.48, -120), Vector2(2130.88, -168), Vector2(5106.88, -424), Vector2(7137.28, -646.115), Vector2(8464.96, -534.11755), Vector2(9991.36, -376), Vector2(11437.76, -392)])
+
+[node name="Escudos" type="Node2D" parent="." unique_id=946935813]
+
+[node name="Escudo1" parent="Escudos" unique_id=399407779 instance=ExtResource("27_uujh0")]
+position = Vector2(3400, -536)
+
+[node name="Escudo2" parent="Escudos" unique_id=2096358542 instance=ExtResource("27_uujh0")]
+position = Vector2(10740, -248)
+
+[node name="Escudo3" parent="Escudos" unique_id=1812387785 instance=ExtResource("27_uujh0")]
+position = Vector2(13180, -136)

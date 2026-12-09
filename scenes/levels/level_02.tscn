@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/boss/boss_arena.gd" id="25_kgaag"]
 [ext_resource type="Script" path="res://scripts/boss/ent_boss.gd" id="26_x6las"]
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="27_omxfa"]
+[ext_resource type="PackedScene" path="res://scenes/shield_potion.tscn" id="28_6ms8u"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_fuc51"]
 
@@ -233,7 +234,7 @@ drop = "coin"
 
 [node name="crate_7" parent="Objetos" unique_id=1803813799 instance=ExtResource("12_r1j2e")]
 position = Vector2(6152, -16)
-drop = "coins"
+drop = "shield"
 
 [node name="stone_3" parent="Objetos" unique_id=427882490 instance=ExtResource("14_d0smi")]
 position = Vector2(6888, -16)
@@ -572,3 +573,14 @@ script = ExtResource("26_x6las")
 script = ExtResource("27_omxfa")
 preset = "bosque"
 crystal_path = NodePath("../Claro/Fragment")
+
+[node name="Escudos" type="Node2D" parent="." unique_id=1679850585]
+
+[node name="Escudo1" parent="Escudos" unique_id=187090210 instance=ExtResource("28_6ms8u")]
+position = Vector2(2470, 1.921875)
+
+[node name="Escudo2" parent="Escudos" unique_id=1031462848 instance=ExtResource("28_6ms8u")]
+position = Vector2(5160, -14.0625)
+
+[node name="Escudo3" parent="Escudos" unique_id=293713399 instance=ExtResource("28_6ms8u")]
+position = Vector2(8170, -350.04688)

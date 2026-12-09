@@ -5,6 +5,7 @@ extends Node
 signal coins_changed(value: int)
 signal lives_changed(value: int)
 signal health_changed(value: int, max_value: int)
+signal shield_changed(value: int)
 ## Se ganó una vida extra por juntar monedas.
 signal extra_life
 
@@ -14,6 +15,10 @@ const COINS_PER_LIFE := 50
 const LIVES_CAP := 99
 ## Corazones de Sai dentro de cada vida.
 const MAX_HEALTH := 3
+## Con pociones se pueden juntar corazones extra hasta aquí.
+const HEALTH_CAP := 6
+## Corazones azules de escudo (pociones de escudo).
+const SHIELD_CAP := 4
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const STORY_SCENE := "res://scenes/ui/story.tscn"
 
@@ -79,6 +84,7 @@ const STORIES := {
 
 var lives := MAX_LIVES
 var health := MAX_HEALTH
+var shield := 0
 var coins := 0
 var current_level := 0
 var fragments := 0
@@ -203,6 +209,8 @@ func _fade_out(p: AudioStreamPlayer, time: float) -> void:
 
 func new_game() -> void:
 	lives = MAX_LIVES
+	health = MAX_HEALTH
+	shield = 0
 	coins = 0
 	_coins_at_level_start = 0
 	current_level = 0
@@ -222,24 +230,52 @@ func level_name() -> String:
 	return LEVELS[current_level].name
 
 
+## Vida llena (3 corazones) y sin escudo: al empezar o al perder una vida.
 func reset_health() -> void:
 	health = MAX_HEALTH
+	shield = 0
 	health_changed.emit(health, MAX_HEALTH)
+	shield_changed.emit(shield)
 
 
-## Quita corazones y devuelve los que quedan.
+## Al entrar en un nivel: rellena hasta 3 pero conserva los corazones extra
+## y el escudo que se traían.
+func refill_health() -> void:
+	health = maxi(health, MAX_HEALTH)
+	health_changed.emit(health, MAX_HEALTH)
+	shield_changed.emit(shield)
+
+
+## Quita corazones (primero los azules del escudo) y devuelve los rojos que
+## quedan.
 func damage(amount: int) -> int:
-	health = maxi(0, health - amount)
-	health_changed.emit(health, MAX_HEALTH)
+	if shield > 0:
+		var used := mini(shield, amount)
+		shield -= used
+		amount -= used
+		shield_changed.emit(shield)
+	if amount > 0:
+		health = maxi(0, health - amount)
+		health_changed.emit(health, MAX_HEALTH)
 	return health
 
 
-## Recupera corazones sin pasar del máximo. Devuelve false si ya estaba lleno.
+## Recupera corazones; con la vida llena suma corazones extra hasta
+## HEALTH_CAP. Devuelve false si ya no caben más.
 func heal(amount: int) -> bool:
-	if health >= MAX_HEALTH:
+	if health >= HEALTH_CAP:
 		return false
-	health = mini(MAX_HEALTH, health + amount)
+	health = mini(HEALTH_CAP, health + amount)
 	health_changed.emit(health, MAX_HEALTH)
+	return true
+
+
+## Poción de escudo: corazones azules que se gastan antes que los rojos.
+func add_shield(amount: int) -> bool:
+	if shield >= SHIELD_CAP:
+		return false
+	shield = mini(SHIELD_CAP, shield + amount)
+	shield_changed.emit(shield)
 	return true
 
 
@@ -280,6 +316,8 @@ func set_checkpoint(pos: Vector2) -> void:
 func lose_life() -> void:
 	Engine.time_scale = 1
 	lives -= 1
+	health = MAX_HEALTH
+	shield = 0
 	# Al morir se conservan las monedas y las vidas ganadas: las monedas ya
 	# recogidas del nivel no reaparecen (level_flags), así no se repiten.
 	lives_changed.emit(lives)

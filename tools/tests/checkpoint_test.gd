@@ -32,13 +32,14 @@ func _ready() -> void:
 			ok = ok and GameManager.health == GameManager.MAX_HEALTH
 			extra = " corazones=%d" % GameManager.health
 		_check(landed and ok, "%s en suelo alcanzable y se activa (%s)%s [aterriza=%s llega=%s sai=%s]" % [n, target.global_position, extra, landed, ok, sai.global_position])
-	# Con la vida llena la poción no se gasta.
+	# Solo con el máximo de corazones extra la poción no se gasta.
 	GameManager.reset_health()
+	GameManager.heal(GameManager.HEALTH_CAP)
 	var spare: Node2D = POTION.instantiate()
 	level.add_child(spare)
 	spare.global_position = sai.global_position
 	await get_tree().create_timer(0.2).timeout
-	_check(not spare.taken, "con vida llena la poción se queda")
+	_check(not spare.taken, "con %d corazones la poción se queda" % GameManager.HEALTH_CAP)
 	print("RESULTADO: ", "OK" if fails == 0 else "%d fallos" % fails)
 	get_tree().quit(fails)
 

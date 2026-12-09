@@ -99,6 +99,10 @@ func _ready() -> void:
 	attack_shape.disabled = true
 	sprite.sprite_frames.set_animation_loop("peleando", false)
 	sprite.play("default")
+	var aura := Node2D.new()
+	aura.name = "Escudo"
+	aura.set_script(preload("res://scripts/shield_aura.gd"))
+	add_child(aura)
 	_add_sfx("jump", "res://assets/sounds/jump.wav", -6.0)
 	_add_sfx("hurt", "res://assets/sounds/hurt.wav", 0.0)
 	_add_sfx("swing", "res://assets/sounds/tap.wav", -4.0)
@@ -545,11 +549,12 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	if state == State.SWING:
 		release_vine()
 	_end_attack()
+	var had_shield := GameManager.shield > 0
 	var left := GameManager.damage(amount)
 	_play("hurt")
-	Fx.shake(3.0, 0.2)
+	Fx.shake(3.0 if not had_shield else 1.5, 0.2)
 	Fx.hitstop(0.08)
-	Fx.flash(sprite, Color(3, 0.6, 0.6), 0.25)
+	Fx.flash(sprite, Color(0.6, 1.4, 3.0) if had_shield else Color(3, 0.6, 0.6), 0.25)
 	if left <= 0:
 		die()
 		return
