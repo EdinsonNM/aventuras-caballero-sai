@@ -384,7 +384,7 @@ func _bolt(x: float) -> void:
 
 func _make_platforms() -> void:
 	var w := arena_right - arena_left
-	var spots := [[0.2, 56.0], [0.5, 80.0], [0.8, 56.0]]
+	var spots := [[0.2, 56.0], [0.5, 66.0], [0.8, 56.0]]
 	for s in spots:
 		var pl := StaticBody2D.new()
 		pl.add_to_group("plataformas_jefe")
