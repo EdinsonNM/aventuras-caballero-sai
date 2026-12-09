@@ -53,6 +53,13 @@ func launch(direction: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	t += delta
 	position += vel * delta
+	# La onda de luz no tiene capa de colisión: se busca por distancia.
+	if not reflected:
+		for w in get_tree().get_nodes_in_group("luz_temporal"):
+			if w.get("dir") != null and absf(w.global_position.x - global_position.x) < 12.0 + radius \
+					and absf(w.global_position.y - global_position.y) < 14.0 + radius:
+				reflect(Vector2(w.dir, 0))
+				break
 	life -= delta
 	if life <= 0.0:
 		_pop()

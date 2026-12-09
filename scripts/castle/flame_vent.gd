@@ -61,7 +61,7 @@ func _physics_process(delta: float) -> void:
 	var phase := fmod(t, period)
 	var on := phase < on_time
 	var warn := phase > period - 0.6
-	shape.disabled = not on
+	shape.set_deferred("disabled", not on)
 	fire.emitting = on
 	glow.energy = 1.3 if on else (0.3 if warn else 0.0)
 	if warn and int(t * 12.0) % 3 == 0:

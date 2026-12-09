@@ -58,8 +58,8 @@ func ai(delta: float) -> void:
 func _shoot(p: Node2D) -> void:
 	var o := Area2D.new()
 	o.set_script(ORB)
-	o.global_position = global_position + Vector2(direction * 10, -14)
 	get_parent().add_child(o)
+	o.global_position = global_position + Vector2(direction * 10, -14)
 	o.launch(p.global_position + Vector2(0, -8) - o.global_position)
 	casts += 1
 	if casts % 3 == 0:

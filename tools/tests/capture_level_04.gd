@@ -109,12 +109,18 @@ func _boss() -> void:
 	sai.global_position = _ground(boss.global_position.x - 70, 2)
 	sai.facing = 1
 	boss.facing = -1
-	boss._choose_named("orbs")
-	await _wait(0.6)
+	var orb := Area2D.new()
+	orb.set_script(load("res://scripts/props/magic_orb.gd"))
+	orb.radius = 6.0
+	orb.color = Color(0.75, 0.4, 1.0)
+	level.get_node("SalonTrono").add_child(orb)
+	orb.global_position = sai.global_position + Vector2(40, -8)
+	orb.launch(Vector2(-1, 0))
+	await _wait(0.1)
 	sai.fire_light_wave()
-	await _wait(0.35)
+	await _wait(0.12)
 	_shot("19_onda_devuelve_orbe")
-	await _wait(1.0)
+	await _wait(0.6)
 	GameManager.reset_health()
 	_shot("20_escudo_roto")
 	boss.take_damage(99, sai.global_position)

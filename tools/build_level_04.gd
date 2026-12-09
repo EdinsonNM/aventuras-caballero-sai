@@ -65,7 +65,7 @@ const SHAFT_R := 223  # pared derecha
 const TOWER_TOP := -29  # fila de las almenas altas
 const DUNGEON_ROW := 2
 const ARENA_WALL := 478
-const ARENA_END := 520
+const ARENA_END := 506
 const ARENA_ROW := 2
 
 var mid: TileMapLayer
@@ -106,6 +106,8 @@ func _ready() -> void:
 	back.tile_set = ts
 	back.z_index = -1
 	back.modulate = Color(0.38, 0.33, 0.42)
+	back.collision_enabled = false
+	back.occlusion_enabled = false
 	_add(tm, back)
 	deco = TileMapLayer.new()
 	deco.name = "deco"
@@ -163,9 +165,8 @@ func _layout() -> void:
 	_ledge(152, 158, -4)  # balcón del mago
 	_ledge(177, 181, -4)
 	# --- Torre: pozo de salto de pared y almenas altas ---
-	_flat(211, SHAFT_L - 1, 0)
-	_flat(SHAFT_L + 1, SHAFT_R - 1, 0)  # fondo del pozo
-	walls.append([SHAFT_L, TOWER_TOP - 10, -4])  # se entra por debajo
+	_flat(211, SHAFT_R - 1, 0)  # hasta el fondo del pozo (se entra por debajo de su pared)
+	walls.append([SHAFT_L, TOWER_TOP - 10, -3])  # se entra por debajo
 	walls.append([SHAFT_R, TOWER_TOP + 1, 0])
 	_flat(SHAFT_R, 236, TOWER_TOP)
 	# 237..242 hueco: doble salto
@@ -383,7 +384,7 @@ func _holder(n: String) -> Node2D:
 func _lights() -> void:
 	var holder := _holder("Luces")
 	var i := 0
-	for x in [6, 16, 36, 50, 62, 76, 90, 106, 124, 140, 160, 186, 204, 214, 226, 248, 264, 272, 290, 306, 346, 358, 376, 388, 482, 490, 500, 510, 518]:
+	for x in [6, 16, 36, 50, 62, 76, 90, 106, 124, 140, 160, 186, 204, 214, 226, 248, 264, 272, 290, 306, 346, 358, 376, 388, 482, 490, 498, 504]:
 		if not ground.has(x):
 			continue
 		i += 1
@@ -595,12 +596,12 @@ func _arena() -> void:
 	arena.set("wall_x", 0.0)
 	arena.set("trigger_x", 64.0)
 	arena.set("wall_height", 12)
-	arena.set("fragment_pos", Vector2(21 * 16.0, -40))
+	arena.set("fragment_pos", Vector2(13 * 16.0, -40))
 	_add(root, arena)
 	var boss := CharacterBody2D.new()
 	boss.name = "Morgrath"
 	boss.set_script(load("res://scripts/boss/morgrath_boss.gd"))
-	boss.position = Vector2(33 * 16.0, 0)
+	boss.position = Vector2(13 * 16.0, 0)
 	boss.set("arena_left", cx(ARENA_WALL + 2))
 	boss.set("arena_right", cx(ARENA_END - 2))
 	boss.set("floor_y", gy(ARENA_WALL))
@@ -610,11 +611,11 @@ func _arena() -> void:
 	var throne := Polygon2D.new()
 	throne.name = "Trono"
 	throne.color = Color("2a1a3a")
-	throne.polygon = PackedVector2Array([Vector2(36 * 16, 0), Vector2(36 * 16, -40), Vector2(37 * 16, -56),
-		Vector2(38 * 16, -40), Vector2(39 * 16, -40), Vector2(39 * 16, 0)])
+	throne.polygon = PackedVector2Array([Vector2(22 * 16, 0), Vector2(22 * 16, -40), Vector2(23 * 16, -56),
+		Vector2(24 * 16, -40), Vector2(25 * 16, -40), Vector2(25 * 16, 0)])
 	throne.z_index = -1
 	_add(arena, throne)
-	for bx in [6, 16, 26, 36]:
+	for bx in [5, 12, 19, 25]:
 		var ban := Polygon2D.new()
 		ban.name = "Estandarte%d" % bx
 		ban.color = Color("5a2a7a")

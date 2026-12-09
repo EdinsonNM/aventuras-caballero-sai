@@ -99,7 +99,7 @@ func _label(kind: String, text: String) -> Label:
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.custom_minimum_size = Vector2(1280, 24 if kind == "gap" else 0)
-	var sizes := {"title": 40, "big": 36, "head": 22, "text": 20, "fin": 96, "gap": 8}
+	var sizes := {"title": 32, "big": 36, "head": 22, "text": 20, "fin": 96, "gap": 8}
 	l.add_theme_font_override("font", FONT_BOLD if kind in ["title", "big", "head", "fin"] else FONT)
 	l.add_theme_font_size_override("font_size", sizes.get(kind, 20))
 	var col := {"title": Color(1.0, 0.85, 0.4), "big": Color(1.0, 0.95, 0.7), "head": Color(0.6, 0.85, 1.0), "fin": Color(1.0, 0.9, 0.5)}

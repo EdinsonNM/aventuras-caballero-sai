@@ -9,7 +9,7 @@ var t := 0.0
 
 func set_state(s: int) -> void:
 	state = s
-	monitoring = s == 2
+	set_deferred("monitoring", s == 2)
 	queue_redraw()
 
 

@@ -319,8 +319,8 @@ func _tick_orbs(delta: float) -> void:
 	o.speed = 95.0 if phase == 1 else (110.0 if phase == 2 else 125.0)
 	o.radius = 4.0 if phase < 3 else 6.0
 	o.color = Color(0.5, 1.0, 0.4) if phase < 3 else Color(0.75, 0.4, 1.0)
-	o.global_position = global_position + Vector2(facing * 16.0, -34.0 if phase < 3 else -50.0)
 	get_parent().add_child(o)
+	o.global_position = global_position + Vector2(facing * 16.0, -34.0 if phase < 3 else -50.0)
 	var aim := p.global_position + Vector2(0, -8) - o.global_position
 	o.launch(aim.rotated(randf_range(-0.12, 0.12)))
 	_snd("hechizo", -10.0, 1.3)
@@ -342,9 +342,9 @@ func _reappear() -> void:
 	var x := randf_range(arena_left + 30.0, arena_right - 30.0)
 	if p:
 		# Lejos de Sai, para que no aparezca encima.
-		for i in 6:
+		for i in 12:
 			x = randf_range(arena_left + 30.0, arena_right - 30.0)
-			if absf(x - p.global_position.x) > 90.0:
+			if absf(x - p.global_position.x) > 90.0 and absf(x - global_position.x) > 60.0:
 				break
 	position.x = x - get_parent().global_position.x if get_parent() is Node2D else x
 	mode = TP_IN
@@ -384,7 +384,7 @@ func _bolt(x: float) -> void:
 
 func _make_platforms() -> void:
 	var w := arena_right - arena_left
-	var spots := [[0.18, 72.0], [0.5, 120.0], [0.82, 72.0]]
+	var spots := [[0.2, 56.0], [0.5, 90.0], [0.8, 56.0]]
 	for s in spots:
 		var pl := StaticBody2D.new()
 		pl.add_to_group("plataformas_jefe")
