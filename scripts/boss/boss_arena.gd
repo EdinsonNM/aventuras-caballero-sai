@@ -55,6 +55,7 @@ func start_fight() -> void:
 	Fx.shake(3.0, 0.4)
 	bar_layer.visible = true
 	boss.awaken()
+	GameManager.boss_music()
 
 
 func _build_wall() -> void:
@@ -137,6 +138,7 @@ func _on_phase(phase: int) -> void:
 
 
 func _on_defeated() -> void:
+	GameManager.victory_music()
 	var t := create_tween()
 	t.tween_property(wall, "position:y", wall_height * 16.0, 0.6)
 	t.tween_callback(func():

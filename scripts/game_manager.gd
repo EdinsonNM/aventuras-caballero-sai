@@ -23,18 +23,21 @@ const LEVELS := [
 	{
 		"scene": "res://scenes/levels/level_01.tscn",
 		"name": "Pradera de Lumen",
+		"music": "res://assets/music/time_for_adventure.mp3",
 		"ability": "high_jump",
 		"story_after": "after_level_01",
 	},
 	{
 		"scene": "res://scenes/levels/level_02.tscn",
 		"name": "Bosque Marchito",
+		"music": "res://assets/music/bosque_marchito.ogg",
 		"ability": "charged_attack",
 		"story_after": "after_level_02",
 	},
 	{
 		"scene": "res://scenes/levels/level_03.tscn",
 		"name": "Cuevas Púrpura",
+		"music": "res://assets/music/cuevas_purpura.ogg",
 		"ability": "wall_jump",
 		"extra_abilities": ["double_jump"],
 		"story_after": "after_level_03",
@@ -88,7 +91,16 @@ var checkpoint_position = null  # Vector2 o null
 ## Se mantienen al reaparecer en un checkpoint y se borran al cambiar de nivel.
 var level_flags := {}
 
-var music: AudioStreamPlayer
+const MUSIC_DB := -6.0
+const MUSIC_DEFAULT := "res://assets/music/time_for_adventure.mp3"
+const MUSIC_BOSS := "res://assets/music/jefe.ogg"
+const MUSIC_VICTORY := "res://assets/music/victoria.ogg"
+var music: AudioStreamPlayer  # el que suena ahora
+var _music_b: AudioStreamPlayer
+var jingle: AudioStreamPlayer
+var current_track := ""
+var _after_jingle := ""
+var _fades := {}
 
 var _coins_at_level_start := 0
 var _story_key := ""
@@ -97,19 +109,96 @@ var _after_story := ""
 
 func _ready() -> void:
 	# Música global: sigue sonando al morir, recargar o cambiar de escena.
-	music = AudioStreamPlayer.new()
-	var stream: AudioStream = load("res://assets/music/time_for_adventure.mp3")
+	# Dos reproductores para pasar de una pista a otra con fundido.
+	music = _make_player()
+	_music_b = _make_player()
+	jingle = _make_player()
+	jingle.finished.connect(_on_jingle_finished)
+
+
+func _make_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.volume_db = MUSIC_DB
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(p)
+	return p
+
+
+## Música del título o del nivel actual (al entrar o reaparecer en un nivel
+## vuelve la suya, también si se murió peleando con el jefe).
+func play_music(track := "") -> void:
+	if track == "":
+		track = level_music()
+	if jingle.playing:
+		_after_jingle = track
+		return
+	play_track(track)
+
+
+func level_music() -> String:
+	return LEVELS[current_level].get("music", MUSIC_DEFAULT)
+
+
+func boss_music() -> void:
+	jingle.stop()
+	play_track(MUSIC_BOSS, 0.6)
+
+
+## Jingle de victoria al vencer a un jefe; luego vuelve la música del nivel.
+func victory_music() -> void:
+	_fade_out(music, 0.4)
+	current_track = ""
+	jingle.stream = load(MUSIC_VICTORY)
+	if "loop" in jingle.stream:
+		jingle.stream.loop = false
+	jingle.volume_db = MUSIC_DB + 2.0
+	jingle.play()
+	_after_jingle = level_music()
+
+
+func _on_jingle_finished() -> void:
+	if _after_jingle != "":
+		play_track(_after_jingle, 1.5)
+		_after_jingle = ""
+
+
+## Cambia de pista con fundido cruzado; si ya suena esa, no hace nada.
+func play_track(path: String, fade := 1.0) -> void:
+	if path == current_track and music.playing:
+		return
+	current_track = path
+	var stream: AudioStream = load(path)
 	if "loop" in stream:
 		stream.loop = true
+	var old := music
+	music = _music_b
+	_music_b = old
+	if _fades.has(old):
+		_fades[old].kill()
+	_fade_out(old, fade)
 	music.stream = stream
-	music.volume_db = -6.0
-	music.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(music)
+	if _fades.has(music):
+		_fades[music].kill()
+	if old.playing and fade > 0.0:
+		music.volume_db = -40.0
+		var t := create_tween()
+		t.tween_property(music, "volume_db", MUSIC_DB, fade)
+		_fades[music] = t
+	else:
+		music.volume_db = MUSIC_DB
+	music.play()
 
 
-func play_music() -> void:
-	if not music.playing:
-		music.play()
+func _fade_out(p: AudioStreamPlayer, time: float) -> void:
+	if not p.playing:
+		return
+	if time <= 0.0:
+		p.stop()
+		return
+	var t := create_tween()
+	t.tween_property(p, "volume_db", -40.0, time)
+	t.tween_callback(p.stop)
+	_fades[p] = t
 
 
 func new_game() -> void:
@@ -199,6 +288,7 @@ func lose_life() -> void:
 		lives = MAX_LIVES
 		coins = _coins_at_level_start
 		coins_changed.emit(coins)
+		play_music()
 		checkpoint_position = null
 		level_flags.clear()
 		show_story("game_over", LEVELS[current_level].scene)
