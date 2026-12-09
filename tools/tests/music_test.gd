@@ -16,6 +16,10 @@ func _ready() -> void:
 	_check(paths.size() == GameManager.LEVELS.size(), "cada nivel tiene una música distinta")
 	for m in [GameManager.MUSIC_BOSS, GameManager.MUSIC_VICTORY]:
 		_check(ResourceLoader.exists(m), "existe " + m.get_file())
+	# Sin enemigos que maten a Sai (recargaría la escena de la prueba).
+	get_tree().node_added.connect(func(n):
+		if n.is_in_group("enemigos") and not n.has_method("awaken"):
+			n.queue_free())
 	for lv in [1, 2]:
 		GameManager.current_level = lv
 		GameManager.checkpoint_position = null
@@ -52,7 +56,19 @@ func _ready() -> void:
 				break
 			await get_tree().physics_frame
 		_check(GameManager.jingle.playing and GameManager.current_track == "", "nivel %d: jingle de victoria al vencer al jefe" % [lv + 1])
-		await get_tree().create_timer(GameManager.jingle.stream.get_length() + 2.0).timeout
+		# Que Sai no recoja el fragmento (cambiaría de escena).
+		for f in arena.find_children("Fragment", "", true, false):
+			f.free()
+		# El audio va en tiempo real (con --fixed-fps el juego puede ir más rápido).
+		var deadline := Time.get_ticks_msec() + 12000
+		while GameManager.jingle.playing and Time.get_ticks_msec() < deadline:
+			GameManager.reset_health()
+			await get_tree().process_frame
+		var until := Time.get_ticks_msec() + 2000
+		while Time.get_ticks_msec() < until:
+			GameManager.reset_health()
+			await get_tree().process_frame
+		print("info  pista=%s suena=%s vol=%.1f jingle=%s" % [GameManager.current_track.get_file(), GameManager.music.playing, GameManager.music.volume_db, GameManager.jingle.playing])
 		_check(GameManager.current_track == want and GameManager.music.playing and GameManager.music.volume_db > -8.0, "nivel %d: después vuelve la música del nivel" % [lv + 1])
 		level.free()
 	print("RESULTADO: ", "OK" if fails == 0 else "FALLO")

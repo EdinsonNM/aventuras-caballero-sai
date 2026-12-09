@@ -34,9 +34,24 @@ func _ready() -> void:
 	_check(arena.started, "se activa la pelea al entrar al santuario")
 	_check(not wall.get_node("CollisionShape2D").disabled, "se cierra el muro a la espalda")
 	_check(arena.bar_layer.visible and arena.bar_label.text.contains("Gólem"), "barra de vida del Gólem Guardián")
-	for i in 420:
+	var dlg := get_tree().get_first_node_in_group("dialogo_jefe")
+	_check(dlg != null and dlg.is_talking() and "Morgrath" in dlg.current_text(), "el Gólem habla al empezar la pelea")
+	var snd := 0
+	for n in get_tree().current_scene.get_children():
+		if n is AudioStreamPlayer and n.playing:
+			snd += 1
+	_check(snd > 0, "suena su rugido")
+	while boss.mode == boss.ROAR:
+		await get_tree().physics_frame
+	# (el terremoto es al azar: se espera hasta que llueva al menos una vez)
+	var raining := -1
+	for i in 1200:
 		_heal()
 		res.shards = maxi(res.shards, _count_shards())
+		if res.shards > 0 and raining < 0:
+			raining = i
+		if raining >= 0 and i - raining > 90:
+			break
 		await get_tree().physics_frame
 	_check(res.shards > 0, "hace llover cristales (%d a la vez)" % res.shards)
 	_check(res.hits > 0, "los cristales hacen daño a Sai (%d golpes)" % res.hits)

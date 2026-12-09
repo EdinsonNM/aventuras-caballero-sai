@@ -32,6 +32,10 @@ func _ready() -> void:
 	_check(arena.started, "se activa la pelea al entrar al claro")
 	_check(not wall.get_node("CollisionShape2D").disabled, "se cierra el muro a la espalda")
 	_check(arena.bar_layer.visible, "se ve la barra de vida del jefe")
+	var dlg := get_tree().get_first_node_in_group("dialogo_jefe")
+	_check(dlg != null and dlg.is_talking() and "Morgrath" in dlg.current_text(), "el Ent habla al empezar la pelea")
+	while ent.mode == ent.ROAR:
+		await get_tree().physics_frame
 	# Sai se queda lejos: el Ent lanza raíces bajo sus pies.
 	for i in 400:
 		if GameManager.health < GameManager.MAX_HEALTH:

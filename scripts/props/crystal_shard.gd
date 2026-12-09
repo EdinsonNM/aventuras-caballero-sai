@@ -62,6 +62,7 @@ func _physics_process(delta: float) -> void:
 				global_position.y = ground_y - 9.0
 				phase = 2
 				timer = 0.35
+				preload("res://scripts/boss/boss_voice.gd").sfx(self, "cristal_roto", -9.0)
 				sprite.frame = 3
 				mark.visible = false
 				Fx.dust(get_parent(), Vector2(global_position.x, ground_y) - get_parent().global_position, 4)

@@ -46,6 +46,20 @@ var slam_box: Area2D
 var hitbox: Area2D
 
 
+const V := preload("res://scripts/boss/boss_voice.gd")
+const WHO := "Gólem Guardián"
+const COLOR := Color(0.85, 0.6, 1.0)
+const TAUNTS := ["¡Lluvia de cristal!", "Morgrath tiene planes para ti...", "Estas cuevas no perdonan.", "¡Aplastaré tu luz!"]
+var taunt_cd := 4.0
+var hurt_cd := 0.0
+
+
+func _taunt(line := "") -> void:
+	if taunt_cd <= 0.0 and (line != "" or randf() < 0.4):
+		taunt_cd = 7.0
+		V.say(self, WHO, line if line != "" else TAUNTS.pick_random(), COLOR, 1.6, false)
+
+
 func _ready() -> void:
 	add_to_group("jefes")
 	hp = max_hp
@@ -132,16 +146,20 @@ func awaken() -> void:
 	if mode != SLEEP:
 		return
 	mode = ROAR
-	timer = 1.4
+	timer = 2.8  # pausa breve para que hable
 	_play("summon")
 	Fx.shake(4.0, 0.6)
 	hp_changed.emit(hp, max_hp)
+	V.sfx(self, "cambio_fase", -2.0, 0.7)
+	V.say(self, WHO, "Nadie profana el santuario de cristal. Morgrath me ordenó guardarlo.", COLOR, 1.4)
 
 
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	timer -= delta
+	taunt_cd -= delta
+	hurt_cd -= delta
 	if warn and warn.visible and mode != QUAKE_WINDUP:
 		warn.visible = false
 	_contact()
@@ -178,6 +196,7 @@ func _physics_process(delta: float) -> void:
 				mode = CHARGE
 				timer = 3.0
 				_play("charge")
+				V.sfx(self, "embestida", -2.0)
 		CHARGE:
 			velocity.x = charge_dir * charge_speed * (1.25 if phase == 3 else 1.0)
 			move_and_slide()
@@ -191,6 +210,7 @@ func _physics_process(delta: float) -> void:
 				facing = -charge_dir
 				_play("stun")
 				Fx.shake(5.0, 0.4)
+				V.sfx(self, "choque_pared", -1.0)
 				for i in 3:
 					_spawn_shard(global_position.x + randf_range(-90, 90))
 		STUN:
@@ -229,6 +249,7 @@ func _choose() -> void:
 		mode = WINDUP
 		timer = 0.8 if phase == 1 else 0.55
 		_play("windup")
+		V.sfx(self, "cristales_vibran", -6.0, 0.6)
 	elif randf() < [0.35, 0.3, 0.35][phase - 1]:
 		_quake_windup()
 	elif phase >= 2 and randf() < 0.55:
@@ -236,12 +257,16 @@ func _choose() -> void:
 		timer = 0.7
 		charge_dir = signf(dx)
 		_play("idle")
+		V.sfx(self, "cambio_fase", -6.0, 1.2)
+		_taunt("¡Aparta!")
 	else:
 		mode = RAIN
 		timer = 1.5
 		shards_left = [4, 6, 8][phase - 1]
 		shard_timer = 0.3
 		_play("summon")
+		V.sfx(self, "cristales_vibran", -4.0)
+		_taunt()
 
 
 func _slam() -> void:
@@ -251,6 +276,7 @@ func _slam() -> void:
 	sprite.position.x = 0.0
 	slam_box.monitoring = true
 	Fx.shake(5.0, 0.3)
+	V.sfx(self, "golpe_suelo", -1.0, 0.85)
 	for i in 5:
 		Fx.dust(get_parent(), position + Vector2(facing * (14 + i * 12), 0), 3)
 
@@ -271,6 +297,8 @@ func _quake_windup() -> void:
 		add_child(warn)
 	warn.color = Color(1.0, 0.5, 1.0, 0.0)
 	warn.visible = true
+	V.sfx(self, "cristales_vibran", -3.0, 0.75)
+	_taunt("¡Salta si puedes!")
 	Fx.shake(1.5, timer)
 
 
@@ -284,6 +312,8 @@ func _quake_slam() -> void:
 	if warn:
 		warn.visible = false
 	Fx.shake(6.0, 0.35)
+	V.sfx(self, "terremoto", -1.0)
+	V.sfx(self, "onda_cristal", -5.0)
 	var speed: float = [150.0, 175.0, 200.0][phase - 1]
 	for d in [-1.0, 1.0]:
 		var w := Area2D.new()
@@ -345,6 +375,9 @@ func take_damage(amount: int, _from_pos: Vector2) -> void:
 	hp = maxi(0, hp - amount)
 	hp_changed.emit(hp, max_hp)
 	Fx.flash(sprite, Color(3, 2.2, 3.0), 0.12)
+	if hurt_cd <= 0.0:
+		hurt_cd = 0.25
+		V.sfx(self, "jefe_dolor", -5.0, 0.7)
 	Fx.hit_spark(get_parent(), position + Vector2(randf_range(-10, 10), -34))
 	if hp <= 0:
 		_die()
@@ -372,6 +405,8 @@ func _next_phase(n: int) -> void:
 		sprite.self_modulate = Color(1.15, 0.85, 0.95)
 	Fx.shake(5.0, 0.7)
 	Fx.explosion(get_parent(), position + Vector2(0, -34), 30.0, false)
+	V.sfx(self, "cambio_fase", -2.0, 0.75 if n == 2 else 0.9)
+	V.say(self, WHO, "¡Me has agrietado! ¡Ahora sentirás mi fuerza!" if n == 2 else "¡Por Morgrath! ¡Las cuevas temblarán contigo!", COLOR, 1.4)
 	if n == 3:
 		for k in [-1, 1]:
 			var bug: Node2D = BUG.instantiate()
@@ -394,6 +429,8 @@ func _die() -> void:
 	sprite.self_modulate = Color.WHITE
 	_play("stun")
 	Fx.shake(6.0, 0.9)
+	V.sfx(self, "jefe_cae", -2.0, 0.75)
+	V.say(self, WHO, "Morgrath... me mintió... La luz... era buena...", COLOR, 2.0)
 	for i in 6:
 		get_tree().create_timer(0.15 * i).timeout.connect(func():
 			Fx.puff(get_parent(), position + Vector2(randf_range(-30, 30), randf_range(-60, -5)), Color(0.8, 0.55, 1.0)))

@@ -90,7 +90,8 @@ class Track:
         peak = max(1e-6, max(abs(x) for x in data))
         g = 0.89 / peak
         os.makedirs(OUT, exist_ok=True)
-        open(os.path.join(OUT, ".gdignore"), "a").close()
+        if os.path.basename(os.path.normpath(OUT)) == "build":
+            open(os.path.join(OUT, ".gdignore"), "a").close()
         path = os.path.join(OUT, name + ".wav")
         with wave.open(path, "wb") as w:
             w.setnchannels(1)

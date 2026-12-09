@@ -31,6 +31,20 @@ var slam_box: Area2D
 var hitbox: Area2D
 
 
+const V := preload("res://scripts/boss/boss_voice.gd")
+const WHO := "Ent Corrupto"
+const COLOR := Color(0.75, 1.0, 0.55)
+const TAUNTS := ["¡Raíces, atrapadlo!", "Este bosque es de Morgrath.", "¡Vuelve a tu pradera, caballero!", "Mis raíces lo sienten todo..."]
+var taunt_cd := 4.0
+var hurt_cd := 0.0
+
+
+func _taunt() -> void:
+	if taunt_cd <= 0.0 and randf() < 0.4:
+		taunt_cd = 7.0
+		V.say(self, WHO, TAUNTS.pick_random(), COLOR, 1.6, false)
+
+
 func _ready() -> void:
 	add_to_group("jefes")
 	hp = max_hp
@@ -115,15 +129,19 @@ func awaken() -> void:
 	if mode != SLEEP:
 		return
 	mode = ROAR
-	timer = 1.4
+	timer = 2.8  # pausa breve para que hable
 	Fx.shake(4.0, 0.6)
 	hp_changed.emit(hp, max_hp)
+	V.sfx(self, "rugido_ent", -2.0)
+	V.say(self, WHO, "No deberías estar aquí, caballero... Morgrath me dio este bosque.", COLOR, 1.4)
 
 
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	timer -= delta
+	taunt_cd -= delta
+	hurt_cd -= delta
 	_contact()
 	_tick_roots(delta)
 	if flash_t > 0.0:
@@ -171,12 +189,15 @@ func _choose() -> void:
 		mode = WINDUP
 		timer = 0.9 if phase == 1 else 0.6
 		_play("windup")
+		V.sfx(self, "crujido_madera", -3.0)
 	else:
 		mode = ROOTS
 		timer = 1.6 if phase == 1 else 1.3
 		roots_left = 3 if phase == 1 else 5
 		root_timer = 0.3
 		_play("roots")
+		V.sfx(self, "crujido_madera", -5.0, 0.8)
+		_taunt()
 
 
 func _slam() -> void:
@@ -185,6 +206,7 @@ func _slam() -> void:
 	_play("slam")
 	slam_box.monitoring = true
 	Fx.shake(4.0, 0.25)
+	V.sfx(self, "golpe_suelo", -1.0)
 	for i in 6:
 		Fx.dust(get_parent(), position + Vector2(-20 - i * 14, 0), 3)
 	if phase == 2:
@@ -212,6 +234,7 @@ func _spawn_root(x: float) -> void:
 	r.warn_time = 0.6 if phase == 1 else 0.45
 	r.up_time = 0.7
 	var y := _ground_at(x)
+	V.sfx(self, "raices", -6.0)
 	get_parent().add_child(r)
 	r.global_position = Vector2(x, y)
 
@@ -239,6 +262,9 @@ func take_damage(amount: int, _from_pos: Vector2) -> void:
 	hp = maxi(0, hp - amount)
 	hp_changed.emit(hp, max_hp)
 	Fx.flash(sprite, Color(3, 2.2, 2.2), 0.12)
+	if hurt_cd <= 0.0:
+		hurt_cd = 0.25
+		V.sfx(self, "jefe_dolor", -5.0, 0.8)
 	Fx.hit_spark(get_parent(), position + Vector2(randf_range(-8, 8), -30))
 	if hp <= 0:
 		_die()
@@ -262,6 +288,8 @@ func _enrage() -> void:
 	_play("idle")
 	Fx.shake(5.0, 0.7)
 	Fx.explosion(get_parent(), position + Vector2(0, -30), 30.0, false)
+	V.sfx(self, "cambio_fase", -2.0, 0.8)
+	V.say(self, WHO, "¡Me has enfadado! ¡Las raíces de Morgrath te tragarán!", COLOR, 1.4)
 	for k in [-1, 1]:
 		var w: Node2D = WISP.instantiate()
 		w.position = position + Vector2(-60 + k * 30, -50)
@@ -278,6 +306,8 @@ func _die() -> void:
 	sprite.play("dead")
 	_play("dead")
 	Fx.shake(6.0, 0.9)
+	V.sfx(self, "jefe_cae", -2.0, 0.85)
+	V.say(self, WHO, "Morgrath... me ha... abandonado...", COLOR, 2.0)
 	for i in 5:
 		get_tree().create_timer(0.15 * i).timeout.connect(func():
 			Fx.puff(get_parent(), position + Vector2(randf_range(-30, 20), randf_range(-50, -5)), Color(0.75, 0.5, 0.9)))
