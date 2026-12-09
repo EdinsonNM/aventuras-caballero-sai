@@ -15,6 +15,10 @@ const TILESET := preload("res://assets/sprites/forest/forest_tileset.png")
 @export var boss_name := "Ent Corrupto"
 ## Hoja de tiles para el muro (por defecto la del bosque).
 @export var wall_tileset: Texture2D
+## Fija la cámara en vertical durante la pelea: el suelo queda abajo, con
+## sitio debajo para la barra de vida, y el jefe siempre se ve entero.
+@export var lock_camera := false
+@export var camera_floor_margin := 44.0
 
 var boss: Node2D
 var wall: StaticBody2D
@@ -54,8 +58,20 @@ func start_fight() -> void:
 	t.tween_property(wall, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Fx.shake(3.0, 0.4)
 	bar_layer.visible = true
+	if lock_camera:
+		_lock_camera()
 	boss.awaken()
 	GameManager.boss_music()
+
+
+func _lock_camera() -> void:
+	var p := get_tree().get_first_node_in_group("jugador") as Node2D
+	var cam := p.get_node_or_null("Camera2D") as Camera2D if p else null
+	if cam == null:
+		return
+	var view_h := get_viewport().get_visible_rect().size.y / cam.zoom.y
+	cam.limit_bottom = int(global_position.y + camera_floor_margin)
+	cam.limit_top = int(global_position.y + camera_floor_margin - view_h)
 
 
 func _build_wall() -> void:

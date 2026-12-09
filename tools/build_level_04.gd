@@ -596,6 +596,7 @@ func _arena() -> void:
 	arena.set("wall_x", 0.0)
 	arena.set("trigger_x", 64.0)
 	arena.set("wall_height", 12)
+	arena.set("lock_camera", true)
 	arena.set("fragment_pos", Vector2(13 * 16.0, -40))
 	_add(root, arena)
 	var boss := CharacterBody2D.new()

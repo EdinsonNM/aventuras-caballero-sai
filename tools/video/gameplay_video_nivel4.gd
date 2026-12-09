@@ -329,6 +329,7 @@ func _boss_scene() -> void:
 			break
 		boss.mode = boss.IDLE
 		boss.timer = 99.0
+		boss.global_position.x = boss.arena_right - 70.0
 		await _go_to(boss.global_position.x - 80.0)
 		sai.facing = 1
 		boss.facing = -1
