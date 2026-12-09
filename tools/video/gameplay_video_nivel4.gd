@@ -42,7 +42,7 @@ func _ready() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(fade)
 	# [columna, fila, segundos]
-	for seg in [[2, 0, 13.0], [72, -6, 11.0], [119, 0, 14.0], [214, 0, 13.0], [284, 2, 14.0], [395, 2, 15.0]]:
+	for seg in [[2, 0, 11.0], [72, -6, 9.0], [119, 0, 12.0], [214, 0, 12.0], [284, 2, 12.0], [420, 2, 10.0]]:
 		await _load(L4, 3, Vector2(seg[0] * 16 + 8, seg[1] * 16 - 10))
 		GameManager.play_music()
 		_put_on_ground(seg[0] * 16 + 8, seg[1])
@@ -288,16 +288,17 @@ func _release_all() -> void:
 func _boss_scene() -> void:
 	await _load(L4, 3, Vector2(470 * 16 + 8, 2 * 16 - 10))
 	GameManager.play_music()
-	_put_on_ground(470 * 16 + 8, 2)
+	level.get_node("Biblioteca/PuertaSalon").set_active(true)
+	_put_on_ground(479 * 16 + 8, 2)
 	await _fade_in()
-	await _play(2.5, 486 * 16)
+	await _play(1.5, 484 * 16)
 	var arena: Node = level.get_node("SalonTrono")
 	var boss: Node2D = arena.get_node("Morgrath")
 	if not arena.started:
 		arena.start_fight()
 	await _wait(3.2)
 	# Fase 1: orbes, esqueletos y espadazos.
-	await _fight(boss, 9.0)
+	await _fight(boss, 7.0)
 	boss.take_damage(boss.max_hp / 3 + 1, sai.global_position)
 	await _wait(2.6)
 	# Fase 2: subirse a una plataforma durante la inundación.
@@ -316,7 +317,7 @@ func _boss_scene() -> void:
 	await _wait(0.3)
 	_release_all()
 	await _wait(3.6)
-	await _fight(boss, 6.0)
+	await _fight(boss, 4.0)
 	boss.mode = boss.IDLE
 	boss.timer = 0.1
 	if boss.phase == 2:
@@ -399,14 +400,14 @@ func _ending() -> void:
 			story._show_page()
 		if i == 0:
 			await _fade_in()
-		await _wait(3.2)
+		await _wait(2.6)
 		story.free()
 	var cred: Node = load(GameManager.CREDITS_SCENE).instantiate()
 	add_child(cred)
 	move_child(cred, 0)
-	await _wait(5.0)
+	await _wait(3.5)
 	cred.scroll.position.y = -cred.scroll.size.y * 0.5
-	await _wait(3.0)
+	await _wait(2.5)
 	cred.scroll.position.y = -cred.scroll.size.y - 10
 	await _wait(3.5)
 	await _fade_out()
