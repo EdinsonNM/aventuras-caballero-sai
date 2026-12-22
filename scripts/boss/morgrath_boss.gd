@@ -273,7 +273,7 @@ func _choose_named(pick: String) -> void:
 			_taunt("¡Levantaos, siervos!")
 			for k in 2:
 				var x := clampf(p.global_position.x + (k * 2 - 1) * 50.0, arena_left + 20.0, arena_right - 20.0)
-				get_tree().create_timer(0.5 + k * 0.3).timeout.connect(_summon_skeleton.bind(x))
+				get_tree().create_timer(0.5 + k * 0.3, false).timeout.connect(_summon_skeleton.bind(x))
 		"bolts":
 			mode = BOLTS
 			timer = 1.6
@@ -377,7 +377,7 @@ func _bolt(x: float) -> void:
 	b.height = floor_y - ceiling_y
 	get_parent().add_child(b)
 	b.global_position = Vector2(x, floor_y)
-	get_tree().create_timer(1.5).timeout.connect(b.queue_free)
+	get_tree().create_timer(1.5, false).timeout.connect(b.queue_free)
 
 
 # ====== FASE 2: plataformas e inundación oscura ======
@@ -466,7 +466,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 		if not hint_given:
 			hint_given = true
 			V.say(self, WHO, "¡Tu espada no puede tocarme!", COLOR, 1.6)
-			get_tree().create_timer(2.2).timeout.connect(func():
+			get_tree().create_timer(2.2, false).timeout.connect(func():
 				V.say(self, "Sai", "¡Sus orbes! Si se los devuelvo con la onda de luz...", Color(0.6, 0.85, 1.0), 2.4))
 		return
 	if mode == STUN:
@@ -506,7 +506,7 @@ func _hurt(amount: int) -> void:
 		_next_phase(3)
 	elif mode == IDLE:
 		_play("hurt")
-		get_tree().create_timer(0.25).timeout.connect(func():
+		get_tree().create_timer(0.25, false).timeout.connect(func():
 			if mode == IDLE and not dead:
 				_play("idle"))
 
@@ -539,9 +539,9 @@ func _next_phase(n: int) -> void:
 		(hitbox.get_child(0) as CollisionShape2D).shape.size = Vector2(36, 62)
 		(hitbox.get_child(0) as CollisionShape2D).position = Vector2(0, -31)
 		for i in 8:
-			get_tree().create_timer(0.3 * i).timeout.connect(func():
+			get_tree().create_timer(0.3 * i, false).timeout.connect(func():
 				Fx.puff(get_parent(), position + Vector2(randf_range(-30, 30), randf_range(-70, -5)), Color(0.7, 0.3, 1.0)))
-		get_tree().create_timer(2.2).timeout.connect(func():
+		get_tree().create_timer(2.2, false).timeout.connect(func():
 			if dead:
 				return
 			_play("idle")
@@ -571,7 +571,7 @@ func _die() -> void:
 	V.sfx(self, "jefe_cae", -2.0, 0.6)
 	V.say(self, WHO, "Imposible... vencido por un niño... la luz... otra vez...", COLOR, 2.6)
 	for i in 10:
-		get_tree().create_timer(0.18 * i).timeout.connect(func():
+		get_tree().create_timer(0.18 * i, false).timeout.connect(func():
 			Fx.puff(get_parent(), position + Vector2(randf_range(-30, 30), randf_range(-70, -5)), Color(0.6, 0.3, 0.9)))
 	var t := create_tween()
 	t.tween_interval(1.2)

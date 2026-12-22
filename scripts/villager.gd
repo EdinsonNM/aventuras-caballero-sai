@@ -58,9 +58,9 @@ func walk_to(x: float) -> void:
 func thank(x: float, line: String, coins: int, group_min_x: float, group_max_x: float) -> void:
 	await walk_to(x)
 	say(line)
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	throw_coins(coins, group_min_x, group_max_x)
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(2.5, false).timeout
 	_bubble.visible = false
 
 

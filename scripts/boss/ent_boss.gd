@@ -273,7 +273,7 @@ func take_damage(amount: int, _from_pos: Vector2) -> void:
 	elif mode == IDLE:
 		_play("hurt")
 		timer = maxf(timer, 0.35)
-		get_tree().create_timer(0.3).timeout.connect(func():
+		get_tree().create_timer(0.3, false).timeout.connect(func():
 			if mode == IDLE and not dead:
 				_play("idle"))
 
@@ -309,13 +309,13 @@ func _die() -> void:
 	V.sfx(self, "jefe_cae", -2.0, 0.85)
 	V.say(self, WHO, "Morgrath... me ha... abandonado...", COLOR, 2.0)
 	for i in 5:
-		get_tree().create_timer(0.15 * i).timeout.connect(func():
+		get_tree().create_timer(0.15 * i, false).timeout.connect(func():
 			Fx.puff(get_parent(), position + Vector2(randf_range(-30, 20), randf_range(-50, -5)), Color(0.75, 0.5, 0.9)))
 	# Los fuegos fatuos se apagan con él.
 	for e in get_tree().get_nodes_in_group("enemigos"):
 		if e.has_method("die") and e.get_script() and str(e.get_script().resource_path).ends_with("wisp.gd"):
 			e.die()
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	defeated.emit()
 
 

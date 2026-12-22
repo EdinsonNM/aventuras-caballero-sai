@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const Heart := preload("res://scripts/ui/heart.gd")
+const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 
 @onready var hearts_box: HBoxContainer = $Margin/Box/Hearts
 @onready var lives_label: Label = $Margin/Box/Lives
@@ -44,6 +45,7 @@ func _ready() -> void:
 	_update_coins(GameManager.coins)
 	_update_health(GameManager.health, GameManager.MAX_HEALTH)
 	level_label.text = "Nivel %d: %s" % [GameManager.current_level + 1, GameManager.level_name()]
+	add_child(PauseMenu.new())
 
 
 func _update_health(value: int, _max_value: int) -> void:

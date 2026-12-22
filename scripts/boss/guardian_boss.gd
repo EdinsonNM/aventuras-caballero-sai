@@ -388,7 +388,7 @@ func take_damage(amount: int, _from_pos: Vector2) -> void:
 	elif mode == IDLE:
 		_play("hurt")
 		timer = maxf(timer, 0.3)
-		get_tree().create_timer(0.25).timeout.connect(func():
+		get_tree().create_timer(0.25, false).timeout.connect(func():
 			if mode == IDLE and not dead:
 				_play("idle"))
 
@@ -432,15 +432,15 @@ func _die() -> void:
 	V.sfx(self, "jefe_cae", -2.0, 0.75)
 	V.say(self, WHO, "Morgrath... me mintió... La luz... era buena...", COLOR, 2.0)
 	for i in 6:
-		get_tree().create_timer(0.15 * i).timeout.connect(func():
+		get_tree().create_timer(0.15 * i, false).timeout.connect(func():
 			Fx.puff(get_parent(), position + Vector2(randf_range(-30, 30), randf_range(-60, -5)), Color(0.8, 0.55, 1.0)))
-	await get_tree().create_timer(0.7).timeout
+	await get_tree().create_timer(0.7, false).timeout
 	_play("dead")
 	# Los bichos de cristal caen con él.
 	for e in get_tree().get_nodes_in_group("enemigos"):
 		if e.has_method("die") and e.get_script() and str(e.get_script().resource_path).ends_with("crystal_bug.gd"):
 			e.die()
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.8, false).timeout
 	defeated.emit()
 
 

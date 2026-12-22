@@ -34,7 +34,6 @@ static func get_or_create(tree: SceneTree) -> CanvasLayer:
 func _ready() -> void:
 	add_to_group("dialogo_jefe")
 	layer = 3
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.06, 0.04, 0.1, 0.86)

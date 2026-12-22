@@ -588,7 +588,7 @@ func die() -> void:
 	sprite.play("cayendo")
 	var t := create_tween()
 	t.tween_property(sprite, "rotation", facing * -PI, 0.6)
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(1.1, false).timeout
 	GameManager.lose_life()
 
 
@@ -602,7 +602,7 @@ func fall_death() -> void:
 	velocity = Vector2.ZERO
 	_play("hurt")
 	Fx.shake(2.0, 0.2)
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	GameManager.lose_life()
 
 

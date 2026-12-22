@@ -73,16 +73,16 @@ func _on_lever() -> void:
 	GameManager.level_flags[flag] = true
 	_start_alarm()
 	Fx.shake(2.0, alarm_time)
-	await get_tree().create_timer(alarm_time).timeout
+	await get_tree().create_timer(alarm_time, false).timeout
 	var end := col_x(entrance_col)
 	var fx := col_x(wall_col - 1)
 	while fx > end:
 		_blast(fx, false)
 		_collapse_behind(fx)
-		await get_tree().create_timer(16.0 / front_speed).timeout
+		await get_tree().create_timer(16.0 / front_speed, false).timeout
 		fx -= 16.0
 	_blast(end, true)
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(0.3, false).timeout
 	var trapped := sai_inside()
 	_collapse_all(true)
 	_stop_alarm()

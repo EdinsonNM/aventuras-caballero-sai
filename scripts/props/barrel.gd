@@ -28,7 +28,7 @@ func ignite(time: float) -> void:
 	var t := create_tween().set_loops(int(time / 0.12) + 1)
 	t.tween_property(spr, "self_modulate", Color(2.5, 1.6, 1.2), 0.06)
 	t.tween_property(spr, "self_modulate", Color.WHITE, 0.06)
-	await get_tree().create_timer(time).timeout
+	await get_tree().create_timer(time, false).timeout
 	explode()
 
 

@@ -73,7 +73,7 @@ func _break() -> void:
 	var t := create_tween().set_parallel()
 	t.tween_property(bars, "position:y", 20.0, 0.4)
 	t.tween_property(bars, "modulate:a", 0.0, 0.4)
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	CU.sfx(self, "res://assets/sounds/castle/gracias.wav", -6.0)
 	var x := global_position.x
 	if prisoner.has_method("thank"):

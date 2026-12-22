@@ -123,7 +123,12 @@ var current_track := ""
 var _after_jingle := ""
 var _fades := {}
 
+## Canal de audio propio de la música, para poder apagarla desde la pausa.
+const MUSIC_BUS := "Musica"
+var music_on := true
+
 var _coins_at_level_start := 0
+var _lives_at_level_start := MAX_LIVES
 var _story_key := ""
 var _after_story := ""
 
@@ -131,6 +136,8 @@ var _after_story := ""
 func _ready() -> void:
 	# Música global: sigue sonando al morir, recargar o cambiar de escena.
 	# Dos reproductores para pasar de una pista a otra con fundido.
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(AudioServer.bus_count - 1, MUSIC_BUS)
 	music = _make_player()
 	_music_b = _make_player()
 	jingle = _make_player()
@@ -140,9 +147,15 @@ func _ready() -> void:
 func _make_player() -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.volume_db = MUSIC_DB
+	p.bus = MUSIC_BUS
 	p.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(p)
 	return p
+
+
+func set_music_on(on: bool) -> void:
+	music_on = on
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(MUSIC_BUS), not on)
 
 
 ## Música del título o del nivel actual (al entrar o reaparecer en un nivel
@@ -228,6 +241,7 @@ func new_game() -> void:
 	shield = 0
 	coins = 0
 	_coins_at_level_start = 0
+	_lives_at_level_start = MAX_LIVES
 	current_level = 0
 	fragments = 0
 	for k in abilities.keys():
@@ -340,6 +354,7 @@ func lose_life() -> void:
 		# Fin de partida: el nivel empieza de cero, con sus monedas.
 		lives = MAX_LIVES
 		coins = _coins_at_level_start
+		_lives_at_level_start = MAX_LIVES
 		coins_changed.emit(coins)
 		play_music()
 		checkpoint_position = null
@@ -347,6 +362,28 @@ func lose_life() -> void:
 		show_story("game_over", LEVELS[current_level].scene)
 	else:
 		get_tree().reload_current_scene.call_deferred()
+
+
+## Desde la pausa: el nivel empieza de cero. Las vidas perdidas no vuelven, y
+## las ganadas con monedas del nivel tampoco se quedan (las monedas reaparecen).
+func restart_level() -> void:
+	Engine.time_scale = 1
+	coins = _coins_at_level_start
+	lives = mini(lives, _lives_at_level_start)
+	checkpoint_position = null
+	level_flags.clear()
+	reset_health()
+	jingle.stop()
+	_after_jingle = ""
+	get_tree().change_scene_to_file.call_deferred(LEVELS[current_level].scene)
+
+
+## Desde la pausa: abandona la partida (new_game() la empieza de cero).
+func quit_to_title() -> void:
+	Engine.time_scale = 1
+	jingle.stop()
+	_after_jingle = ""
+	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 
 
 func complete_level() -> void:
@@ -359,6 +396,7 @@ func complete_level() -> void:
 	checkpoint_position = null
 	level_flags.clear()
 	_coins_at_level_start = coins
+	_lives_at_level_start = lives
 	current_level += 1
 	var next := CREDITS_SCENE
 	if current_level < LEVELS.size():

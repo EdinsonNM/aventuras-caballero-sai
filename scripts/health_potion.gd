@@ -34,5 +34,5 @@ func _on_body_entered(body: Node) -> void:
 	if kind != "escudo":
 		await $Sound.finished
 	else:
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout
 	queue_free()

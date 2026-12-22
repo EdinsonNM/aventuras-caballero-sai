@@ -254,7 +254,7 @@ func _update_storm(delta: float) -> void:
 	thunder.pitch_scale = 0.45
 	thunder.volume_db = -12.0
 	add_child(thunder)
-	get_tree().create_timer(0.35).timeout.connect(func():
+	get_tree().create_timer(0.35, false).timeout.connect(func():
 		if is_instance_valid(thunder):
 			thunder.play()
 			thunder.finished.connect(thunder.queue_free))

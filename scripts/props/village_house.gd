@@ -184,7 +184,7 @@ func _rescue() -> void:
 	_clear_yard(true)
 	sprite.frame = 0
 	rescued.emit()
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	_spawn_villager(true)
 
 
@@ -239,7 +239,7 @@ func _spawn_villager(thank: bool) -> void:
 
 
 func _follow_later(v: Node2D, x: float, delay: float) -> void:
-	await get_tree().create_timer(delay).timeout
+	await get_tree().create_timer(delay, false).timeout
 	if is_instance_valid(v):
 		v.walk_to(x)
 
