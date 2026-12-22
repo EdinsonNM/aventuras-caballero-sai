@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/golem.gd" id="1_br26l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/golem.png" id="2_msbej"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m435n"]
+size = Vector2(22, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qewq"]
+atlas = ExtResource("2_msbej")
+region = Rect2(0, 0, 44, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_txad0"]
+atlas = ExtResource("2_msbej")
+region = Rect2(220, 0, 44, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q4jum"]
+atlas = ExtResource("2_msbej")
+region = Rect2(44, 0, 44, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wlm1w"]
+atlas = ExtResource("2_msbej")
+region = Rect2(88, 0, 44, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3w385"]
+atlas = ExtResource("2_msbej")
+region = Rect2(132, 0, 44, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_busl6"]
+atlas = ExtResource("2_msbej")
+region = Rect2(88, 0, 44, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cdkh8"]
+atlas = ExtResource("2_msbej")
+region = Rect2(176, 0, 44, 30)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_8c6n1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qewq")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_txad0")
+}],
+"loop": 0,
+"name": &"smash",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q4jum")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wlm1w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3w385")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_busl6")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cdkh8")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vomye"]
+size = Vector2(20, 24)
+
+[node name="golem" type="CharacterBody2D" unique_id=434293555]
+floor_snap_length = 4.0
+script = ExtResource("1_br26l")
+max_hp = 4
+speed = 14.0
+stompable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1506732841]
+position = Vector2(0, -13)
+shape = SubResource("RectangleShape2D_m435n")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=170909304]
+position = Vector2(0, -15)
+sprite_frames = SubResource("SpriteFrames_8c6n1")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=982019124]
+position = Vector2(0, -13)
+target_position = Vector2(14, 0)
+
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=353497989]
+position = Vector2(13, -2)
+target_position = Vector2(0, 10)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=805497309]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=545178479]
+position = Vector2(0, -13)
+shape = SubResource("RectangleShape2D_vomye")

@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/worm.gd" id="1_8t68s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/worm.png" id="2_0ljy3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_55exp"]
+size = Vector2(16, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bjmyr"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(100, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_agfwl"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(150, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1xq0g"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(0, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_akbxx"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(50, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jx8wq"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(100, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4y87h"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(50, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ylbc2"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(0, 0, 50, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yrys7"]
+atlas = ExtResource("2_0ljy3")
+region = Rect2(0, 0, 50, 26)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hgn4a"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bjmyr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_agfwl")
+}],
+"loop": 1,
+"name": &"bite",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1xq0g")
+}],
+"loop": 1,
+"name": &"hidden",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_akbxx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jx8wq")
+}],
+"loop": 0,
+"name": &"rise",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4y87h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ylbc2")
+}],
+"loop": 0,
+"name": &"sink",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yrys7")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pjbdh"]
+size = Vector2(14, 20)
+
+[node name="worm" type="CharacterBody2D" unique_id=2006706869]
+floor_snap_length = 4.0
+script = ExtResource("1_8t68s")
+max_hp = 2
+speed = 0.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1177296256]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_55exp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=22196935]
+position = Vector2(0, -13)
+sprite_frames = SubResource("SpriteFrames_hgn4a")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=821459860]
+position = Vector2(0, -11)
+target_position = Vector2(11, 0)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=47240663]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=970882988]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_pjbdh")

@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/skeleton_mage.gd" id="1_3ew63"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/skeleton_mage.png" id="2_4y6xq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cfthm"]
+size = Vector2(10, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x5g4c"]
+atlas = ExtResource("2_4y6xq")
+region = Rect2(38, 0, 38, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ipqyn"]
+atlas = ExtResource("2_4y6xq")
+region = Rect2(114, 0, 38, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dyo7p"]
+atlas = ExtResource("2_4y6xq")
+region = Rect2(76, 0, 38, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qys61"]
+atlas = ExtResource("2_4y6xq")
+region = Rect2(0, 0, 38, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_8tdo1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x5g4c")
+}],
+"loop": 1,
+"name": &"cast",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ipqyn")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dyo7p")
+}],
+"loop": 0,
+"name": &"smoke",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qys61")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ybvhy"]
+size = Vector2(8, 18)
+
+[node name="skeleton_mage" type="CharacterBody2D" unique_id=858062162]
+floor_snap_length = 4.0
+script = ExtResource("1_3ew63")
+max_hp = 2
+speed = 0.0
+sprite_faces_right = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1969220105]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_cfthm")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1125276313]
+position = Vector2(0, -11)
+sprite_frames = SubResource("SpriteFrames_8tdo1")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=1604822139]
+position = Vector2(0, -10)
+target_position = Vector2(8, 0)
+
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=1263172910]
+position = Vector2(7, -2)
+target_position = Vector2(0, 10)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1230166836]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1465573631]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_ybvhy")

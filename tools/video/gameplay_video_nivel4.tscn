@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/video/gameplay_video_nivel4.gd" id="1"]
+
+[node name="GameplayVideo4" type="Node"]
+script = ExtResource("1")

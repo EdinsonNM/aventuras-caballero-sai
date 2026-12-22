@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="1_yyq4m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/crate.png" id="2_ou5ok"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rc6k0"]
+size = Vector2(16, 16)
+
+[node name="crate" type="StaticBody2D" unique_id=157449654]
+script = ExtResource("1_yyq4m")
+debris_color = Color(0.62, 0.38, 0.18, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=64439529]
+texture = ExtResource("2_ou5ok")
+offset = Vector2(0, -12)
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1316555589]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_rc6k0")

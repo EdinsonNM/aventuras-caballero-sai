@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/fix_level_01_single_jump.gd" id="1"]
+
+[node name="FixLevel01SingleJump" type="Node"]
+script = ExtResource("1")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/barrel.gd" id="1_mvosc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/barrel.png" id="2_nhfpi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ikkq8"]
+size = Vector2(14, 18)
+
+[node name="barrel" type="StaticBody2D" unique_id=1311111456]
+script = ExtResource("1_mvosc")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1512259967]
+texture = ExtResource("2_nhfpi")
+offset = Vector2(0, -12)
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1311552603]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_ikkq8")
