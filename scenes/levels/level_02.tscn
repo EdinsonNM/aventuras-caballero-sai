@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/wisp.tscn" id="21_i1ekr"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/zombie_female.tscn" id="22_g4ayu"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="23_veyrb"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="23_x7wv7"]
 [ext_resource type="Script" path="res://scripts/village_houses.gd" id="24_cggk8"]
 [ext_resource type="Script" path="res://scripts/boss/boss_arena.gd" id="25_kgaag"]
 [ext_resource type="Script" path="res://scripts/boss/ent_boss.gd" id="26_x6las"]
@@ -348,6 +349,21 @@ position = Vector2(7416, -152)
 
 [node name="wisp_5" parent="enemigos" unique_id=1771971283 instance=ExtResource("21_i1ekr")]
 position = Vector2(7784, -312)
+
+[node name="slime_blue_1" parent="enemigos" unique_id=485329574 instance=ExtResource("23_x7wv7")]
+position = Vector2(776, -32)
+
+[node name="slime_blue_2" parent="enemigos" unique_id=1624632494 instance=ExtResource("23_x7wv7")]
+position = Vector2(2120, 0)
+
+[node name="slime_blue_3" parent="enemigos" unique_id=2083975952 instance=ExtResource("23_x7wv7")]
+position = Vector2(3520, -48)
+
+[node name="slime_blue_4" parent="enemigos" unique_id=773511777 instance=ExtResource("23_x7wv7")]
+position = Vector2(5680, -16)
+
+[node name="slime_blue_5" parent="enemigos" unique_id=921683566 instance=ExtResource("23_x7wv7")]
+position = Vector2(6616, -16)
 
 [node name="coins" type="Node2D" parent="." unique_id=269392728]
 

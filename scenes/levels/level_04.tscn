@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/golem.tscn" id="34_kon5h"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/wisp.tscn" id="35_y5gms"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="36_eql57"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="36_q30wr"]
 [ext_resource type="Script" path="res://scripts/boss/boss_arena.gd" id="37_vn70k"]
 [ext_resource type="Texture2D" path="res://assets/sprites/castle/castle_tileset.png" id="38_sh8j5"]
 [ext_resource type="Script" path="res://scripts/boss/morgrath_boss.gd" id="39_kfor1"]
@@ -652,6 +653,18 @@ position = Vector2(7368, 34)
 
 [node name="wisp_3" parent="enemigos" unique_id=1085404912 instance=ExtResource("35_y5gms")]
 position = Vector2(7464, 4)
+
+[node name="slime_blue_1" parent="enemigos" unique_id=485329574 instance=ExtResource("36_q30wr")]
+position = Vector2(2256, -2)
+
+[node name="slime_blue_2" parent="enemigos" unique_id=1067912216 instance=ExtResource("36_q30wr")]
+position = Vector2(2968, -2)
+
+[node name="slime_blue_3" parent="enemigos" unique_id=1507564722 instance=ExtResource("36_q30wr")]
+position = Vector2(6136, 30)
+
+[node name="slime_blue_4" parent="enemigos" unique_id=2123872210 instance=ExtResource("36_q30wr")]
+position = Vector2(6840, 32)
 
 [node name="coins" type="Node2D" parent="." unique_id=1685303719]
 

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/add_blue_slimes.gd" id="1"]
+
+[node name="AddBlueSlimes" type="Node"]
+script = ExtResource("1")

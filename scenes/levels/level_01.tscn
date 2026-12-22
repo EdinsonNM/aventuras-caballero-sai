@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/zombie_female.tscn" id="13_svp4f"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="14_1b0o8"]
 [ext_resource type="PackedScene" path="res://scenes/health_potion.tscn" id="18_3g50r"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="19_3t34l"]
 [ext_resource type="PackedScene" path="res://scenes/props/moving_platform.tscn" id="19_iu1m7"]
 [ext_resource type="PackedScene" path="res://scenes/props/stone_block.tscn" id="20_svp4f"]
 [ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="21_1b0o8"]
@@ -651,6 +652,21 @@ position = Vector2(13216, -180)
 [node name="zombie_female_3" parent="enemigos" unique_id=1448465773 instance=ExtResource("13_svp4f")]
 position = Vector2(13544, -264)
 start_direction = 1
+
+[node name="slime_blue_1" parent="enemigos" unique_id=485329574 instance=ExtResource("19_3t34l")]
+position = Vector2(728, 262)
+
+[node name="slime_blue_2" parent="enemigos" unique_id=1773391878 instance=ExtResource("19_3t34l")]
+position = Vector2(4568, -458)
+
+[node name="slime_blue_3" parent="enemigos" unique_id=624898829 instance=ExtResource("19_3t34l")]
+position = Vector2(7688, -632)
+
+[node name="slime_blue_4" parent="enemigos" unique_id=100621569 instance=ExtResource("19_3t34l")]
+position = Vector2(12352, -506)
+
+[node name="slime_blue_5" parent="enemigos" unique_id=1805126888 instance=ExtResource("19_3t34l")]
+position = Vector2(13680, -298)
 
 [node name="Coin40" parent="." unique_id=1659917709 instance=ExtResource("4_vk0t2")]
 position = Vector2(6857, -704)
