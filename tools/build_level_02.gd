@@ -80,6 +80,7 @@ func _ready() -> void:
 	_layout()
 	_paint()
 	_place_things()
+	preload("res://tools/secret_rooms.gd").build(root, LEVEL)
 
 	var ps := PackedScene.new()
 	ps.pack(root)
