@@ -21,7 +21,7 @@ static func lines() -> Array:
 		["title", "Las Aventuras del Caballero Sai"],
 		["gap", ""],
 		["head", "Creado por"],
-		["big", "Edinson"],
+		["big", "Edinson y Sai"],
 		["gap", ""],
 		["head", "Historia y diseño de niveles"],
 		["text", "Edinson"],
@@ -51,11 +51,12 @@ static func lines() -> Array:
 		["text", "dibujados con ChatGPT para este juego"],
 		["gap", ""],
 		["head", "Música"],
-		["text", "Compuesta para este juego"],
+		["text", "Título y nivel 1: \"Time for Adventure\""],
+		["text", "Las demás, compuestas para este juego"],
 		["text", "con un sintetizador chiptune propio"],
 		["gap", ""],
 		["head", "Sonidos"],
-		["text", "Creados para este juego"],
+		["text", "Jefes, castillo y escudo: creados para este juego"],
 		["gap", ""],
 		["head", "Programación"],
 		["text", "Edinson con ayuda de Claude"],
@@ -74,6 +75,7 @@ func _ready() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color(0.04, 0.03, 0.1)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.show_behind_parent = true  # las estrellas se dibujan en _draw(), encima
 	add_child(bg)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -81,9 +83,9 @@ func _ready() -> void:
 		stars.append([Vector2(rng.randf_range(0, 1280), rng.randf_range(0, 720)), rng.randf_range(0, TAU), rng.randf_range(1.0, 2.5)])
 	scroll = VBoxContainer.new()
 	scroll.add_theme_constant_override("separation", 10)
-	scroll.position = Vector2(0, 760)
-	scroll.size = Vector2(1280, 0)
 	add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	scroll.position.y = 760
 	for l in lines():
 		scroll.add_child(_label(l[0], l[1]))
 	fin = _label("fin", "FIN")
@@ -98,7 +100,7 @@ func _label(kind: String, text: String) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size = Vector2(1280, 24 if kind == "gap" else 0)
+	l.custom_minimum_size = Vector2(0, 24 if kind == "gap" else 0)
 	var sizes := {"title": 32, "big": 36, "head": 22, "text": 20, "fin": 96, "gap": 8}
 	l.add_theme_font_override("font", FONT_BOLD if kind in ["title", "big", "head", "fin"] else FONT)
 	l.add_theme_font_size_override("font_size", sizes.get(kind, 20))

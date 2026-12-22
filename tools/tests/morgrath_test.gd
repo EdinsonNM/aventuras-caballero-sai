@@ -7,7 +7,7 @@ extends Node
 ## - fase 3: forma final con escudo; la espada no le hace nada, un orbe
 ##   devuelto con la onda de luz rompe el escudo y lo aturde;
 ## - al vencerlo sale el último fragmento, y al tomarlo empieza la historia
-##   final que lleva a los créditos (con "Creado por Edinson" y FIN).
+##   final que lleva a los créditos (con "Creado por Edinson y Sai" y FIN).
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/morgrath_test.tscn
 
 var level: Node2D
@@ -139,7 +139,7 @@ func _ready() -> void:
 	_check(GameManager._after_story == GameManager.CREDITS_SCENE, "después de la historia vienen los créditos")
 	_check(GameManager.fragments == 4, "Sai tiene los cuatro fragmentos")
 	var lines := str(load("res://scripts/ui/credits.gd").lines())
-	_check("Edinson" in lines and "Creado por" in lines, "los créditos dicen \"Creado por Edinson\"")
+	_check("Edinson y Sai" in lines and "Creado por" in lines, "los créditos dicen \"Creado por Edinson y Sai\"")
 	for page in GameManager.STORIES["after_level_04"]:
 		_check(ResourceLoader.exists(page.image), "ilustración " + page.image.get_file())
 	print("morgrath_test: %s" % ("OK" if fails == 0 else "%d FALLOS" % fails))

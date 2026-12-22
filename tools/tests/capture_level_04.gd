@@ -1,7 +1,8 @@
 extends Node
 ## Capturas del nivel 4 (Castillo de Morgrath) en docs/screenshots/level_04/.
 ##   godot --path . --resolution 1280x720 res://tools/tests/capture_level_04.tscn
-## Con -- zonas solo hace las del nivel; con -- jefe solo el jefe y el final.
+## Con -- zonas solo hace las del nivel; con -- jefe solo el jefe y el final;
+## con -- creditos solo los créditos.
 
 const OUT := "res://docs/screenshots/level_04/"
 const LEVEL := "res://scenes/levels/level_04.tscn"
@@ -16,6 +17,10 @@ func _ready() -> void:
 		return
 	Engine.set_meta("capture_level_04", true)
 	var args := OS.get_cmdline_user_args()
+	if "creditos" in args:
+		await _credits()
+		get_tree().quit()
+		return
 	if not "jefe" in args:
 		await _zones()
 	if "zonas" in args:
@@ -145,11 +150,15 @@ func _ending() -> void:
 		await _wait(4.0)
 		_shot("23_final_%d" % (i + 1))
 		story.free()
+	await _credits()
+
+
+func _credits() -> void:
 	var cred: Node = load(GameManager.CREDITS_SCENE).instantiate()
 	add_child(cred)
-	await _wait(6.0)
+	await _wait(11.0)
 	_shot("24_creditos")
-	cred.scroll.position.y = 200 - cred.scroll.size.y * 0.55
+	cred.scroll.position.y = 200 - cred.scroll.size.y * 0.6
 	await _wait(0.3)
 	_shot("25_creditos_2")
 	cred.scroll.position.y = -cred.scroll.size.y - 10
