@@ -131,7 +131,26 @@ const CAMINO := [
 		"leaves": 0.0, "rain": 0.8, "fog": 0.3, "storm": 1.0, "fireflies": 0.0, "crystal": 1.0,
 		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.45, 0.42, 0.62)},
 ]
-const ZONE_SETS := {"camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
+## Pradera del otro reino: mañana dorada -> tarde -> nubes negras y viento
+## cerca del castillo en peligro.
+const PRADERA_DORADA := [
+	{"from": -INF, "name": "manana",
+		"sky_top": Color("5aa6dc"), "sky_bottom": Color("ffe9b8"), "world": Color(1.0, 0.98, 0.94),
+		"bg": Color(1, 1, 1), "clouds": Color(1, 1, 1, 1), "sun": Color(1, 1, 1, 1), "sun_y": 26.0,
+		"leaves": 0.8, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.95, 0.45), "fog_color": Color(0.95, 0.88, 0.75)},
+	{"from": 2300.0, "name": "tarde",
+		"sky_top": Color("7a6cb4"), "sky_bottom": Color("ffb86a"), "world": Color(1.0, 0.9, 0.8),
+		"bg": Color(1.0, 0.84, 0.76), "clouds": Color(1.0, 0.78, 0.66, 1), "sun": Color(1.0, 0.72, 0.4, 1), "sun_y": 58.0,
+		"leaves": 1.0, "rain": 0.0, "fog": 0.0, "storm": 0.0, "fireflies": 0.2, "crystal": 1.0,
+		"fly": Color(1, 0.95, 0.45), "fog_color": Color(0.95, 0.8, 0.65)},
+	{"from": 3900.0, "name": "nubes",
+		"sky_top": Color("33304e"), "sky_bottom": Color("b0705e"), "world": Color(0.84, 0.78, 0.86),
+		"bg": Color(0.66, 0.56, 0.68), "clouds": Color(0.42, 0.36, 0.48, 1), "sun": Color(1, 1, 1, 0), "sun_y": 60.0,
+		"leaves": 0.8, "rain": 0.0, "fog": 0.3, "storm": 0.7, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.7, 0.4), "fog_color": Color(0.6, 0.48, 0.55)},
+]
+const ZONE_SETS := {"pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
 const BLEND_TIME := 3.0
 const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 

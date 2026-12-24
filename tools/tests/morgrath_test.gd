@@ -136,12 +136,12 @@ func _ready() -> void:
 	GameManager.fragments = 3
 	GameManager.complete_level()
 	_check(GameManager._story_key == "after_level_04", "empieza la historia final")
-	_check(GameManager._after_story == GameManager.CREDITS_SCENE, "después de la historia vienen los créditos")
+	_check(GameManager._after_story.ends_with("level_05.tscn"), "después de la historia empieza el nivel 5")
 	_check(GameManager.fragments == 4, "Sai tiene los cuatro fragmentos")
 	var lines := str(load("res://scripts/ui/credits.gd").lines())
 	_check("Edinson y Sai" in lines and "Creado por" in lines, "los créditos dicen \"Creado por Edinson y Sai\"")
 	var ending: Array = GameManager.STORIES["after_level_04"]
-	_check("carta" in ending[-2].text and "nueva aventura" in ending[-1].text, "antes de los créditos llega la carta que pide ayuda a Sai")
+	_check("carta" in ending[-2].text and "nueva aventura" in ending[-1].text, "al final llega la carta que pide ayuda a Sai")
 	for page in GameManager.STORIES["after_level_04"]:
 		_check(ResourceLoader.exists(page.image), "ilustración " + page.image.get_file())
 	print("morgrath_test: %s" % ("OK" if fails == 0 else "%d FALLOS" % fails))

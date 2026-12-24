@@ -399,6 +399,44 @@ def cabalgata():
     tr.save("cabalgata", length, fade_tail=1)
 
 
+# --- Nivel 5: Pradera Dorada (alegre y viajera, con un tono de peligro) ------
+def pradera_dorada():
+    bpm = 116
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("D", "M"), ("A", "M"), ("B", "m"), ("G", "M"),
+            ("D", "M"), ("G", "M"), ("E", "m"), ("A", "M"),
+            ("B", "m"), ("G", "M"), ("D", "M"), ("A", "M"),
+            ("G", "M"), ("B", "m"), ("E", "m"), ("A", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        mid = chord_notes(root, kind, 4)
+        for k in range(4):
+            t = t0 + k * beat
+            tr.tone(t, beat * 0.8, lo[0] if k % 2 == 0 else lo[2], "tri", 0.26, decay=4)
+            if k % 2 == 0:
+                tr.kick(t, 0.32)
+            else:
+                tr.snare(t, 0.1)
+            tr.hat(t + beat / 2, 0.045)
+        # Arpegio como las aspas de un molino: da vueltas sin parar.
+        for k, i in enumerate((0, 1, 2, 1, 0, 1, 2, 1)):
+            tr.tone(t0 + k * beat / 2, beat * 0.42, mid[i], "square", 0.045, duty=0.25, decay=5)
+    mel = [("F#5", 1.5), ("E5", 0.5), ("D5", 1), ("A4", 1), ("C#5", 1.5), ("D5", 0.5), ("E5", 2),
+           ("D5", 1), ("F#5", 1), ("B5", 1.5), ("A5", 0.5), ("G5", 2), ("D5", 2),
+           ("F#5", 1.5), ("G5", 0.5), ("A5", 1), ("F#5", 1), ("G5", 1), ("B5", 1), ("A5", 1), ("G5", 1),
+           ("E5", 1.5), ("F#5", 0.5), ("G5", 1), ("B4", 1), ("A4", 3), ("-", 1),
+           ("B4", 1), ("D5", 1), ("F#5", 2), ("G5", 1), ("F#5", 0.5), ("E5", 0.5), ("D5", 2),
+           ("A5", 1.5), ("G5", 0.5), ("F#5", 1), ("D5", 1), ("E5", 2), ("C#5", 2),
+           ("D5", 1), ("G5", 1), ("B5", 2), ("F#5", 1), ("D5", 1), ("B4", 2),
+           ("E5", 1), ("G5", 1), ("F#5", 1), ("E5", 1), ("C#5", 2), ("A4", 2)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.12, duty=0.5, decay=1.2, vib=0.007)
+    tr.save("pradera_dorada", length, fade_tail=1)
+
+
 if __name__ == "__main__":
     bosque()
     cuevas()
@@ -408,3 +446,4 @@ if __name__ == "__main__":
     jefe_final()
     final()
     cabalgata()
+    pradera_dorada()
