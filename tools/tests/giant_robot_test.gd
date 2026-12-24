@@ -259,6 +259,12 @@ func _second_form() -> void:
 	await _frames(8)
 	await _press("attack")
 	_check(boss.hp == boss.head_hp, "el cuerpo ya no recibe daño")
+	for m in [boss.head.REST, boss.head.TRACK, boss.head.HOLD, boss.head.FALL, boss.head.BACK]:
+		boss.head.mode = m
+		boss.head.take_damage(3, Vector2.ZERO)
+		boss.head.mode = boss.head.REST
+		await _frames(1)
+	_check(boss.hp == boss.head_hp, "en el aire la cabeza no recibe daño")
 	var r: Array = await _attack("butt", 150, func(_s):
 		if boss.head.mode == boss.head.HOLD:
 			Input.action_press("move_left"), 150)
@@ -292,6 +298,8 @@ func _defeat() -> void:
 	await _place(60)
 	var done := {"v": false}
 	boss.defeated.connect(func(): done.v = true)
+	boss.head.mode = boss.head.STUCK
+	boss.head.timer = 9.0
 	boss.hit(99, boss.skull, Vector2.ZERO)
 	await _frames(45)
 	await _shot("9_explota")

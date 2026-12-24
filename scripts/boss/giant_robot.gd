@@ -13,8 +13,8 @@ extends CharacterBody2D
 ## Fase 3 (1/3 de vida): más rápido, golpea con los dos puños y tres láseres.
 ## Al cambiar de fase suelta una poción.
 ## Segunda forma: al vaciar la barra solo pierde los brazos y aparece otra.
-##   Ya solo se le hace daño en la cabeza (giant_robot_head.gd), que ataca a
-##   cabezazos y queda clavada en el suelo; entre uno y otro lanza misiles
+##   Ya solo se le hace daño en la cabeza (giant_robot_head.gd), y solo
+##   mientras está clavada en el suelo después de un cabezazo; entre uno y otro lanza misiles
 ##   (robot_missile.gd). A media barra da dos cabezazos seguidos con ondas.
 ##   Al vencerlo cae en silencio.
 
@@ -646,6 +646,13 @@ func hit(amount: int, piece: Sprite2D, _from_pos: Vector2) -> bool:
 	if dead or mode in [SLEEP, ROAR, BREAK] or hit_frame == Engine.get_physics_frames():
 		return false
 	hit_frame = Engine.get_physics_frames()
+	if form == 2 and head.mode != head.STUCK:
+		# En el aire los golpes rebotan.
+		Fx.hit_spark(get_parent(), position + body.position + head.position)
+		if hurt_cd <= 0.0:
+			hurt_cd = 0.2
+			V.sfx(self, "res://assets/sounds/escudo_golpe.wav", -5.0)
+		return false
 	if mode == HOT:
 		amount *= 2
 	hp = maxi(0, hp - amount)

@@ -2,7 +2,7 @@ extends CharacterBody2D
 ## Cabeza del Robot Gigante. En la primera forma solo es parte del dibujo. En
 ## la segunda es lo único que se puede golpear y ataca a cabezazos: sigue a
 ## Sai desde arriba (sombra en el suelo), se detiene, cae y queda clavada un
-## buen rato: ese es el momento de pegarle.
+## buen rato. Solo entonces recibe daño; en el aire los golpes rebotan.
 
 const V := preload("res://scripts/boss/boss_voice.gd")
 const REST_POS := Vector2(0, -118)
