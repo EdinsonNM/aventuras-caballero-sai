@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/health_potion.tscn" id="18_3g50r"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="19_3t34l"]
 [ext_resource type="PackedScene" path="res://scenes/props/moving_platform.tscn" id="19_iu1m7"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shield_guard.tscn" id="20_e5bmj"]
 [ext_resource type="PackedScene" path="res://scenes/props/stone_block.tscn" id="20_svp4f"]
 [ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="21_1b0o8"]
 [ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="22_w4kkx"]
@@ -668,6 +669,15 @@ position = Vector2(12352, -506)
 
 [node name="slime_blue_5" parent="enemigos" unique_id=1805126888 instance=ExtResource("19_3t34l")]
 position = Vector2(13680, -298)
+
+[node name="shield_guard_1" parent="enemigos" unique_id=965283247 instance=ExtResource("20_e5bmj")]
+position = Vector2(208, 248)
+
+[node name="shield_guard_2" parent="enemigos" unique_id=354487462 instance=ExtResource("20_e5bmj")]
+position = Vector2(5896, -472)
+
+[node name="shield_guard_3" parent="enemigos" unique_id=1808365521 instance=ExtResource("20_e5bmj")]
+position = Vector2(9568, -456)
 
 [node name="Coin40" parent="." unique_id=1659917709 instance=ExtResource("4_vk0t2")]
 position = Vector2(6857, -704)

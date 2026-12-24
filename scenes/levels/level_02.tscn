@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="23_veyrb"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="23_x7wv7"]
 [ext_resource type="Script" path="res://scripts/village_houses.gd" id="24_cggk8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shield_guard.tscn" id="24_ymej5"]
 [ext_resource type="Script" path="res://scripts/boss/boss_arena.gd" id="25_kgaag"]
 [ext_resource type="Script" path="res://scripts/boss/ent_boss.gd" id="26_x6las"]
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="27_omxfa"]
@@ -365,6 +366,15 @@ position = Vector2(5680, -16)
 
 [node name="slime_blue_5" parent="enemigos" unique_id=921683566 instance=ExtResource("23_x7wv7")]
 position = Vector2(6616, -16)
+
+[node name="shield_guard_1" parent="enemigos" unique_id=965283247 instance=ExtResource("24_ymej5")]
+position = Vector2(440, 1)
+
+[node name="shield_guard_2" parent="enemigos" unique_id=1700027918 instance=ExtResource("24_ymej5")]
+position = Vector2(3120, -46)
+
+[node name="shield_guard_3" parent="enemigos" unique_id=1079560984 instance=ExtResource("24_ymej5")]
+position = Vector2(7096, -14)
 
 [node name="coins" type="Node2D" parent="." unique_id=269392728]
 

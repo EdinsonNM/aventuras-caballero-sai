@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/wisp.tscn" id="35_y5gms"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="36_eql57"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="36_q30wr"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shield_guard.tscn" id="37_ckay5"]
 [ext_resource type="Script" path="res://scripts/boss/boss_arena.gd" id="37_vn70k"]
 [ext_resource type="Texture2D" path="res://assets/sprites/castle/castle_tileset.png" id="38_sh8j5"]
 [ext_resource type="Script" path="res://scripts/boss/morgrath_boss.gd" id="39_kfor1"]
@@ -666,6 +667,15 @@ position = Vector2(6136, 30)
 
 [node name="slime_blue_4" parent="enemigos" unique_id=2123872210 instance=ExtResource("36_q30wr")]
 position = Vector2(6840, 32)
+
+[node name="shield_guard_1" parent="enemigos" unique_id=965283247 instance=ExtResource("37_ckay5")]
+position = Vector2(2568, 0)
+
+[node name="shield_guard_2" parent="enemigos" unique_id=1714890441 instance=ExtResource("37_ckay5")]
+position = Vector2(4424, 32)
+
+[node name="shield_guard_3" parent="enemigos" unique_id=1282463786 instance=ExtResource("37_ckay5")]
+position = Vector2(6696, 33)
 
 [node name="coins" type="Node2D" parent="." unique_id=1685303719]
 

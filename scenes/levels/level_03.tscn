@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="29_atuk7"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime_blue.tscn" id="29_d83v6"]
 [ext_resource type="Script" path="res://scripts/boss/boss_arena.gd" id="30_a10ds"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shield_guard.tscn" id="30_yonad"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cave/cave_tileset.png" id="31_u5pqs"]
 [ext_resource type="Script" path="res://scripts/boss/guardian_boss.gd" id="32_66fwr"]
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="33_4ghe2"]
@@ -1566,6 +1567,12 @@ position = Vector2(3704, -64)
 
 [node name="slime_blue_4" parent="enemigos" unique_id=509919479 instance=ExtResource("29_d83v6")]
 position = Vector2(5768, -64)
+
+[node name="shield_guard_1" parent="enemigos" unique_id=965283247 instance=ExtResource("30_yonad")]
+position = Vector2(6304, -62)
+
+[node name="shield_guard_2" parent="enemigos" unique_id=113169398 instance=ExtResource("30_yonad")]
+position = Vector2(7688, -62)
 
 [node name="coins" type="Node2D" parent="." unique_id=458887780]
 
