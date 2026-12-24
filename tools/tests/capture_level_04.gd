@@ -180,7 +180,7 @@ func _load(checkpoint) -> void:
 	GameManager.checkpoint_position = checkpoint
 	GameManager.reset_health()
 	GameManager.lives = 99
-	GameManager.current_level = 3
+	GameManager.current_level = 4
 	level = load(LEVEL).instantiate()
 	add_child(level)
 	await get_tree().process_frame

@@ -9,6 +9,7 @@
 | `assets/music/cuevas_purpura.ogg` | Nivel 3, Cuevas Púrpura | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/jefe.ogg` | Peleas con jefes | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/victoria.ogg` | Al vencer a un jefe | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
+| `assets/music/cabalgata.ogg` | Camino al Castillo (a caballo) | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/castillo_morgrath.ogg` | Nivel 4, Castillo de Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/jefe_final.ogg` | Pelea con Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/final.ogg` | Créditos finales | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
@@ -17,7 +18,7 @@ Para regenerar las pistas propias:
 
 ```bash
 python3 tools/music/compose_chiptunes.py
-for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
+for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
 ```
 
 ## Sonidos de los jefes
@@ -31,3 +32,7 @@ for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_fin
 ## Arte del castillo
 
 Morgrath (normal y forma final), el caballero oscuro, el mago esqueleto, la gárgola y las cuatro ilustraciones del final se dibujaron con ChatGPT para este juego. Los bloques de piedra y lava del castillo salen de `tools/make_castle_tileset.gd`.
+
+## Camino al Castillo
+
+Lucero (el caballo) y los obstáculos se dibujan con `tools/art/draw_horse.py`; el galope y el relincho, con `tools/music/compose_ride_sfx.py`. Propios, del proyecto.

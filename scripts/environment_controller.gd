@@ -112,7 +112,26 @@ const CASTILLO := [
 		"leaves": 0.0, "rain": 0.0, "fog": 0.2, "storm": 0.0, "fireflies": 0.6, "crystal": 1.6,
 		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.45, 0.25, 0.6), "dark": 0.2},
 ]
-const ZONE_SETS := {"pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
+## Camino al Castillo (a caballo): atardecer a la salida de las cuevas ->
+## anochecer con luciérnagas -> tormenta al llegar al castillo.
+const CAMINO := [
+	{"from": -INF, "name": "atardecer",
+		"sky_top": Color("4a3a86"), "sky_bottom": Color("ff9a5c"), "world": Color(1.0, 0.92, 0.86),
+		"bg": Color(1.0, 0.86, 0.84), "clouds": Color(1.0, 0.62, 0.6, 0.9), "sun": Color(1.0, 0.75, 0.4, 1), "sun_y": 66.0,
+		"leaves": 0.7, "rain": 0.0, "fog": 0.1, "storm": 0.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.95, 0.45), "fog_color": Color(0.9, 0.7, 0.65)},
+	{"from": 2700.0, "name": "anochecer",
+		"sky_top": Color("1c1a48"), "sky_bottom": Color("a0567e"), "world": Color(0.82, 0.8, 0.98),
+		"bg": Color(0.68, 0.64, 0.86), "clouds": Color(0.55, 0.42, 0.66, 0.8), "sun": Color(0.9, 0.92, 1.0, 0.9), "sun_y": 24.0,
+		"leaves": 0.2, "rain": 0.0, "fog": 0.2, "storm": 0.0, "fireflies": 0.9, "crystal": 1.0,
+		"fly": Color(1, 0.95, 0.45), "fog_color": Color(0.6, 0.5, 0.75)},
+	{"from": 5400.0, "name": "tormenta",
+		"sky_top": Color("15132a"), "sky_bottom": Color("54407a"), "world": Color(0.76, 0.76, 0.92),
+		"bg": Color(0.55, 0.52, 0.72), "clouds": Color(0.45, 0.42, 0.6, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.8, "fog": 0.3, "storm": 1.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.45, 0.42, 0.62)},
+]
+const ZONE_SETS := {"camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
 const BLEND_TIME := 3.0
 const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 

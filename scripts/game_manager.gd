@@ -24,6 +24,7 @@ const STORY_SCENE := "res://scenes/ui/story.tscn"
 
 ## Páginas de historia: {"text", "image"} (la imagen es opcional).
 ## Cada nivel: escena, nombre, historia al terminarlo y habilidad que desbloquea.
+## "interlude": tramo entre dos niveles; no lleva número ni da fragmento.
 const LEVELS := [
 	{
 		"scene": "res://scenes/levels/level_01.tscn",
@@ -46,6 +47,12 @@ const LEVELS := [
 		"ability": "wall_jump",
 		"extra_abilities": ["double_jump"],
 		"story_after": "after_level_03",
+	},
+	{
+		"scene": "res://scenes/levels/ride.tscn",
+		"name": "Camino al Castillo",
+		"music": "res://assets/music/cabalgata.ogg",
+		"interlude": true,
 	},
 	{
 		"scene": "res://scenes/levels/level_04.tscn",
@@ -82,7 +89,7 @@ const STORIES := {
 		{"text": "El tercer fragmento le da DOS poderes: DOBLE SALTO, para saltar otra vez en el aire...", "image": "res://assets/story/after_03_b.png"},
 		{"text": "...y SALTO DE PARED: pegado a una pared, salta otra vez hacia arriba.", "image": "res://assets/story/after_03_b.png"},
 		{"text": "Con tres fragmentos, Sai ve por fin el Castillo de Morgrath, donde se esconde el último...", "image": "res://assets/story/after_03_c.png"},
-		{"text": "¡Adelante, Sai! El Castillo de Morgrath te espera. Es la última batalla.", "image": "res://assets/story/after_03_c.png"},
+		{"text": "El camino es largo, pero afuera lo espera Lucero, el caballo más veloz de Lumen. ¡Adelante, Sai!", "image": "res://assets/story/after_03_c.png"},
 	],
 	"after_level_04": [
 		{"text": "¡Sai derrotó a Morgrath el Nigromante! Su magia oscura se deshizo en humo.", "image": "res://assets/story/ending_01.png"},
@@ -259,6 +266,17 @@ func level_name() -> String:
 	return LEVELS[current_level].name
 
 
+## "Nivel 4: Castillo de Morgrath"; los tramos entre niveles, solo el nombre.
+func level_title() -> String:
+	if LEVELS[current_level].get("interlude", false):
+		return level_name()
+	var n := 0
+	for i in current_level + 1:
+		if not LEVELS[i].get("interlude", false):
+			n += 1
+	return "Nivel %d: %s" % [n, level_name()]
+
+
 ## Vida llena (3 corazones) y sin escudo: al empezar o al perder una vida.
 func reset_health() -> void:
 	health = MAX_HEALTH
@@ -388,7 +406,8 @@ func quit_to_title() -> void:
 
 func complete_level() -> void:
 	var level: Dictionary = LEVELS[current_level]
-	fragments += 1
+	if not level.get("interlude", false):
+		fragments += 1
 	if level.has("ability"):
 		abilities[level.ability] = true
 	for a in level.get("extra_abilities", []):

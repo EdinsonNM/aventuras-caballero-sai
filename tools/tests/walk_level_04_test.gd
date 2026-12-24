@@ -20,7 +20,7 @@ var stats := {"ondas": 0, "saltos_pared": 0, "dobles": 0, "dash": 0, "palanca": 
 
 
 func _ready() -> void:
-	GameManager.current_level = 3
+	GameManager.current_level = 4
 	GameManager.checkpoint_position = null
 	GameManager.level_flags.clear()
 	level = load("res://scenes/levels/level_04.tscn").instantiate()

@@ -361,6 +361,44 @@ def final():
     tr.save("final", length, fade_tail=2)
 
 
+# --- Camino al Castillo: cabalgata heroica (galope de tresillos) -------------
+def cabalgata():
+    bpm = 138
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("A", "m"), ("F", "M"), ("G", "M"), ("A", "m"),
+            ("A", "m"), ("F", "M"), ("G", "M"), ("E", "M"),
+            ("C", "M"), ("G", "M"), ("A", "m"), ("F", "M"),
+            ("D", "m"), ("A", "m"), ("E", "M"), ("E", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        for k in range(4):
+            t = t0 + k * beat
+            # Bajo al galope: corta, corta, larga.
+            for off, d, v in ((0, 0.45, 0.26), (0.5, 0.22, 0.18), (0.75, 0.22, 0.2)):
+                tr.tone(t + off * beat, d * beat, (lo[0] if k % 2 == 0 else lo[2]) / 2, "tri", v, decay=7)
+            tr.kick(t, 0.36)
+            tr.hat(t + beat / 2, 0.05)
+            tr.hat(t + beat * 0.75, 0.035)
+            if k % 2 == 1:
+                tr.snare(t, 0.15)
+        for f in chord_notes(root, kind, 4):
+            tr.tone(t0, bar * 0.95, f, "square", 0.022, duty=0.5, decay=0.7)
+    mel = [("A4", 1), ("C5", 0.5), ("D5", 0.5), ("E5", 2), ("F5", 1), ("E5", 0.5), ("D5", 0.5), ("C5", 2),
+           ("D5", 1), ("E5", 0.5), ("D5", 0.5), ("B4", 1), ("G4", 1), ("A4", 4),
+           ("A4", 1), ("C5", 0.5), ("D5", 0.5), ("E5", 2), ("A5", 1), ("G5", 0.5), ("F5", 0.5), ("E5", 2),
+           ("D5", 1), ("E5", 0.5), ("F5", 0.5), ("G5", 1), ("D5", 1), ("E5", 4),
+           ("G5", 1.5), ("E5", 0.5), ("C5", 1), ("E5", 1), ("D5", 1.5), ("B4", 0.5), ("G4", 1), ("B4", 1),
+           ("C5", 1.5), ("D5", 0.5), ("E5", 1), ("A5", 1), ("F5", 2), ("C5", 2),
+           ("D5", 1), ("F5", 1), ("A5", 1), ("F5", 1), ("E5", 1), ("C5", 1), ("A4", 2),
+           ("B4", 1), ("E5", 1), ("G#5", 1), ("B5", 1), ("E5", 4)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.12, duty=0.25, decay=1.0, vib=0.008)
+    tr.save("cabalgata", length, fade_tail=1)
+
+
 if __name__ == "__main__":
     bosque()
     cuevas()
@@ -369,3 +407,4 @@ if __name__ == "__main__":
     castillo()
     jefe_final()
     final()
+    cabalgata()
