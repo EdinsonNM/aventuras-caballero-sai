@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Dibuja al comerciante, su puesto, los iconos de armas y a Sai con el arco
+"""Dibuja al comerciante, su puesto, los iconos de armas y a Sai con el arco y
+con el mangual
 (pixel art propio, hecho con este script).
 
     python3 tools/art/draw_merchant.py
 
-Crea assets/sprites/merchant/*.png, assets/sprites/sai_arco/*.png y
-assets/sprites/village/villager_merchant.png. El
-comerciante sale del aldeano, con otra ropa; Sai con arco sale de sus hojas
-de siempre, sin la espada y con el arco en la mano.
+Crea assets/sprites/merchant/*.png, assets/sprites/sai_arco/*.png,
+assets/sprites/sai_mangual/*.png y assets/sprites/village/villager_merchant.png. El
+comerciante sale del aldeano, con otra ropa; Sai sale de sus hojas de
+siempre, sin la espada y con la otra arma en la mano.
 """
 import colorsys
 import os
@@ -17,12 +18,14 @@ from PIL import Image, ImageDraw
 SPR = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sprites")
 OUT = os.path.join(SPR, "merchant")
 OUT_SAI = os.path.join(SPR, "sai_arco")
+OUT_FLAIL = os.path.join(SPR, "sai_mangual")
 INK = (12, 8, 14, 255)
 WOOD = [(196, 124, 62, 255), (158, 92, 44, 255), (112, 62, 32, 255)]
 RED = [(232, 72, 72, 255), (184, 44, 56, 255)]
 CREAM = [(255, 242, 214, 255), (226, 200, 164, 255)]
 GOLD = [(255, 220, 96, 255), (236, 166, 44, 255)]
 STEEL = [(226, 234, 244, 255), (150, 160, 182, 255)]
+IRON = [(140, 148, 170, 255), (92, 98, 122, 255)]
 STRING = (240, 240, 232, 255)
 SKIN = (253, 212, 172, 255)
 
@@ -98,6 +101,18 @@ def arrow_pixels(put, x0, x1, y):
     put(x1 - 1, y + 1, STEEL[1])
 
 
+def ball_pixels(put, cx, cy, r):
+    """Bola de hierro con pinchos."""
+    for d in (-r - 1, r + 1):
+        put(cx + d, cy, STEEL[0])
+        put(cx, cy + d, STEEL[0])
+    for y in range(-r, r + 1):
+        for x in range(-r, r + 1):
+            if x * x + y * y <= r * r + 1:
+                put(cx + x, cy + y, IRON[0] if x + y < 0 else IRON[1])
+    put(cx - 1, cy - 1, STEEL[0])
+
+
 def putter(img, dx=0, dy=0):
     def put(x, y, c):
         if 0 <= x + dx < img.width and 0 <= y + dy < img.height:
@@ -122,6 +137,18 @@ def icons():
     for x, y in ((4, 11), (3, 12), (2, 13)):
         put(x, y, WOOD[1])
     outline(s).save(os.path.join(OUT, "icon_sword.png"))
+    m = new(16, 16)
+    put = putter(m)
+    for i in range(7):  # mango, cadena y bola
+        put(2 + i, 13 - i, WOOD[0])
+        put(3 + i, 13 - i, WOOD[2])
+    for x, y in ((9, 5), (10, 4), (11, 5)):
+        put(x, y, STEEL[1])
+    ball_pixels(put, 11, 9, 2)
+    outline(m).save(os.path.join(OUT, "icon_flail.png"))
+    b = new(9, 9)  # la bola suelta, para el golpe
+    ball_pixels(putter(b), 4, 4, 2)
+    outline(b).save(os.path.join(OUT, "flail_ball.png"))
     q = new(16, 16)
     put = putter(q)
     for k, x in enumerate((4, 7, 10)):  # manojo de flechas
@@ -225,16 +252,47 @@ def with_bow(cell, pull=0, arrow=False):
     return cell
 
 
+def with_flail(cell, pose="rest"):
+    """Mango en la mano; en reposo la bola cuelga. En el golpe, la cadena y la
+    bola las dibuja scripts/flail.gd desde la punta del mango."""
+    cell, hand = without_sword(cell)
+    cell.paste((0, 0, 0, 0), (40, 0, 48, 32))  # restos de la punta de la espada
+    top = new(48, 32)
+    put = putter(top)
+    if pose == "up":  # brazo atrás, para coger impulso
+        for k in range(4):
+            put(31, hand - k, SKIN if k == 3 else (140, 140, 144, 255))
+        for k in range(6):
+            put(31 + k // 3, hand - 4 - k, WOOD[0] if k < 5 else GOLD[1])
+    elif pose == "out":
+        for x in range(31, 35):
+            put(x, hand, SKIN if x > 33 else (140, 140, 144, 255))
+        for x in range(35, 41):
+            put(x, hand - 1, WOOD[0] if x < 40 else GOLD[1])
+    else:
+        put(31, hand, SKIN)
+        put(32, hand, SKIN)
+        for k in range(6):
+            put(32 + k, hand - k // 2, WOOD[0] if k < 5 else GOLD[1])
+        for k in range(1, 4):
+            put(38, hand - 3 + k, STEEL[k % 2])
+        ball_pixels(put, 38, hand + 3, 2)
+    cell.alpha_composite(outline(top))
+    return cell
+
+
 def sai():
     os.makedirs(OUT_SAI, exist_ok=True)
+    os.makedirs(OUT_FLAIL, exist_ok=True)
     sheets = {"descansando": "sai descansando", "caminando": "sai caminando",
               "saltando": "jugador-sai- saltando  con armadura-Sheet"}
     for name, src in sheets.items():
         img = Image.open(os.path.join(SPR, src + ".png")).convert("RGBA")
-        out = new(*img.size)
-        for i in range(img.width // 48):
-            out.paste(with_bow(img.crop((i * 48, 0, i * 48 + 48, 32))), (i * 48, 0))
-        out.save(os.path.join(OUT_SAI, name + ".png"))
+        for draw, folder in ((with_bow, OUT_SAI), (with_flail, OUT_FLAIL)):
+            out = new(*img.size)
+            for i in range(img.width // 48):
+                out.paste(draw(img.crop((i * 48, 0, i * 48 + 48, 32))), (i * 48, 0))
+            out.save(os.path.join(folder, name + ".png"))
     # Disparo: tensa, tensa del todo, suelta, descansa.
     img = Image.open(os.path.join(SPR, "sai-peleando.png")).convert("RGBA")
     pose = img.crop((144, 0, 192, 32))
@@ -242,6 +300,11 @@ def sai():
     for i, (pull, arrow) in enumerate(((1, True), (3, True), (0, False), (0, False))):
         out.paste(with_bow(pose.copy(), pull, arrow), (i * 48, 0))
     out.save(os.path.join(OUT_SAI, "peleando.png"))
+    # Mangual: coge impulso y suelta la bola hacia delante.
+    out = new(192, 32)
+    for i, p in enumerate(("up", "out", "out", "out")):
+        out.paste(with_flail(pose.copy(), p), (i * 48, 0))
+    out.save(os.path.join(OUT_FLAIL, "peleando.png"))
 
 
 if __name__ == "__main__":

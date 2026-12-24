@@ -1,7 +1,7 @@
 extends Node
 ## Guardia con escudo: tarda en cubrirse, cubierto para espada, flechas, onda
 ## y pisotones de frente y por arriba, y se le vence por la espalda o antes de
-## que se cubra. También comprueba dónde está en cada nivel.
+## que se cubra. Solo el mangual le rompe el escudo. También comprueba dónde está en cada nivel.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/shield_guard_test.tscn -- [01|02|03|04|pelea]
 ## Con CAPTURAS=<carpeta> (y sin --headless) guarda imágenes.
 
@@ -39,6 +39,7 @@ func _fight() -> void:
 	await _stomp()
 	await _bow()
 	await _after_slash()
+	await _flail()
 
 
 ## Nivel nuevo con un guardia mirando a la izquierda y Sai a dist px delante.
@@ -155,7 +156,7 @@ func _bow() -> void:
 	await _guarding(70)
 	gm.has_bow = true
 	gm.arrows = 10
-	gm.bow_equipped = true
+	gm.weapon = gm.Weapon.BOW
 	sai._update_weapon_frames()
 	await _tap("attack", 16)
 	await _shot("5_bloquea_flecha")
@@ -164,7 +165,7 @@ func _bow() -> void:
 	foe.set_direction(1)
 	await _tap("attack", 30)
 	_check(foe.hp == foe.max_hp - 1, "la flecha por la espalda le da")
-	gm.bow_equipped = false
+	gm.weapon = gm.Weapon.SWORD
 
 
 func _after_slash() -> void:
@@ -181,6 +182,47 @@ func _after_slash() -> void:
 	_check(seen and foe.mode == foe.Mode.OPEN, "lanza un tajo y se descubre")
 	foe.take_damage(1, foe.global_position + Vector2(-10, -8))
 	_check(foe.hp == foe.max_hp - 1, "tras el tajo se le puede golpear de frente")
+
+
+func _flail() -> void:
+	await _guarding(42)
+	gm.has_flail = true
+	gm.equip(gm.Weapon.FLAIL)
+	var hp := gm.health
+	await _tap("attack", 3)
+	await _shot("7_mangual_impulso")
+	for k in 25:
+		await _frames(1)
+		if foe.shield_broken:
+			break
+	await _frames(2)
+	await _shot("8_escudo_roto")
+	_check(foe.shield_broken and foe.hp == foe.max_hp, "el mangual rompe el escudo de frente")
+	await _frames(40)
+	gm.equip(gm.Weapon.SWORD)
+	sai.invuln = 9.0
+	sai.global_position = foe.global_position + Vector2(-60, -9)
+	var slashed := false
+	for k in 200:
+		await _frames(1)
+		if foe.mode == foe.Mode.SLASH and not slashed:
+			slashed = true
+			await _shot("9_pelea_sin_escudo")
+	_check(slashed, "sin escudo sigue atacando")
+	for k in 200:
+		if foe.mode == foe.Mode.GUARD:
+			break
+		await _frames(1)
+	_check(foe.mode == foe.Mode.GUARD and not foe.is_guarding(), "ya no se cubre")
+	foe.take_damage(1, foe.global_position + Vector2(foe.direction * 10, -8))
+	_check(foe.hp == foe.max_hp - 1, "la espada le da de frente")
+	# Desde el aire también, y sin escudo levantado hace daño normal.
+	await _guarding(40)
+	_check(foe.break_shield(foe.global_position + Vector2(4, -30)), "también lo rompe desde arriba")
+	await _open(LEVEL_1, 1, 40)
+	_alone()
+	await _frames(10)
+	_check(not foe.break_shield(sai.global_position), "sin cubrirse no hay escudo que romper")
 
 
 func _guarding(dist: float) -> void:

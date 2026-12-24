@@ -3,8 +3,9 @@ extends CanvasLayer
 const Heart := preload("res://scripts/ui/heart.gd")
 const Style := preload("res://scripts/ui/menu_style.gd")
 const ICONS := {
-	false: preload("res://assets/sprites/merchant/icon_sword.png"),
-	true: preload("res://assets/sprites/merchant/icon_bow.png"),
+	GameManager.Weapon.SWORD: preload("res://assets/sprites/merchant/icon_sword.png"),
+	GameManager.Weapon.BOW: preload("res://assets/sprites/merchant/icon_bow.png"),
+	GameManager.Weapon.FLAIL: preload("res://assets/sprites/merchant/icon_flail.png"),
 }
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 
@@ -17,7 +18,7 @@ var hearts: Array = []
 var shields: Array = []
 ## Fila de corazones azules (escudo) justo debajo de los rojos.
 var shield_box: HBoxContainer
-## Arma en la mano y flechas; se ve desde que se compra el arco.
+## Arma en la mano y flechas; se ve desde que se compra una.
 var weapon_box: HBoxContainer
 var weapon_icon: TextureRect
 var weapon_label: Label
@@ -74,10 +75,11 @@ func _build_weapon(box: Node) -> void:
 
 
 func _update_weapon() -> void:
-	weapon_box.visible = GameManager.has_bow
-	weapon_icon.texture = ICONS[GameManager.bow_equipped]
+	weapon_box.visible = GameManager.has_bow or GameManager.has_flail
+	weapon_icon.texture = ICONS[GameManager.weapon]
+	weapon_label.visible = GameManager.has_bow
 	weapon_label.text = "Flechas: %d" % GameManager.arrows
-	var empty := GameManager.bow_equipped and GameManager.arrows == 0
+	var empty := GameManager.weapon == GameManager.Weapon.BOW and GameManager.arrows == 0
 	weapon_label.modulate = Color(1.0, 0.5, 0.5) if empty else Color.WHITE
 
 

@@ -39,7 +39,7 @@ Lucero (el caballo) y los obstáculos se dibujan con `tools/art/draw_horse.py`; 
 
 ## Comerciante
 
-El comerciante, su puesto, los iconos de armas y las hojas de Sai con el arco se dibujan con `tools/art/draw_merchant.py` (a partir de los dibujos del aldeano y de Sai); los sonidos del arco y de la tienda, con `tools/music/compose_item_sfx.py`. Propios, del proyecto.
+El comerciante, su puesto, los iconos de armas y las hojas de Sai con el arco y el mangual se dibujan con `tools/art/draw_merchant.py` (a partir de los dibujos del aldeano y de Sai); los sonidos del arco, del mangual y de la tienda, con `tools/music/compose_item_sfx.py`. Propios, del proyecto.
 
 ## Guardia con escudo
 

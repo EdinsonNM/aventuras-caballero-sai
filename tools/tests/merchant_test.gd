@@ -1,5 +1,5 @@
 extends Node
-## Comerciante, arco y flechas: está en los cuatro niveles sobre el suelo, se
+## Comerciante, arco, flechas y mangual: está en los cuatro niveles sobre el suelo, se
 ## compra con teclas de verdad, Q intercala espada y arco, y las flechas
 ## golpean, se gastan y se clavan.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/merchant_test.tscn -- [01|02|03|04|arco]
@@ -30,6 +30,7 @@ func _ready() -> void:
 		await _open(Merchants.SPOTS.keys()[0], 1)
 		await _shopping()
 		await _shooting()
+		await _flail()
 		await _keeping()
 		await _riding()
 	print("merchant_test: %s" % ("OK" if fails == 0 else "%d FALLOS" % fails))
@@ -78,7 +79,7 @@ func _shopping() -> void:
 	gm.coins = 24
 	await _frames(40)
 	await _key(KEY_Q)
-	_check(not gm.bow_equipped, "sin arco, Q no hace nada")
+	_check(gm.weapon != gm.Weapon.BOW, "sin arco, Q no hace nada")
 	await _key(KEY_E)
 	_check(shop.visible and get_tree().paused, "E abre la tienda y pausa")
 	await _key(KEY_F10)
@@ -100,13 +101,24 @@ func _shopping() -> void:
 	await _key(KEY_ENTER)
 	await _shot("tienda_flechas")
 	_check(gm.arrows == 10 and gm.coins == 2, "5 flechas por 5 monedas, dos veces")
+	await _key(KEY_DOWN)
+	gm.coins = 34
+	await _key(KEY_ENTER)
+	_check(not gm.has_flail and gm.coins == 34, "con 34 monedas no hay mangual")
+	gm.coins = 37
+	await _key(KEY_ENTER)
+	await _shot("tienda_mangual")
+	_check(gm.has_flail and gm.coins == 2, "mangual por 35 monedas")
+	await _key(KEY_ENTER)
+	_check(gm.coins == 2, "el mangual no se compra dos veces")
+	gm.has_flail = false
 	await _key(KEY_E)
 	_check(not shop.visible and not get_tree().paused, "E cierra la tienda")
 
 
 func _shooting() -> void:
 	await _key(KEY_Q)
-	_check(gm.bow_equipped and sai.sprite.sprite_frames == sai.bow_frames, "Q saca el arco")
+	_check(gm.weapon == gm.Weapon.BOW and sai.sprite.sprite_frames == sai.bow_frames, "Q saca el arco")
 	var ground: float = Merchants.SPOTS[level.scene_file_path][1].y
 	var foe: Node2D = await _foe(SLIME, Vector2(1224, ground))
 	sai.global_position = Vector2(1130, sai.global_position.y - 0.5)
@@ -152,11 +164,11 @@ func _shooting() -> void:
 
 	gm.arrows = 0
 	await _tap_attack(3)
-	_check(not gm.bow_equipped and sai.attack_step == 1, "sin flechas vuelve a la espada y golpea")
+	_check(gm.weapon != gm.Weapon.BOW and sai.attack_step == 1, "sin flechas vuelve a la espada y golpea")
 	await _frames(40)
 	await _key(KEY_Q)
 	await _key(KEY_Q)
-	_check(not gm.bow_equipped and sai.sprite.sprite_frames == sai.sword_frames, "Q intercala arco y espada")
+	_check(gm.weapon != gm.Weapon.BOW and sai.sprite.sprite_frames == sai.sword_frames, "Q intercala arco y espada")
 
 	# La onda de luz es de la espada.
 	gm.abilities["charged_attack"] = true
@@ -175,6 +187,68 @@ func _shooting() -> void:
 	await _frames(30)
 
 
+## Mangual: llega más lejos que la espada, no atraviesa paredes y Q pasa por las
+## tres armas.
+func _flail() -> void:
+	gm.has_bow = true
+	gm.has_flail = true
+	gm.arrows = 3
+	gm.equip(gm.Weapon.SWORD)
+	var seen := []
+	for i in 3:
+		await _key(KEY_Q)
+		seen.append(gm.weapon)
+	_check(seen == [gm.Weapon.BOW, gm.Weapon.FLAIL, gm.Weapon.SWORD], "Q pasa por arco, mangual y espada")
+
+	var ground: float = Merchants.SPOTS[level.scene_file_path][1].y
+	sai.global_position = Vector2(1210, ground - 9)
+	sai.velocity = Vector2.ZERO
+	sai.facing = 1
+	var foe: Node2D = await _foe(KNIGHT, Vector2(1252, ground))
+	foe.set_direction(1)
+	var hp: int = foe.hp
+	await _tap_attack(40)
+	_check(foe.hp == hp, "la espada no llega a 42 px")
+	gm.equip(gm.Weapon.FLAIL)
+	sai.global_position = Vector2(1210, ground - 9)
+	await _tap_attack(3)
+	await _shot("mangual_impulso")
+	await _frames(8)
+	await _shot("mangual_golpe")
+	await _frames(35)
+	_check(foe.hp < hp, "el mangual sí")
+	_check(sai.state == sai.State.NORMAL and sai.flail == null, "el golpe termina")
+	hp = foe.hp
+
+	var wall := StaticBody2D.new()
+	var cs := CollisionShape2D.new()
+	cs.shape = RectangleShape2D.new()
+	cs.shape.size = Vector2(10, 60)
+	wall.add_child(cs)
+	level.add_child(wall)
+	wall.global_position = Vector2(1230, ground - 30)
+	sai.global_position = Vector2(1208, ground - 9)
+	foe.global_position = Vector2(1246, ground)
+	await _tap_attack(40)
+	_check(foe.hp == hp, "no atraviesa paredes")
+	wall.free()
+	foe.free()
+
+	gm.abilities["charged_attack"] = true
+	Input.action_press("attack")
+	await _frames(60)
+	_check(not sai.charge_ready, "con el mangual no se carga la onda de luz")
+	Input.action_release("attack")
+	await _frames(40)
+	Input.action_press("jump")
+	await _frames(8)
+	Input.action_release("jump")
+	await _tap_attack(12)
+	await _shot("mangual_salto")
+	await _frames(60)
+	_check(sai.state == sai.State.NORMAL and sai.flail == null, "también golpea en el aire")
+
+
 ## Qué se conserva: al pasar de nivel todo; si el nivel empieza de cero, lo que
 ## había al entrar.
 func _keeping() -> void:
@@ -182,12 +256,19 @@ func _keeping() -> void:
 	gm.arrows = 7
 	gm._bow_at_level_start = false
 	gm._arrows_at_level_start = 0
-	gm.bow_equipped = true
-	gm._restore_bow()
-	_check(not gm.has_bow and gm.arrows == 0 and not gm.bow_equipped, "nivel de cero: el arco comprado en él se devuelve")
+	gm.has_flail = true
+	gm._flail_at_level_start = false
+	gm.weapon = gm.Weapon.FLAIL
+	gm._restore_weapons()
+	_check(not gm.has_flail and gm.weapon == gm.Weapon.SWORD, "nivel de cero: el mangual comprado en él se devuelve")
+	gm.has_bow = true
+	gm.arrows = 7
+	gm.weapon = gm.Weapon.BOW
+	gm._restore_weapons()
+	_check(not gm.has_bow and gm.arrows == 0 and gm.weapon != gm.Weapon.BOW, "nivel de cero: el arco comprado en él se devuelve")
 	gm._bow_at_level_start = true
 	gm._arrows_at_level_start = 4
-	gm._restore_bow()
+	gm._restore_weapons()
 	_check(gm.has_bow and gm.arrows == 4, "nivel de cero: el arco que ya traía se queda")
 
 
@@ -202,12 +283,18 @@ func _riding() -> void:
 			break
 	Input.action_release("move_right")
 	await _frames(60)
-	if not gm.bow_equipped:
+	if gm.weapon != gm.Weapon.BOW:
 		await _key(KEY_Q)
 	await _tap_attack(11)
 	await _shot("arco_caballo")
 	await _frames(30)
 	_check(sai.is_riding() and gm.arrows == 4 and sai.attack_step == 0, "también dispara a caballo")
+	gm.has_flail = true
+	gm.equip(gm.Weapon.FLAIL)
+	await _tap_attack(11)
+	await _shot("mangual_caballo")
+	await _frames(35)
+	_check(sai.is_riding() and sai.attack_step == 0 and sai.flail == null, "y usa el mangual a caballo")
 
 
 func _foe(scene: PackedScene, pos: Vector2) -> Node2D:

@@ -6,7 +6,8 @@
 Crea assets/sprites/enemies/shield_guard.png: el cuerpo sale del esqueleto y
 el casco del caballero de assets/sprites/knight.png; el escudo se dibuja aquí.
 Cuadros: 0-3 camina con el escudo bajado, 4 se da cuenta, 5-6 cubierto de
-frente, 7 cubierto por arriba, 8 prepara el tajo, 9 tajo.
+frente, 7 cubierto por arriba, 8 prepara el tajo, 9 tajo; 10-15 sin escudo:
+camina, prepara el tajo y tajo.
 """
 import os
 
@@ -82,6 +83,9 @@ arm(up, 29, 27, 31, 11)
 frames.append(shield_flat(up, 10, 4, 25, 7))
 frames.append(shield_front(helm(body(4, True), 4, 8), 28, 14))
 frames.append(shield_flat(helm(body(5, True), 5), 14, 31, 14, 6))
+frames += [helm(body(i), i) for i in range(4)]
+frames.append(helm(body(4, True), 4, 8))
+frames.append(helm(body(5, True), 5))
 
 sheet = Image.new("RGBA", (W * len(frames), H), (0, 0, 0, 0))
 for i, f in enumerate(frames):

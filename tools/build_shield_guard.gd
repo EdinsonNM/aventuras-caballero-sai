@@ -14,6 +14,11 @@ func _ready() -> void:
 	_add(f, "guard_up", tex, c, [[7, 0]], 1.0, false)
 	_add(f, "windup", tex, c, [[8, 0]], 1.0, false)
 	_add(f, "slash", tex, c, [[9, 0]], 1.0, false)
+	# Cuando el mangual le rompe el escudo.
+	_add(f, "bare_walk", tex, c, [[10, 0], [11, 0], [12, 0], [13, 0]], 7.0, true)
+	_add(f, "bare_open", tex, c, [[10, 0]], 1.0, false)
+	_add(f, "bare_windup", tex, c, [[14, 0]], 1.0, false)
+	_add(f, "bare_slash", tex, c, [[15, 0]], 1.0, false)
 	var g := _build("shield_guard", "res://scripts/enemies/shield_guard.gd", f, Vector2(10, 24), -19.0,
 		{"max_hp": 3, "speed": 20.0, "sight": 90.0})
 	var box := Area2D.new()
