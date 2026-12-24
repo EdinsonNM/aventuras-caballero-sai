@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sonidos de objetos (propios): poción de escudo, golpe al escudo, escudo roto,
-disparo del arco, flecha que se clava y compra en la tienda.
+disparo del arco, flecha que se clava, compra en la tienda y
+golpe de mangual.
 
     python3 tools/music/compose_item_sfx.py   # crea assets/sounds/*.wav
 """
@@ -64,6 +65,15 @@ def purchase():
     tr.save("compra", 0.5)
 
 
+def flail():
+    tr = C.Track(0.5)
+    for k in range(5):  # la cadena
+        tr.tone(0.03 * k, 0.05, 1900 + 260 * (k % 2), "square", 0.05, duty=0.125, decay=50)
+    tr.noise(0.08, 0.24, 0.28, decay=12, period=3)
+    tr.tone(0.1, 0.22, 200, "tri", 0.3, decay=14, slide=-1.2)
+    tr.save("mangual", 0.45)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
@@ -71,3 +81,4 @@ if __name__ == "__main__":
     bow()
     arrow_hit()
     purchase()
+    flail()

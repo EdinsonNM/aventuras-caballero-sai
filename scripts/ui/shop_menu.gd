@@ -1,17 +1,19 @@
 extends CanvasLayer
-## Tienda del comerciante: vende el arco y paquetes de flechas. El juego se
-## queda en pausa mientras está abierta. Se cierra con Salir, Esc o E.
+## Tienda del comerciante: vende el arco, paquetes de flechas y el mangual. El
+## juego se queda en pausa mientras está abierta. Se cierra con Salir, Esc o E.
 
 signal closed
 
 const Style := preload("res://scripts/ui/menu_style.gd")
 const BOW := preload("res://assets/sprites/merchant/icon_bow.png")
 const ARROWS := preload("res://assets/sprites/merchant/icon_arrows.png")
+const FLAIL := preload("res://assets/sprites/merchant/icon_flail.png")
 
 var coins_label: Label
 var note: Label
 var bow_button: Button
 var arrows_button: Button
+var flail_button: Button
 var exit_button: Button
 var _snd: AudioStreamPlayer
 
@@ -46,6 +48,7 @@ func _ready() -> void:
 	col.add_child(note)
 	bow_button = _item(col, BOW, _buy_bow)
 	arrows_button = _item(col, ARROWS, _buy_arrows)
+	flail_button = _item(col, FLAIL, _buy_flail)
 	exit_button = Style.button(col, "Salir", close)
 	_snd = AudioStreamPlayer.new()
 	_snd.volume_db = -4.0
@@ -83,6 +86,7 @@ func _refresh(message: String) -> void:
 	coins_label.text = "Tus monedas: %d" % GameManager.coins
 	bow_button.text = "Arco: ya lo tienes" if GameManager.has_bow else "Arco: %d monedas" % GameManager.BOW_PRICE
 	arrows_button.text = "%d flechas: %d monedas" % [GameManager.ARROWS_PER_PACK, GameManager.ARROWS_PRICE]
+	flail_button.text = "Mangual: ya lo tienes" if GameManager.has_flail else "Mangual: %d monedas" % GameManager.FLAIL_PRICE
 
 
 func _buy_bow() -> void:
@@ -98,9 +102,18 @@ func _buy_arrows() -> void:
 	if not GameManager.has_bow:
 		_refuse("Primero necesitas el arco.")
 	elif GameManager.buy_arrows():
-		_sold("Tienes %d flechas. Con Q cambias entre la espada y el arco." % GameManager.arrows)
+		_sold("Tienes %d flechas. Con Q cambias de arma." % GameManager.arrows)
 	else:
 		_refuse(_missing(GameManager.ARROWS_PRICE))
+
+
+func _buy_flail() -> void:
+	if GameManager.has_flail:
+		_refuse("Ya tienes el mangual. Sácalo con Q.")
+	elif GameManager.buy_flail():
+		_sold("¡El mangual es tuyo! Llega lejos y rompe escudos. Sácalo con Q.")
+	else:
+		_refuse(_missing(GameManager.FLAIL_PRICE))
 
 
 func _missing(price: int) -> String:

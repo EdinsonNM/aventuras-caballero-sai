@@ -50,11 +50,26 @@ const BOW_SHEETS := {
 	"peleando": preload("res://assets/sprites/sai_arco/peleando.png"),
 }
 
+## Mangual del comerciante: más lento que la espada, pero llega el doble de
+## lejos y rompe escudos. Es un golpe más de ATTACKS.
+const FLAIL := preload("res://scripts/flail.gd")
+const FLAIL_STEP := 5
+const RIDE_FLAIL := {"time": 0.46, "from": 0.14, "to": 0.32, "pos": Vector2(30, -20), "size": Vector2(60, 44), "damage": 2}
+## Hojas de Sai con el mangual en la mano, por animación.
+const FLAIL_SHEETS := {
+	"default": preload("res://assets/sprites/sai_mangual/descansando.png"),
+	"caminando": preload("res://assets/sprites/sai_mangual/caminando.png"),
+	"saltando": preload("res://assets/sprites/sai_mangual/saltando.png"),
+	"cayendo": preload("res://assets/sprites/sai_mangual/saltando.png"),
+	"peleando": preload("res://assets/sprites/sai_mangual/peleando.png"),
+}
+
 ## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
 const ATTACKS := {
 	1: {"time": 0.24, "from": 0.03, "to": 0.16, "pos": Vector2(10, -3), "size": Vector2(16, 18), "lunge": 40.0, "damage": 1},
 	2: {"time": 0.30, "from": 0.05, "to": 0.20, "pos": Vector2(12, -2), "size": Vector2(22, 16), "lunge": 150.0, "damage": 2},
 	3: {"time": 0.26, "from": 0.02, "to": 0.20, "pos": Vector2(8, 4), "size": Vector2(22, 22), "lunge": 0.0, "damage": 1},
+	FLAIL_STEP: {"time": 0.46, "from": 0.14, "to": 0.32, "pos": Vector2(24, 0), "size": Vector2(48, 24), "lunge": 30.0, "damage": 2},
 }
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
@@ -79,6 +94,9 @@ var arrow_shot := false
 
 var sword_frames: SpriteFrames
 var bow_frames: SpriteFrames
+var flail_frames: SpriteFrames
+## La bola y la cadena mientras dura el golpe de mangual.
+var flail: Node2D = null
 
 var invuln := 0.0
 var hurt_timer := 0.0
@@ -126,7 +144,8 @@ func _ready() -> void:
 	attack_shape.disabled = true
 	sprite.sprite_frames.set_animation_loop("peleando", false)
 	sword_frames = sprite.sprite_frames
-	bow_frames = _make_bow_frames()
+	bow_frames = _make_weapon_frames(BOW_SHEETS, SHOT.time)
+	flail_frames = _make_weapon_frames(FLAIL_SHEETS, ATTACKS[FLAIL_STEP].time)
 	GameManager.weapon_changed.connect(_update_weapon_frames)
 	_update_weapon_frames()
 	sprite.play("default")
@@ -139,6 +158,7 @@ func _ready() -> void:
 	_add_sfx("swing", "res://assets/sounds/tap.wav", -4.0)
 	_add_sfx("hit", "res://assets/sounds/explosion.wav", -12.0)
 	_add_sfx("bow", "res://assets/sounds/arco.wav", -4.0)
+	_add_sfx("flail", "res://assets/sounds/mangual.wav", -4.0)
 	_add_sfx("dash", "res://assets/sounds/power_up.wav", -16.0)
 
 
@@ -227,9 +247,13 @@ func _state_normal(delta: float) -> void:
 	elif Input.is_action_just_pressed("attack"):
 		if _bow_ready():
 			_start_shot()
+		elif GameManager.weapon == GameManager.Weapon.FLAIL:
+			_start_attack(FLAIL_STEP)
 		else:
 			_start_attack(1 if is_on_floor() else 3)
-	_update_animation()
+	# Si acaba de atacar o de hacer dash, ese dibujo ya está puesto.
+	if state == State.NORMAL:
+		_update_animation()
 
 
 func _state_attack(delta: float) -> void:
@@ -243,6 +267,9 @@ func _state_attack(delta: float) -> void:
 		velocity.y = minf(velocity.y + gravity * 0.45 * delta, MAX_FALL)
 		var dir := Input.get_axis("move_left", "move_right")
 		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, AIR_ACCEL * delta)
+	elif attack_step == FLAIL_STEP and not is_on_floor():
+		_apply_gravity(delta)
+		_run(Input.get_axis("move_left", "move_right"), delta)
 	else:
 		_apply_gravity(delta)
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.8 * delta)
@@ -253,6 +280,8 @@ func _state_attack(delta: float) -> void:
 		_try_jump()
 		return
 	var active: bool = attack_timer >= data.from and attack_timer <= data.to
+	if attack_step == FLAIL_STEP:
+		_fit_flail(data)
 	attack_shape.disabled = not active
 	if active:
 		_check_attack_hits(data)
@@ -397,22 +426,28 @@ func _state_ride(delta: float) -> void:
 	if attack_step == SHOT_STEP:
 		_tick_shot()
 		return
-	var active: bool = attack_timer >= RIDE_ATTACK.from and attack_timer <= RIDE_ATTACK.to
+	var data: Dictionary = RIDE_FLAIL if attack_step == FLAIL_STEP else RIDE_ATTACK
+	var active: bool = attack_timer >= data.from and attack_timer <= data.to
 	attack_shape.disabled = not active
 	if active:
-		_check_attack_hits(RIDE_ATTACK)
-	if attack_timer >= RIDE_ATTACK.time:
+		_check_attack_hits(data)
+	if attack_timer >= data.time:
 		_end_attack()
 
 
 func _start_ride_attack() -> void:
-	attack_step = 1
+	var with_flail := GameManager.weapon == GameManager.Weapon.FLAIL
+	var data: Dictionary = RIDE_FLAIL if with_flail else RIDE_ATTACK
+	attack_step = FLAIL_STEP if with_flail else 1
 	attack_timer = 0.0
 	hit_this_swing.clear()
-	(attack_shape.shape as RectangleShape2D).size = RIDE_ATTACK.size
-	attack_shape.position = RIDE_ATTACK.pos
+	(attack_shape.shape as RectangleShape2D).size = data.size
+	attack_shape.position = data.pos
 	sprite.play("peleando")
 	sprite.frame = 0
+	if with_flail:
+		_swing_flail(data)
+		return
 	_play("swing", 1.1)
 	_spawn_slash(1)
 
@@ -420,8 +455,8 @@ func _start_ride_attack() -> void:
 # ====== ATAQUE CARGADO ======
 
 func _tick_charge(delta: float) -> void:
-	# La onda de luz sale de la espada, no del arco.
-	if not GameManager.has_ability("charged_attack") or state == State.DEAD or GameManager.bow_equipped:
+	# La onda de luz sale de la espada, no de las otras armas.
+	if not GameManager.has_ability("charged_attack") or state == State.DEAD or GameManager.weapon != GameManager.Weapon.SWORD:
 		charge = 0.0
 		charge_ready = false
 		return
@@ -461,20 +496,21 @@ func fire_light_wave() -> void:
 
 # ====== ARCO ======
 
-func _make_bow_frames() -> SpriteFrames:
+## Las animaciones de siempre con las hojas de otra arma; el golpe dura time.
+func _make_weapon_frames(sheets: Dictionary, time: float) -> SpriteFrames:
 	var f: SpriteFrames = sword_frames.duplicate()
-	for anim in BOW_SHEETS:
+	for anim in sheets:
 		for i in f.get_frame_count(anim):
 			var at: AtlasTexture = f.get_frame_texture(anim, i).duplicate()
-			at.atlas = BOW_SHEETS[anim]
+			at.atlas = sheets[anim]
 			f.set_frame(anim, i, at, f.get_frame_duration(anim, i))
-	f.set_animation_speed("peleando", 4.0 / SHOT.time)
+	f.set_animation_speed("peleando", 4.0 / time)
 	return f
 
 
 ## Cambia de dibujo sin perder la animación que iba sonando.
 func _update_weapon_frames() -> void:
-	var f := bow_frames if GameManager.bow_equipped else sword_frames
+	var f: SpriteFrames = [sword_frames, bow_frames, flail_frames][GameManager.weapon]
 	if sprite.sprite_frames == f:
 		return
 	var anim := sprite.animation
@@ -495,11 +531,11 @@ func _switch_weapon() -> void:
 
 ## true si toca disparar. Con el arco vacío, Sai vuelve solo a la espada.
 func _bow_ready() -> bool:
-	if not GameManager.bow_equipped:
+	if GameManager.weapon != GameManager.Weapon.BOW:
 		return false
 	if GameManager.arrows > 0:
 		return true
-	GameManager.switch_weapon()
+	GameManager.equip(GameManager.Weapon.SWORD)
 	_notice("¡Sin flechas!")
 	return false
 
@@ -564,6 +600,32 @@ func _notice(text: String) -> void:
 	t.tween_property(l, "position:y", -44.0, 0.9)
 	t.parallel().tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
 	t.tween_callback(l.queue_free)
+
+
+# ====== MANGUAL ======
+
+func _swing_flail(data: Dictionary) -> void:
+	flail = FLAIL.new()
+	flail.facing = facing
+	flail.time = data.time
+	flail.reach = data.pos.x + data.size.x / 2.0
+	if state == State.RIDE:
+		flail.position = horse.seat()
+	add_child(flail)
+	_play("flail")
+
+
+## El golpe es largo: se corta en la pared, para no dar a lo que hay detrás.
+func _fit_flail(data: Dictionary) -> void:
+	var reach: float = data.pos.x + data.size.x / 2.0
+	var q := PhysicsRayQueryParameters2D.create(global_position, global_position + Vector2(facing * reach, 0), 1, [get_rid()])
+	var wall := get_world_2d().direct_space_state.intersect_ray(q)
+	if not wall.is_empty():
+		# Un poco más allá, para alcanzar los bloques que se rompen.
+		reach = minf(reach, absf(wall.position.x - global_position.x) + 5.0)
+	(attack_shape.shape as RectangleShape2D).size.x = reach
+	attack_shape.position.x = reach / 2.0
+	flail.reach = reach
 
 
 # ====== MOVIMIENTO ======
@@ -688,6 +750,9 @@ func _start_attack(step: int) -> void:
 	sprite.speed_scale = 1.0 if step != 2 else 1.3
 	sprite.play("peleando")
 	sprite.frame = 0
+	if step == FLAIL_STEP:
+		_swing_flail(data)
+		return
 	_play("swing", 1.0 + 0.2 * (step - 1))
 	_spawn_slash(step)
 	if step == 2:
@@ -699,6 +764,9 @@ func _end_attack() -> void:
 		state = State.NORMAL
 	attack_step = 0
 	attack_shape.disabled = true
+	if flail:
+		flail.queue_free()
+		flail = null
 	sprite.speed_scale = 1.0
 	sprite.rotation = 0.0
 
@@ -711,12 +779,15 @@ func _check_attack_hits(data: Dictionary) -> void:
 		if body.get("dead"):
 			continue
 		hit_this_swing.append(body)
-		body.take_damage(data.damage, global_position)
+		# Solo el mangual rompe escudos; ese golpe se gasta en romperlo.
+		if not (attack_step == FLAIL_STEP and body.has_method("break_shield") and body.break_shield(global_position)):
+			body.take_damage(data.damage, global_position)
 		hit_any = true
 	if hit_any:
 		_play("hit", 1.4)
-		Fx.hitstop(0.05 if attack_step != 2 else 0.08)
-		Fx.shake(1.5 if attack_step != 2 else 3.0, 0.12)
+		var heavy := attack_step in [2, FLAIL_STEP]
+		Fx.hitstop(0.08 if heavy else 0.05)
+		Fx.shake(3.0 if heavy else 1.5, 0.12)
 		if attack_step == 3:
 			# Rebote al golpear en el aire.
 			velocity.y = -200.0

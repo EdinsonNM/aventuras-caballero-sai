@@ -3,17 +3,26 @@ extends "res://scripts/enemies/skeleton.gd"
 ## instante en cubrirse; ya cubierto, el escudo para la espada, las flechas,
 ## la onda de luz y los pisotones, de frente y por arriba. Se le vence por la
 ## espalda (tarda en girarse) o antes de que se cubra: al descubrir a Sai o
-## justo después de lanzar un tajo.
+## justo después de lanzar un tajo. El mangual le rompe el escudo para siempre:
+## desde entonces pelea sin cubrirse.
 
 enum Mode { PATROL, RAISE, GUARD, WINDUP, SLASH, OPEN }
 
 const CLANK := preload("res://assets/sounds/castle/escudo_bloquea.wav")
+const CRASH := preload("res://assets/sounds/escudo_roto.wav")
 ## Más arriba de esto (desde los pies) un golpe cuenta como venido de arriba.
 const TOP := -22.0
 ## Altura a la que Sai (su centro) rebota en el escudo levantado.
 const SHIELD_TOP := -44.0
 const WINDUP_TIME := 0.45
 const SLASH_TIME := 0.2
+## Lo que queda aturdido, además de open_time, cuando le rompen el escudo.
+const BROKEN_STUN := 0.5
+
+const BROKEN_ANIMS := {
+	"walk": "bare_walk", "guard": "bare_walk", "alert": "bare_open",
+	"open": "bare_open", "windup": "bare_windup", "slash": "bare_slash",
+}
 
 ## Lo que tarda en levantar el escudo al ver a Sai.
 @export var react_time := 0.7
@@ -25,6 +34,7 @@ const SLASH_TIME := 0.2
 @export var guard_speed := 12.0
 
 var mode := Mode.PATROL
+var shield_broken := false
 var _t := 0.0
 var _behind := 0.0
 var _lost := 0.0
@@ -96,7 +106,7 @@ func ai(delta: float) -> void:
 
 
 func is_guarding() -> bool:
-	return mode == Mode.GUARD or mode == Mode.WINDUP
+	return not shield_broken and (mode == Mode.GUARD or mode == Mode.WINDUP)
 
 
 func _guard(delta: float, to: Vector2) -> void:
@@ -110,7 +120,7 @@ func _guard(delta: float, to: Vector2) -> void:
 	if _behind >= turn_time:
 		_behind = 0.0
 		set_direction(-direction)
-	if above:
+	if above and not shield_broken:
 		_brake(delta)
 		play_anim("guard_up")
 		return
@@ -120,7 +130,7 @@ func _guard(delta: float, to: Vector2) -> void:
 	if in_front and dist < 34.0 and absf(to.y) < 20.0 and _cooldown <= 0.0 and _t > 0.5:
 		_enter(Mode.WINDUP)
 		return
-	velocity.x = direction * guard_speed if in_front and dist > 26.0 and not should_turn() else 0.0
+	velocity.x = direction * (speed if shield_broken else guard_speed) if in_front and dist > 26.0 and not should_turn() else 0.0
 
 
 func _enter(m: Mode) -> void:
@@ -140,14 +150,44 @@ func _brake(delta: float) -> void:
 func take_damage(amount: int, from_pos: Vector2) -> void:
 	if dead:
 		return
-	var rel := from_pos - global_position
-	var above := rel.y < TOP and absf(rel.x) < 18.0
-	if is_guarding() and (above or signf(rel.x) == float(direction)):
-		_block(above)
+	if _covers(from_pos):
+		_block(_from_above(from_pos))
 		return
 	# Golpe limpio: queda aturdido y descubierto un momento.
 	_enter(Mode.OPEN)
 	super.take_damage(amount, from_pos)
+
+
+func _from_above(from_pos: Vector2) -> bool:
+	var rel := from_pos - global_position
+	return rel.y < TOP and absf(rel.x) < 18.0
+
+
+## true si el escudo está en medio de un golpe que viene de from_pos.
+func _covers(from_pos: Vector2) -> bool:
+	return is_guarding() and (_from_above(from_pos) or signf(from_pos.x - global_position.x) == float(direction))
+
+
+## Golpe de mangual: si da en el escudo lo rompe y devuelve true.
+func break_shield(from_pos: Vector2) -> bool:
+	if dead or not _covers(from_pos):
+		return false
+	shield_broken = true
+	_enter(Mode.OPEN)
+	_t = -BROKEN_STUN
+	velocity.x = -direction * 90.0
+	_sound(CRASH, 1.0)
+	var at := global_position + (Vector2(0, -34) if _from_above(from_pos) else Vector2(direction * 11, -14))
+	Fx.hit_spark(get_parent(), at)
+	for c in [Color(0.75, 0.17, 0.2), Color(0.98, 0.78, 0.31)]:
+		Fx.debris(get_parent(), at, c)
+	Fx.flash(sprite, Color(2.2, 2.0, 1.6), 0.12)
+	return true
+
+
+## Sin escudo usa los mismos movimientos, con otros dibujos.
+func play_anim(anim: String) -> void:
+	super.play_anim(BROKEN_ANIMS.get(anim, anim) if shield_broken else anim)
 
 
 func die() -> void:
@@ -156,12 +196,7 @@ func die() -> void:
 
 
 func _block(above: bool) -> void:
-	var s := AudioStreamPlayer2D.new()
-	s.stream = CLANK
-	s.pitch_scale = randf_range(0.9, 1.1)
-	add_child(s)
-	s.play()
-	s.finished.connect(s.queue_free)
+	_sound(CLANK, randf_range(0.9, 1.1))
 	Fx.hit_spark(get_parent(), global_position + (Vector2(0, -34) if above else Vector2(direction * 13, -14)))
 	Fx.flash(sprite, Color(1.6, 1.6, 2.2), 0.08)
 	if above:
@@ -173,6 +208,15 @@ func _block(above: bool) -> void:
 	var sai := get_player() as CharacterBody2D
 	if sai and absf(sai.global_position.x - global_position.x) < 40.0:
 		sai.velocity.x = direction * 150.0
+
+
+func _sound(stream: AudioStream, pitch: float) -> void:
+	var s := AudioStreamPlayer2D.new()
+	s.stream = stream
+	s.pitch_scale = pitch
+	add_child(s)
+	s.play()
+	s.finished.connect(s.queue_free)
 
 
 ## Tocarlo por delante hace daño; por la espalda no, para que un dash que lo

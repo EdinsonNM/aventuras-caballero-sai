@@ -6,7 +6,7 @@ signal coins_changed(value: int)
 signal lives_changed(value: int)
 signal health_changed(value: int, max_value: int)
 signal shield_changed(value: int)
-## Cambió el arma en la mano, se compró el arco o cambiaron las flechas.
+## Cambió el arma en la mano, se compró una o cambiaron las flechas.
 signal weapon_changed
 ## Se ganó una vida extra por juntar monedas.
 signal extra_life
@@ -25,6 +25,9 @@ const SHIELD_CAP := 4
 const BOW_PRICE := 20
 const ARROWS_PRICE := 5
 const ARROWS_PER_PACK := 5
+const FLAIL_PRICE := 35
+## Armas de Sai, en el orden en que se cambian.
+enum Weapon { SWORD, BOW, FLAIL }
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const STORY_SCENE := "res://scenes/ui/story.tscn"
 
@@ -114,10 +117,12 @@ var lives := MAX_LIVES
 var health := MAX_HEALTH
 var shield := 0
 var coins := 0
-## Arco del comerciante: se conserva al morir y al pasar de nivel.
+## Armas del comerciante: se conservan al morir y al pasar de nivel.
 var has_bow := false
 var arrows := 0
-var bow_equipped := false
+var has_flail := false
+## La que lleva en la mano.
+var weapon := Weapon.SWORD
 var current_level := 0
 var fragments := 0
 ## El dash se tiene desde el principio; cada fragmento da habilidades nuevas
@@ -148,6 +153,7 @@ var _coins_at_level_start := 0
 var _lives_at_level_start := MAX_LIVES
 var _bow_at_level_start := false
 var _arrows_at_level_start := 0
+var _flail_at_level_start := false
 var _story_key := ""
 var _after_story := ""
 
@@ -275,7 +281,8 @@ func new_game() -> void:
 	_lives_at_level_start = MAX_LIVES
 	_bow_at_level_start = false
 	_arrows_at_level_start = 0
-	_restore_bow()
+	_flail_at_level_start = false
+	_restore_weapons()
 	current_level = 0
 	fragments = 0
 	for k in abilities.keys():
@@ -374,7 +381,7 @@ func add_coin(amount := 1) -> void:
 		snd.play()
 
 
-# ====== ARCO Y FLECHAS ======
+# ====== ARMAS ======
 
 ## Compra el arco. Devuelve false si ya lo tiene o no alcanza.
 func buy_bow() -> bool:
@@ -390,6 +397,15 @@ func buy_arrows() -> bool:
 	if not has_bow or not _spend(ARROWS_PRICE):
 		return false
 	arrows += ARROWS_PER_PACK
+	weapon_changed.emit()
+	return true
+
+
+## Compra el mangual. Devuelve false si ya lo tiene o no alcanza.
+func buy_flail() -> bool:
+	if has_flail or not _spend(FLAIL_PRICE):
+		return false
+	has_flail = true
 	weapon_changed.emit()
 	return true
 
@@ -410,22 +426,40 @@ func use_arrow() -> bool:
 	return true
 
 
-## Pasa de la espada al arco y al revés. Sin arco no hace nada.
-func switch_weapon() -> bool:
-	if not has_bow:
-		return false
-	bow_equipped = not bow_equipped
-	weapon_changed.emit()
+func has_weapon(w: Weapon) -> bool:
+	match w:
+		Weapon.BOW:
+			return has_bow
+		Weapon.FLAIL:
+			return has_flail
 	return true
 
 
-## El nivel empieza de cero: el arco y las flechas quedan como al entrar,
+## Pasa a la siguiente arma que tenga. Solo con la espada no hace nada.
+func switch_weapon() -> bool:
+	var next := weapon
+	while true:
+		next = ((next + 1) % Weapon.size()) as Weapon
+		if has_weapon(next):
+			break
+	if next == weapon:
+		return false
+	equip(next)
+	return true
+
+
+func equip(w: Weapon) -> void:
+	weapon = w
+	weapon_changed.emit()
+
+
+## El nivel empieza de cero: las armas y las flechas quedan como al entrar,
 ## igual que las monedas.
-func _restore_bow() -> void:
+func _restore_weapons() -> void:
 	has_bow = _bow_at_level_start
 	arrows = _arrows_at_level_start
-	bow_equipped = bow_equipped and has_bow
-	weapon_changed.emit()
+	has_flail = _flail_at_level_start
+	equip(weapon if has_weapon(weapon) else Weapon.SWORD)
 
 
 ## Monedas colocadas en el nivel: una vez recogidas no vuelven al morir.
@@ -454,7 +488,7 @@ func lose_life() -> void:
 		lives = MAX_LIVES
 		coins = _coins_at_level_start
 		_lives_at_level_start = MAX_LIVES
-		_restore_bow()
+		_restore_weapons()
 		coins_changed.emit(coins)
 		play_music()
 		checkpoint_position = null
@@ -470,7 +504,7 @@ func restart_level() -> void:
 	Engine.time_scale = 1
 	coins = _coins_at_level_start
 	lives = mini(lives, _lives_at_level_start)
-	_restore_bow()
+	_restore_weapons()
 	checkpoint_position = null
 	level_flags.clear()
 	reset_health()
@@ -501,6 +535,7 @@ func complete_level() -> void:
 	_lives_at_level_start = lives
 	_bow_at_level_start = has_bow
 	_arrows_at_level_start = arrows
+	_flail_at_level_start = has_flail
 	current_level += 1
 	var next := CREDITS_SCENE
 	if current_level < LEVELS.size():
