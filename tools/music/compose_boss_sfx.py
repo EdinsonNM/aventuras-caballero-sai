@@ -141,7 +141,73 @@ def voice():
     tr.save("voz_jefe", 0.08)
 
 
+# --- Robot Gigante ------------------------------------------------------------
+def robot_servo():
+    tr = C.Track(0.7)
+    tr.tone(0, 0.45, 170, "square", 0.14, duty=0.25, decay=2, slide=1.6, vib=0.02)
+    tr.tone(0, 0.45, 85, "tri", 0.25, decay=2, slide=1.6)
+    tr.noise(0, 0.06, 0.2, decay=40, period=3)
+    tr.save("robot_servo", 0.55)
+
+
+def robot_wake():
+    tr = C.Track(2.2)
+    tr.tone(0, 1.8, 45, "square", 0.2, duty=0.4, decay=0.4, attack=0.3, slide=0.8, vib=0.03)
+    tr.tone(0, 1.8, 68, "tri", 0.4, decay=0.4, attack=0.3, slide=0.8)
+    for k in range(9):  # engranajes
+        tr.noise(0.18 * k, 0.07, 0.25, decay=35, period=5)
+    tr.save("robot_despierta", 2.0)
+
+
+def robot_alarm():
+    tr = C.Track(1.4)
+    for k in range(3):
+        tr.tone(0.36 * k, 0.17, 440, "square", 0.2, duty=0.4, decay=1.5)
+        tr.tone(0.36 * k + 0.18, 0.17, 330, "square", 0.2, duty=0.4, decay=1.5)
+    tr.save("robot_alarma", 1.15)
+
+
+def robot_aim():
+    tr = C.Track(1.0)
+    for k in range(8):
+        tr.tone(0.1 * k, 0.05, 900 + 60 * k, "square", 0.1, duty=0.125, decay=18)
+    tr.save("robot_apunta", 0.85)
+
+
+def robot_laser():
+    tr = C.Track(0.8)
+    tr.tone(0, 0.45, 1300, "square", 0.22, duty=0.25, decay=4, slide=-3.0, vib=0.05)
+    tr.tone(0, 0.5, 90, "tri", 0.45, decay=5, slide=-0.8)
+    tr.noise(0, 0.45, 0.3, decay=7, period=2)
+    tr.save("robot_laser", 0.65)
+
+
+def robot_steam():
+    tr = C.Track(1.4)
+    tr.noise(0, 1.2, 0.28, decay=2.2, period=1)
+    tr.tone(0, 0.8, 500, "square", 0.08, duty=0.25, decay=2, slide=-1.4)
+    tr.save("robot_vapor", 1.2)
+
+
+def robot_clang():
+    tr = C.Track(0.4)
+    for f in (520, 787, 1240):
+        tr.tone(0, 0.22, f, "square", 0.09, duty=0.3, decay=16)
+    tr.noise(0, 0.05, 0.25, decay=40, period=2)
+    tr.save("robot_golpe", 0.28)
+
+
+def robot_off():
+    tr = C.Track(2.6)
+    tr.tone(0, 2.2, 420, "square", 0.2, duty=0.3, decay=0.7, slide=-1.4, vib=0.05)
+    tr.tone(0, 2.2, 105, "tri", 0.4, decay=0.7, slide=-1.0)
+    tr.noise(0, 1.8, 0.2, decay=1.5, period=16)
+    tr.save("robot_apagado", 2.4)
+
+
 if __name__ == "__main__":
     for f in (roar_ent, creak, slam, roots, crystal_hum, crystal_fall, shatter, charge,
-              wall_crash, quake, wave_whoosh, hurt, phase_roar, death, voice):
+              wall_crash, quake, wave_whoosh, hurt, phase_roar, death, voice,
+              robot_servo, robot_wake, robot_alarm, robot_aim, robot_laser, robot_steam,
+              robot_clang, robot_off):
         f()

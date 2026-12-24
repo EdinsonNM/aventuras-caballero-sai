@@ -437,6 +437,48 @@ def pradera_dorada():
     tr.save("pradera_dorada", length, fade_tail=1)
 
 
+# --- Robot Gigante: marcha mecánica, bajo de máquina y golpes de metal --------
+def robot_gigante():
+    bpm = 152
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("E", "m"), ("E", "m"), ("G", "M"), ("F", "M"),
+            ("E", "m"), ("E", "m"), ("C", "M"), ("B", "M"),
+            ("A", "m"), ("C", "M"), ("E", "m"), ("G", "M"),
+            ("A", "m"), ("F", "M"), ("B", "M"), ("B", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    riff = [0, 0, 2, 0, 0, 1, 0, 2, 0, 0, 2, 0, 1, 0, 2, 1]
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        for k, n in enumerate(riff):
+            tr.tone(t0 + k * beat / 4, beat / 4 * 0.7, lo[n] / 2, "tri", 0.26, decay=9)
+            tr.tone(t0 + k * beat / 4, beat / 4 * 0.45, lo[n], "square", 0.035, duty=0.125, decay=20)
+        for f in chord_notes(root, kind, 4):  # pistones a contratiempo
+            for k in (0.5, 1.5, 2.5, 3.5):
+                tr.tone(t0 + k * beat, beat * 0.3, f, "square", 0.035, duty=0.25, decay=9)
+        for k in range(4):
+            tr.kick(t0 + k * beat, 0.42)
+            if k % 2:
+                tr.snare(t0 + k * beat, 0.18)
+        for k in (0.75, 2.75):  # yunque
+            tr.tone(t0 + k * beat, 0.12, 1244, "square", 0.05, duty=0.3, decay=22)
+            tr.tone(t0 + k * beat, 0.12, 1873, "square", 0.03, duty=0.3, decay=26)
+        for k in range(8):
+            tr.hat(t0 + k * beat / 2 + beat / 4, 0.045)
+    mel = [("E5", 1.5), ("E5", 0.5), ("G5", 1), ("E5", 1), ("B5", 2), ("A5", 1), ("G5", 1),
+           ("D5", 1), ("G5", 1), ("B5", 1), ("D6", 1), ("C6", 2), ("A5", 2),
+           ("E5", 1.5), ("E5", 0.5), ("G5", 1), ("E5", 1), ("E6", 2), ("D6", 1), ("B5", 1),
+           ("C6", 1), ("B5", 1), ("G5", 1), ("E5", 1), ("D#5", 2), ("F#5", 2),
+           ("A5", 1), ("C6", 1), ("E6", 2), ("G5", 1), ("C6", 1), ("E6", 2),
+           ("B5", 1.5), ("A5", 0.5), ("G5", 1), ("E5", 1), ("D5", 2), ("G5", 2),
+           ("A5", 1), ("B5", 1), ("C6", 1), ("E6", 1), ("F6", 2), ("C6", 2),
+           ("B5", 1), ("D#6", 1), ("F#6", 2), ("B5", 4)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.11, duty=0.25, decay=1.1, vib=0.01)
+    tr.save("robot_gigante", length, fade_tail=1)
+
+
 if __name__ == "__main__":
     bosque()
     cuevas()
@@ -447,3 +489,4 @@ if __name__ == "__main__":
     final()
     cabalgata()
     pradera_dorada()
+    robot_gigante()

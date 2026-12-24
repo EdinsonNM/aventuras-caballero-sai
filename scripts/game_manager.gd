@@ -75,6 +75,7 @@ const LEVELS := [
 		"scene": "res://scenes/levels/level_05.tscn",
 		"name": "Pradera Dorada",
 		"music": "res://assets/music/pradera_dorada.ogg",
+		"boss_music": "res://assets/music/robot_gigante.ogg",
 		"no_fragment": true,
 	},
 ]

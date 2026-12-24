@@ -1,7 +1,10 @@
 extends Area2D
-## Final de un nivel sin jefe: al llegar aquí Sai termina el nivel.
+## Salida de un nivel sin fragmento: al llegar aquí Sai termina el nivel.
+## Con locked, solo después de vencer al jefe (la abre boss_arena.gd).
 
 @export var size := Vector2(24, 160)
+
+@export var locked := false
 
 var reached := false
 
@@ -19,7 +22,13 @@ func _ready() -> void:
 
 
 func _on_body(body: Node2D) -> void:
-	if reached or not body.is_in_group("jugador") or body.state == body.State.DEAD:
+	if locked or reached or not body.is_in_group("jugador") or body.state == body.State.DEAD:
 		return
 	reached = true
 	GameManager.complete_level()
+
+
+func open() -> void:
+	locked = false
+	for b in get_overlapping_bodies():
+		_on_body(b)

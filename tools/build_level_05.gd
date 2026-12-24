@@ -3,10 +3,8 @@ extends Node
 ## mensajero:
 ##   llegada (Lucero y el mensajero) -> lomas con rollos de paja -> molino que
 ##   cruza el primer barranco -> aldea atacada -> dos molinos seguidos ->
-##   nubes negras, acantilado con paja y caballeros oscuros -> fin de la
-##   pradera.
-## Por ahora el nivel es solo la pradera: lo que venga después se añade a
-## partir de END.
+##   nubes negras, acantilado con paja y caballeros oscuros -> arena del
+##   Robot Gigante (jefe final) -> salida.
 ##   godot --headless --path . res://tools/build_level_05.tscn
 
 const LEVEL := "res://scenes/levels/level_05.tscn"
@@ -39,17 +37,21 @@ const SIGN := Vector2i(8, 3)
 const FENCE := Vector2i(9, 3)
 const BOTTOM_ROW := 8
 const FIRST := -6
-const END := 340
-const EXIT := 332
+const END := 396
+const EXIT := 388
+## Arena del jefe: columna del muro, y del robot en píxeles desde el muro.
+const ARENA := 344
+const ROBOT_X := 292.0
+const ARENA_END := 372
 ## Tramos de suelo: primera columna, última y fila.
 const GROUND := [
 	[-6, 28, 0], [29, 46, -2], [47, 60, -4], [61, 76, -2], [77, 96, 0],
 	[107, 140, 0], [141, 200, -2], [213, 218, -2], [231, 262, -2],
-	[263, 300, -9], [305, 340, -9],
+	[263, 300, -9], [305, 396, -9],
 ]
 ## Molinos: columna del eje, fila del suelo a los lados, radio y fase.
 const MILLS := [[102, 0, 58.0, 0.0], [207, -2, 64.0, 0.4], [225, -2, 64.0, 1.2]]
-const CHECKPOINTS := [111, 215, 266]
+const CHECKPOINTS := [111, 215, 266, 337]
 const HAY := [38, 68, 130, 188, 260]
 const HOUSE := 168
 ## Robots que disparan bolas rojas: solo salen en este nivel.
@@ -140,6 +142,8 @@ func _paint() -> void:
 		var row = ground.get(x)
 		if row == null or ground.get(x - 1) != row or ground.get(x + 1) != row:
 			continue
+		if x >= ARENA - 3 and x <= ARENA_END:
+			continue
 		if busy.any(func(b): return absi(b - x) < (6 if b == HOUSE else 3)):
 			continue
 		if rng.randf() < 0.28:
@@ -150,7 +154,7 @@ func _paint() -> void:
 			deco.set_cell(Vector2i(x + 1, row - 1), 0, FENCE)
 		else:
 			deco.set_cell(Vector2i(x, row - 1), 0, BUSHES[rng.randi() % BUSHES.size()])
-	for s in [20, 92, EXIT - 2]:
+	for s in [20, 92, 334]:
 		deco.set_cell(Vector2i(s, ground[s] - 1), 0, SIGN)
 
 
@@ -217,12 +221,38 @@ func _place() -> void:
 	exit.name = "FinDelNivel"
 	exit.set_script(load("res://scripts/props/level_exit.gd"))
 	exit.position = Vector2(cx(EXIT), gy(EXIT))
+	exit.set("locked", true)
 	_add(root, exit)
+	_arena()
 	var env := Node.new()
 	env.name = "Ambiente"
 	env.set_script(load("res://scripts/environment_controller.gd"))
 	env.set("preset", "pradera_dorada")
 	_add(root, env)
+
+
+## El Robot Gigante sale del suelo al final de la pradera.
+func _arena() -> void:
+	var arena := Node2D.new()
+	arena.name = "ArenaRobot"
+	arena.set_script(load("res://scripts/boss/boss_arena.gd"))
+	arena.position = Vector2(cx(ARENA), gy(ARENA))
+	arena.set("boss_path", NodePath("RobotGigante"))
+	arena.set("boss_name", "Robot Gigante")
+	arena.set("wall_tileset", load("res://assets/sprites/meadow/meadow_tileset.png"))
+	arena.set("wall_height", 12)
+	arena.set("trigger_x", 56.0)
+	arena.set("camera_zoom", 3.0)
+	arena.set("gives_fragment", false)
+	arena.set("exit_path", NodePath("../FinDelNivel"))
+	_add(root, arena)
+	var boss := CharacterBody2D.new()
+	boss.name = "RobotGigante"
+	boss.set_script(load("res://scripts/boss/giant_robot.gd"))
+	boss.position = Vector2(ROBOT_X, 0)
+	boss.set("arena_left", cx(ARENA) + 8.0)
+	boss.set("arena_right", cx(ARENA) + ROBOT_X - 40.0)
+	_add(arena, boss)
 
 
 ## Lucero descansa junto a Sai y el mensajero explica a qué han venido.
@@ -236,7 +266,8 @@ func _arrival() -> void:
 	_add(root, horse)
 	for m in [
 			["Mensajero", 12, ["¡Gracias por venir, Sai!", "Mi castillo está al otro lado de la pradera.", "¡Salta sobre la paja para rebotar!"]],
-			["Mensajero2", 94, ["¡Súbete a las tablas del molino!"]]]:
+			["Mensajero2", 94, ["¡Súbete a las tablas del molino!"]],
+			["Mensajero3", 381, ["¡Lo lograste, Sai!", "¡Venciste al Robot Gigante!"]]]:
 		var n := Node2D.new()
 		n.name = m[0]
 		n.set_script(load("res://scripts/props/messenger.gd"))
@@ -255,7 +286,7 @@ func _things() -> void:
 		if o[2] != "":
 			node.set("drop", o[2])
 	var pots := _holder("Pociones")
-	for p in [["potion", 90], ["shield", 145], ["potion", 217], ["shield", 234], ["potion", 298]]:
+	for p in [["potion", 90], ["shield", 145], ["potion", 217], ["shield", 234], ["potion", 298], ["shield", 340]]:
 		_inst(p[0], "Pocion%d" % p[1], pots, Vector2(cx(p[1]), gy(p[1]) - 2.0))
 
 

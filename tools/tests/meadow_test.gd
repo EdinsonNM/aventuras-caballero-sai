@@ -77,7 +77,10 @@ func _walk() -> void:
 		e.queue_free()
 	level.get_node("Casas").queue_free()
 	level.get_node("killZone").queue_free()
+	# El jefe tiene su propia prueba (giant_robot_test).
+	level.get_node("ArenaRobot").queue_free()
 	var exit: Node = level.get_node("FinDelNivel")
+	exit.open()
 	var best := sai.global_position.x
 	var idle := 0
 	var hold := 0
@@ -207,7 +210,7 @@ func _closest_plank(mill: Node2D) -> Node2D:
 
 func _photos() -> void:
 	for s in [["1_llegada", 9, 60], ["2_paja", 38, 26], ["3_molino", 97, 90], ["4_comerciante", 116, 60],
-			["5_aldea", 160, 90], ["6_dos_molinos", 215, 120], ["7_acantilado", 256, 200], ["8_caballeros_oscuros", 278, 40], ["9_final", 326, 60]]:
+			["5_aldea", 160, 90], ["6_dos_molinos", 215, 120], ["7_acantilado", 256, 200], ["8_caballeros_oscuros", 278, 40], ["9_final", 382, 60]]:
 		_open()
 		GameManager.play_music()
 		var x: float = s[1] * 16.0 + 8.0

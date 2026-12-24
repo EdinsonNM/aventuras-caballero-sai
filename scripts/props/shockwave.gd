@@ -9,6 +9,8 @@ const U := preload("res://scripts/props/cave_util.gd")
 ## Límites (x global) donde la onda se deshace.
 @export var min_x := -INF
 @export var max_x := INF
+## Colores de los picos: borde, centro, medio y brillo.
+@export var tones: Array = [Color("7a3fb8"), Color("b57cf0"), Color("9a5ad8"), Color("f0dcff")]
 
 var art: Node2D
 var dust_t := 0.0
@@ -30,7 +32,7 @@ func _ready() -> void:
 	art = Node2D.new()
 	art.scale.x = dir
 	add_child(art)
-	for k in [[-7, 8, Color("7a3fb8")], [-2, 14, Color("b57cf0")], [3, 10, Color("9a5ad8")], [7, 6, Color("7a3fb8")]]:
+	for k in [[-7, 8, tones[0]], [-2, 14, tones[1]], [3, 10, tones[2]], [7, 6, tones[0]]]:
 		var p := Polygon2D.new()
 		var x: float = k[0]
 		var h: float = k[1]
@@ -39,9 +41,9 @@ func _ready() -> void:
 		art.add_child(p)
 		var f := Polygon2D.new()
 		f.polygon = PackedVector2Array([Vector2(x - 0.5, -1), Vector2(x, -h + 2), Vector2(x + 1, -1)])
-		f.color = Color("f0dcff")
+		f.color = tones[3]
 		art.add_child(f)
-	var glow := U.light(Color(0.85, 0.45, 1.0), 1.1, 0.9)
+	var glow := U.light(tones[1], 1.1, 0.9)
 	glow.position = Vector2(0, -6)
 	add_child(glow)
 	z_index = 3
@@ -66,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.x < min_x or global_position.x > max_x:
 		done = true
 		set_deferred("monitoring", false)
-		Fx.debris(get_parent(), position + Vector2(0, -6), Color(0.7, 0.45, 1.0))
+		Fx.debris(get_parent(), position + Vector2(0, -6), tones[1])
 		var t := create_tween()
 		t.tween_property(self, "modulate:a", 0.0, 0.25)
 		t.tween_callback(queue_free)
