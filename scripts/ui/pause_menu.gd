@@ -99,7 +99,7 @@ func close() -> void:
 
 func _show_main(focus: Button) -> void:
 	title.text = "PAUSA"
-	note.text = "Nivel %d: %s" % [GameManager.current_level + 1, GameManager.level_name()]
+	note.text = GameManager.level_title()
 	music_button.text = "Música: %s" % ("Sí" if GameManager.music_on else "No")
 	main_box.visible = true
 	confirm_box.visible = false

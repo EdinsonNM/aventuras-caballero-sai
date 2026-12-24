@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _try_level(path: String, n: int) -> void:
-	GameManager.current_level = n - 1
+	GameManager.current_level = GameManager.LEVELS.find_custom(func(l): return l.scene == path)
 	GameManager.checkpoint_position = null
 	GameManager.level_flags.clear()
 	GameManager.reset_health()

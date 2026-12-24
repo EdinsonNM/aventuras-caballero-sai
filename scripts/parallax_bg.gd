@@ -66,6 +66,13 @@ func _ready() -> void:
 		_add_layer(_make_towers(Color("1a1526"), Color(0.6, 1.0, 0.45), 23, 26, 60, 34, 70), 0.25, 0.12, 112.0)
 		_add_layer(_make_walls(Color("120e1a"), 31), 0.45, 0.22, 132.0)
 		return
+	if style == "camino":
+		# Montañas al atardecer, el castillo a lo lejos y pinares.
+		_add_layer(_make_ridge(Color("6a5a92"), Color("9a80b4"), 44.0, 16.0, [2, 3, 5], 61, false), 0.05, 0.03, 78.0)
+		_add_layer(_make_towers(Color("4a3f70"), Color(1.0, 0.8, 0.35), 11, 30, 64, 90, 170), 0.09, 0.05, 92.0)
+		_add_layer(_make_pines(Color("3f4a6a"), 17, 14, 26, 6, 13), 0.2, 0.1, 102.0)
+		_add_layer(_make_pines(Color("2a3850"), 29, 22, 42, 10, 24), 0.4, 0.2, 124.0)
+		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)
 		_add_layer(_make_dead_trees(Color("3a3550"), 5, 26, 44, 9, 16), 0.18, 0.09, 96.0)
@@ -205,6 +212,38 @@ func _make_trees(color: Color, dark: Color) -> Node2D:
 			trunk.polygon = PackedVector2Array([Vector2(-1, 0), Vector2(1, 0), Vector2(1, 4), Vector2(-1, 4)])
 			trunk.color = Color("5a3d2b")
 			trunk.position = Vector2(copy * W + t[0], -1)
+			root.add_child(trunk)
+	return root
+
+
+## Pinar: triángulos escalonados sobre suelo oscuro.
+func _make_pines(color: Color, seed_val: int, min_h: int, max_h: int, min_gap: int, max_gap: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var list := []
+	var x := float(rng.randi_range(6, 6 + min_gap))
+	while x < W - 6:
+		list.append([x, rng.randi_range(min_h, max_h)])
+		x += rng.randi_range(min_gap, max_gap)
+	for copy in 3:
+		var ground := Polygon2D.new()
+		ground.polygon = PackedVector2Array([Vector2(copy * W, 0), Vector2(copy * W + W, 0), Vector2(copy * W + W, 400), Vector2(copy * W, 400)])
+		ground.color = color
+		root.add_child(ground)
+		for t in list:
+			var bx: float = copy * W + t[0]
+			var h: float = t[1]
+			for k in 3:
+				var top := -h + h * 0.24 * k
+				var w := roundf(h * (0.12 + 0.07 * k))
+				var p := Polygon2D.new()
+				p.polygon = PackedVector2Array([Vector2(bx, top), Vector2(bx + w, top + h * 0.42), Vector2(bx - w, top + h * 0.42)])
+				p.color = color
+				root.add_child(p)
+			var trunk := Polygon2D.new()
+			trunk.polygon = PackedVector2Array([Vector2(bx - 1, -h * 0.2), Vector2(bx + 1, -h * 0.2), Vector2(bx + 1, 1), Vector2(bx - 1, 1)])
+			trunk.color = color
 			root.add_child(trunk)
 	return root
 

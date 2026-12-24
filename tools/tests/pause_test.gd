@@ -93,7 +93,7 @@ func _run() -> void:
 
 	# Un cambio de nivel con la pausa abierta no deja el juego congelado.
 	await _key(KEY_F10)
-	await _load(GameManager.LEVELS[3].scene)
+	await _load(GameManager.LEVELS[4].scene)
 	_check(not tree.paused, "cambiar de nivel en pausa descongela")
 	await _key(KEY_F10)
 	_check(_menu().visible and _menu().note.text.contains("Castillo"), "funciona en el nivel 4")

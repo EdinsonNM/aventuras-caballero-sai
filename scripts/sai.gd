@@ -20,7 +20,7 @@ const HURT_TIME := 0.3
 ## Distancia del centro del sprite a los pies (para el squash & stretch).
 const FEET := 8.25
 
-enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING }
+enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE }
 
 ## Ataque cargado (segundo fragmento): mantener J y soltar.
 const CHARGE_TIME := 0.7
@@ -28,6 +28,12 @@ const CHARGE_TIME := 0.7
 const WALL_SLIDE_SPEED := 55.0
 const WALL_JUMP_PUSH := 165.0
 const WALL_LOCK_TIME := 0.16
+## A caballo: galopa solo hacia la derecha; se salta y se ataca sin parar.
+const RIDE_ACCEL := 220.0
+const RIDE_JUMP := -345.0
+## Un toque corto también basta para pasar un obstáculo.
+const RIDE_JUMP_CUT := 0.7
+const RIDE_ATTACK := {"time": 0.3, "from": 0.02, "to": 0.2, "pos": Vector2(18, -20), "size": Vector2(38, 44), "damage": 2}
 const LIGHT_WAVE := preload("res://scripts/light_wave.gd")
 
 ## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
@@ -67,6 +73,9 @@ var wall_dir := 0.0  # -1 pared a la izquierda, 1 a la derecha
 var wall_lock := 0.0
 ## Vagoneta en la que va montado (las cuevas): no se camina, solo se salta.
 var cart: Node2D = null
+
+## Caballo que monta ahora (ver scripts/ride/horse.gd).
+var horse: Node2D = null
 
 var vine: Node2D = null
 var swing_len := 40.0
@@ -136,6 +145,8 @@ func _physics_process(delta: float) -> void:
 			_state_dash(delta)
 		State.HURT:
 			_state_hurt(delta)
+		State.RIDE:
+			_state_ride(delta)
 		State.SWING:
 			_state_swing(delta)
 			_update_visuals(delta)
@@ -296,6 +307,79 @@ func release_vine(jump := false) -> void:
 		squash = Vector2(0.75, 1.3)
 
 
+# ====== A CABALLO ======
+
+func is_riding() -> bool:
+	return state == State.RIDE
+
+
+func mount(h: Node2D) -> void:
+	if vine:
+		release_vine()
+	_end_attack()
+	horse = h
+	state = State.RIDE
+	facing = 1
+	jump_buffer = 0.0
+	attack_area.scale.x = 1.0
+	$Escudo.cover_horse(true)
+	sprite.play("saltando")
+
+
+## Baja de un salto por delante del caballo.
+func dismount() -> void:
+	if state != State.RIDE:
+		return
+	_end_attack()
+	horse = null
+	$Escudo.cover_horse(false)
+	state = State.NORMAL
+	velocity = Vector2(RUN_SPEED, -190.0)
+	wall_lock = 0.4  # conserva el impulso para caer al lado, no encima
+	jump_cut_done = true
+	_play("jump")
+
+
+func _state_ride(delta: float) -> void:
+	_apply_gravity(delta)
+	velocity.x = move_toward(velocity.x, horse.target_speed(), RIDE_ACCEL * delta)
+	if jump_buffer > 0.0 and coyote > 0.0 and horse.can_jump():
+		_jump()
+		velocity.y = RIDE_JUMP
+	elif is_on_floor() and is_on_wall() and horse.can_jump():
+		# Un escalón: el caballo lo sube solo, nunca se queda atascado.
+		velocity.y = RIDE_JUMP * 0.7
+		jump_cut_done = true
+	if Input.is_action_just_released("jump") and velocity.y < 0.0 and not jump_cut_done:
+		velocity.y *= RIDE_JUMP_CUT
+		jump_cut_done = true
+	if attack_step == 0:
+		sprite.play("saltando")
+		sprite.frame = 0
+		if Input.is_action_just_pressed("attack"):
+			_start_ride_attack()
+		return
+	attack_timer += delta
+	var active: bool = attack_timer >= RIDE_ATTACK.from and attack_timer <= RIDE_ATTACK.to
+	attack_shape.disabled = not active
+	if active:
+		_check_attack_hits(RIDE_ATTACK)
+	if attack_timer >= RIDE_ATTACK.time:
+		_end_attack()
+
+
+func _start_ride_attack() -> void:
+	attack_step = 1
+	attack_timer = 0.0
+	hit_this_swing.clear()
+	(attack_shape.shape as RectangleShape2D).size = RIDE_ATTACK.size
+	attack_shape.position = RIDE_ATTACK.pos
+	sprite.play("peleando")
+	sprite.frame = 0
+	_play("swing", 1.1)
+	_spawn_slash(1)
+
+
 # ====== ATAQUE CARGADO ======
 
 func _tick_charge(delta: float) -> void:
@@ -303,7 +387,7 @@ func _tick_charge(delta: float) -> void:
 		charge = 0.0
 		charge_ready = false
 		return
-	if Input.is_action_pressed("attack") and state in [State.NORMAL, State.ATTACK]:
+	if Input.is_action_pressed("attack") and state in [State.NORMAL, State.ATTACK, State.RIDE]:
 		charge += delta
 		if charge >= CHARGE_TIME and not charge_ready:
 			charge_ready = true
@@ -312,7 +396,7 @@ func _tick_charge(delta: float) -> void:
 		elif charge > 0.25 and int(charge * 20.0) % 4 == 0:
 			Fx.dust(get_parent(), global_position + Vector2(randf_range(-8, 8), randf_range(-10, 4)), 1)
 	else:
-		if charge_ready and state in [State.NORMAL, State.ATTACK]:
+		if charge_ready and state in [State.NORMAL, State.ATTACK, State.RIDE]:
 			fire_light_wave()
 		charge = 0.0
 		charge_ready = false
@@ -325,6 +409,10 @@ func fire_light_wave() -> void:
 	w.set_script(LIGHT_WAVE)
 	w.dir = facing
 	w.global_position = global_position + Vector2(facing * 12, -2)
+	if state == State.RIDE:
+		# Sale a la altura de Sai y más rápido que el galope.
+		w.global_position.y += horse.seat().y
+		w.speed += velocity.x
 	get_parent().add_child(w)
 	_play("swing", 0.7)
 	_play("dash", 1.2)
@@ -462,7 +550,8 @@ func _start_attack(step: int) -> void:
 
 
 func _end_attack() -> void:
-	state = State.NORMAL
+	if state != State.RIDE:
+		state = State.NORMAL
 	attack_step = 0
 	attack_shape.disabled = true
 	sprite.speed_scale = 1.0
@@ -516,9 +605,12 @@ func _spawn_slash(step: int) -> void:
 	arc.position = Vector2(2 * facing, -2)
 	arc.scale = Vector2(facing, 1)
 	arc.z_index = 6
+	if state == State.RIDE:
+		arc.position += horse.seat()
+		arc.scale *= 1.7
 	add_child(arc)
 	var t := arc.create_tween().set_parallel()
-	t.tween_property(arc, "scale", Vector2(facing * 1.25, 1.25), 0.14)
+	t.tween_property(arc, "scale", arc.scale * 1.25, 0.14)
 	t.tween_property(arc, "modulate:a", 0.0, 0.16)
 	t.chain().tween_callback(arc.queue_free)
 
@@ -558,6 +650,12 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	if left <= 0:
 		die()
 		return
+	if state == State.RIDE:
+		# No se cae: el caballo se frena y vuelve a coger velocidad.
+		invuln = INVULN_TIME
+		velocity.x *= 0.55
+		horse.stumble()
+		return
 	state = State.HURT
 	hurt_timer = HURT_TIME
 	invuln = INVULN_TIME
@@ -581,6 +679,9 @@ func die() -> void:
 		return
 	if vine:
 		release_vine()
+	if horse:
+		horse.run_away()
+		horse = null
 	state = State.DEAD
 	invuln = 0.0
 	velocity = Vector2(0, -220)
@@ -629,6 +730,8 @@ func _update_visuals(delta: float) -> void:
 	squash = squash.lerp(Vector2.ONE, minf(1.0, 14.0 * delta))
 	sprite.scale = base_scale * squash
 	sprite.position = base_pos + Vector2(0, FEET * (1.0 - squash.y))
+	if state == State.RIDE:
+		sprite.position += horse.seat()
 	if state == State.ATTACK and attack_step == 3:
 		sprite.rotation = facing * 0.25
 	elif state != State.DEAD and state != State.SWING:

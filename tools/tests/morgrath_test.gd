@@ -15,7 +15,7 @@ var fails := 0
 
 
 func _ready() -> void:
-	GameManager.current_level = 3
+	GameManager.current_level = 4
 	GameManager.level_flags.clear()
 	GameManager.checkpoint_position = Vector2(470 * 16 + 8, 2 * 16 - 6)
 	GameManager.lives = 99

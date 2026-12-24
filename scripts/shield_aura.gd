@@ -38,6 +38,12 @@ func _ready() -> void:
 	GameManager.shield_changed.connect(_on_shield)
 
 
+## A caballo la burbuja crece para cubrir también a Lucero.
+func cover_horse(on: bool) -> void:
+	position = Vector2(3, -15) if on else Vector2(0, -2)
+	scale = Vector2.ONE * (1.9 if on else 1.0)
+
+
 func _on_shield(v: int) -> void:
 	if v > level:
 		_sfx(SND_UP, -4.0)

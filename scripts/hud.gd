@@ -44,7 +44,7 @@ func _ready() -> void:
 	_update_lives(GameManager.lives)
 	_update_coins(GameManager.coins)
 	_update_health(GameManager.health, GameManager.MAX_HEALTH)
-	level_label.text = "Nivel %d: %s" % [GameManager.current_level + 1, GameManager.level_name()]
+	level_label.text = GameManager.level_title()
 	add_child(PauseMenu.new())
 
 

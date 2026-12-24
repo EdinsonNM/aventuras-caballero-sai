@@ -69,6 +69,8 @@ func _ready() -> void:
 	_check(GameManager.health == 3 and GameManager.shield == 0, "al perder una vida: 3 corazones y sin escudo")
 	# Cada nivel tiene pociones de escudo.
 	for i in GameManager.LEVELS.size():
+		if GameManager.LEVELS[i].get("interlude", false):
+			continue
 		var lv: Node = load(GameManager.LEVELS[i].scene).instantiate()
 		var n := 0
 		for c in lv.find_children("*", "Area2D", true, false):

@@ -24,22 +24,22 @@ func _ready() -> void:
 		if only.size() > 0 and int(only[0]) != n:
 			continue
 		for r in Rooms.ROOMS[path]:
-			await _load(path, n - 1, true)
+			await _load(path, true)
 			await _try_room(r, n)
-			await _load(path, n - 1, false)
+			await _load(path, false)
 			var room := _room(r)
 			_check(room.found and room.get_node("Entrada").get_child_count() == 0 and not room.get_node("Tapa").visible, "sigue abierto al reaparecer")
 	print("secret_rooms_test: %s" % ("OK" if fails == 0 else "%d FALLOS" % fails))
 	get_tree().quit(fails)
 
 
-func _load(path: String, idx: int, fresh: bool) -> void:
+func _load(path: String, fresh: bool) -> void:
 	for k in KEYS:
 		Input.action_release(k)
 	if level:
 		level.queue_free()
 		await get_tree().process_frame
-	GameManager.current_level = idx
+	GameManager.current_level = GameManager.LEVELS.find_custom(func(l): return l.scene == path)
 	GameManager.checkpoint_position = null
 	GameManager.reset_health()
 	if fresh:

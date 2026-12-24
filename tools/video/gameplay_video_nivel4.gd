@@ -43,7 +43,7 @@ func _ready() -> void:
 	layer.add_child(fade)
 	# [columna, fila, segundos]
 	for seg in [[2, 0, 11.0], [72, -6, 9.0], [119, 0, 12.0], [214, 0, 12.0], [284, 2, 12.0], [420, 2, 10.0]]:
-		await _load(L4, 3, Vector2(seg[0] * 16 + 8, seg[1] * 16 - 10))
+		await _load(L4, 4, Vector2(seg[0] * 16 + 8, seg[1] * 16 - 10))
 		GameManager.play_music()
 		_put_on_ground(seg[0] * 16 + 8, seg[1])
 		await _wait(0.4)
@@ -286,7 +286,7 @@ func _release_all() -> void:
 ## Pelea "dirigida": Sai ataca de cerca y se aparta; en cada fase se fuerza
 ## el ataque más vistoso y se baja la vida para que el video no dure demasiado.
 func _boss_scene() -> void:
-	await _load(L4, 3, Vector2(470 * 16 + 8, 2 * 16 - 10))
+	await _load(L4, 4, Vector2(470 * 16 + 8, 2 * 16 - 10))
 	GameManager.play_music()
 	level.get_node("Biblioteca/PuertaSalon").set_active(true)
 	_put_on_ground(479 * 16 + 8, 2)

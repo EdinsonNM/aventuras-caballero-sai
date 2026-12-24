@@ -9,7 +9,7 @@ var fails := 0
 
 
 func _ready() -> void:
-	GameManager.current_level = 3
+	GameManager.current_level = 4
 	GameManager.level_flags.clear()
 	GameManager.checkpoint_position = null
 	GameManager.lives = 99
