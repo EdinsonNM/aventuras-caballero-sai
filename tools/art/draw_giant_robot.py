@@ -9,7 +9,8 @@ Crea en assets/sprites/boss/giant_robot/:
   head.png     casco, 3 cuadros de 88x72: apagado, ojo encendido, ojo cargando
   jaw.png      mandíbula
   fist.png     puño, 2 cuadros de 52x48: normal y golpeado
-  segment.png  anillo del brazo
+  segment.png  anillo del brazo y del cuello
+  missile.png  misil, con la punta hacia abajo
 La luz viene de arriba a la izquierda, como en el robot pequeño.
 """
 import os
@@ -264,7 +265,16 @@ def segment():
     return a.image()
 
 
+def missile():
+    a = Art(16, 28)
+    a.poly([(2, 3), (13, 3), (13, 9), (10, 12), (5, 12), (2, 9)], RED, bevel=1)
+    a.box(4, 5, 11, 19, STEEL, bevel=1)
+    a.poly([(4, 19), (11, 19), (8, 26), (7, 26)], RED, bevel=1, lift=0.5)
+    a.fill(4, 15, 11, 16, GOLD[1])
+    return a.image()
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in (torso, core, head, jaw, fist, segment):
+    for f in (torso, core, head, jaw, fist, segment, missile):
         f().save(os.path.join(OUT, f.__name__ + ".png"))

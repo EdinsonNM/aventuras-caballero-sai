@@ -99,6 +99,13 @@ func _show(who: String, text: String, color: Color, time: float, is_important: b
 		panel.position = _best_spot()
 
 
+## Calla del todo: ni la frase de ahora ni las que esperaban.
+func hush() -> void:
+	queue.clear()
+	important = false
+	panel.visible = false
+
+
 func is_talking() -> bool:
 	return panel.visible
 

@@ -266,8 +266,7 @@ func _arrival() -> void:
 	_add(root, horse)
 	for m in [
 			["Mensajero", 12, ["¡Gracias por venir, Sai!", "Mi castillo está al otro lado de la pradera.", "¡Salta sobre la paja para rebotar!"]],
-			["Mensajero2", 94, ["¡Súbete a las tablas del molino!"]],
-			["Mensajero3", 381, ["¡Lo lograste, Sai!", "¡Venciste al Robot Gigante!"]]]:
+			["Mensajero2", 94, ["¡Súbete a las tablas del molino!"]]]:
 		var n := Node2D.new()
 		n.name = m[0]
 		n.set_script(load("res://scripts/props/messenger.gd"))

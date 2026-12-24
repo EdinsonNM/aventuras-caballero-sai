@@ -205,9 +205,16 @@ def robot_off():
     tr.save("robot_apagado", 2.4)
 
 
+def robot_missile():
+    tr = C.Track(0.9)
+    tr.noise(0, 0.7, 0.3, decay=4, period=3)
+    tr.tone(0, 0.6, 260, "square", 0.12, duty=0.25, decay=3, slide=1.8)
+    tr.save("robot_misil", 0.75)
+
+
 if __name__ == "__main__":
     for f in (roar_ent, creak, slam, roots, crystal_hum, crystal_fall, shatter, charge,
               wall_crash, quake, wave_whoosh, hurt, phase_roar, death, voice,
               robot_servo, robot_wake, robot_alarm, robot_aim, robot_laser, robot_steam,
-              robot_clang, robot_off):
+              robot_clang, robot_off, robot_missile):
         f()

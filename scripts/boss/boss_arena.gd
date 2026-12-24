@@ -41,6 +41,8 @@ func _ready() -> void:
 	boss.hp_changed.connect(_on_hp)
 	boss.phase_changed.connect(_on_phase)
 	boss.defeated.connect(_on_defeated)
+	if boss.has_signal("form_changed"):
+		boss.form_changed.connect(_on_form)
 	_build_wall()
 	_build_bar()
 
@@ -200,6 +202,14 @@ func _on_phase(phase: int) -> void:
 	var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
 	fill.bg_color = Color(0.75, 0.35, 0.95) if phase == 2 else Color(0.95, 0.3, 0.45)
 	bar_label.text = boss_name + (" ¡furioso!" if phase == 2 else " ¡desatado!")
+
+
+## Segunda barra de vida: se llena de golpe, en naranja, con su nombre.
+func _on_form(title: String) -> void:
+	bar_label.text = title
+	var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
+	fill.bg_color = Color(1.0, 0.55, 0.2)
+	Fx.flash(bar, Color(3, 3, 3), 0.3)
 
 
 func _on_defeated() -> void:

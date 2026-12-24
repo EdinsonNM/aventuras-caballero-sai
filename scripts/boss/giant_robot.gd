@@ -12,10 +12,17 @@ extends CharacterBody2D
 ##   la arena de lado a lado (hay que saltarlo).
 ## Fase 3 (1/3 de vida): más rápido, golpea con los dos puños y tres láseres.
 ## Al cambiar de fase suelta una poción.
+## Segunda forma: al vaciar la barra solo pierde los brazos y aparece otra.
+##   Ya solo se le hace daño en la cabeza (giant_robot_head.gd), que ataca a
+##   cabezazos y queda clavada en el suelo; entre uno y otro lanza misiles
+##   (robot_missile.gd). A media barra da dos cabezazos seguidos con ondas.
+##   Al vencerlo cae en silencio.
 
 signal hp_changed(hp: int, max_hp: int)
 signal phase_changed(phase: int)
 signal defeated
+## Empieza la segunda forma, con su propia barra de vida.
+signal form_changed(title: String)
 
 const DIR := "res://assets/sprites/boss/giant_robot/"
 const TORSO := preload(DIR + "torso.png")
@@ -24,6 +31,8 @@ const HEAD := preload(DIR + "head.png")
 const JAW := preload(DIR + "jaw.png")
 const SEGMENT := preload(DIR + "segment.png")
 const HAND := preload("res://scripts/boss/giant_robot_hand.gd")
+const HEAD_PART := preload("res://scripts/boss/giant_robot_head.gd")
+const MISSILE := preload("res://scripts/props/robot_missile.gd")
 const ORB := preload("res://scripts/props/magic_orb.gd")
 const WAVE := preload("res://scripts/props/shockwave.gd")
 const POTION := preload("res://scenes/health_potion.tscn")
@@ -45,11 +54,13 @@ const LOCK_TIME := 0.42
 const BEAM_TIME := 0.3
 
 @export var max_hp := 36
+## Vida de la cabeza, en la segunda forma.
+@export var head_hp := 26
 ## Límites (x global) de la zona donde pelea Sai; los pone el nivel.
 @export var arena_left := 0.0
 @export var arena_right := 0.0
 
-enum { SLEEP, ROAR, IDLE, HANDS, SHOOT, LASER, HOT, DEAD }
+enum { SLEEP, ROAR, IDLE, HANDS, SHOOT, LASER, HOT, DEAD, BREAK, BUTT, MISSILES }
 var mode := SLEEP
 var hp := 36
 var phase := 1
@@ -71,13 +82,17 @@ var droop := 0.0
 var hit_frame := -1
 var goal_x := 0.0
 var pace := 0.0
+var form := 1
+var butts := 0
+var missiles := 0
+var neck: Array = []
 var first_hand: Node2D
 var step_t := 0.0
 
 var body: Node2D
 var torso: Sprite2D
 var core: Sprite2D
-var head: Node2D
+var head: CharacterBody2D
 var skull: Sprite2D
 var jaw: Sprite2D
 var hands: Array = []
@@ -100,11 +115,17 @@ func _ready() -> void:
 	add_child(body)
 	torso = _sprite(body, TORSO, Vector2(0, -47))
 	core = _sprite(body, CORE, Vector2(0, -46), 3)
-	head = Node2D.new()
-	head.position = Vector2(0, -118)
+	head = CharacterBody2D.new()
+	head.set_script(HEAD_PART)
+	head.boss = self
 	body.add_child(head)
 	jaw = _sprite(head, JAW, Vector2(0, 11))
 	skull = _sprite(head, HEAD, Vector2(0, -17), 3)
+	for k in 9:
+		var s := _sprite(self, SEGMENT, Vector2.ZERO)
+		s.z_index = 2
+		s.visible = false
+		neck.append(s)
 	for side in [-1, 1]:
 		var links := []
 		for k in SEGMENTS:
@@ -247,6 +268,22 @@ func _physics_process(delta: float) -> void:
 					_idle()
 		LASER:
 			_tick_laser()
+		BREAK:
+			if timer <= 0.0:
+				_idle()
+		BUTT:
+			if not head.busy():
+				butts -= 1
+				if butts > 0:
+					head.butt(_rate())
+				else:
+					_idle()
+		MISSILES:
+			if timer <= 0.0:
+				if missiles > 0:
+					_launch()
+				else:
+					_idle()
 		HOT:
 			if randf() < 0.25:
 				Fx.puff(get_parent(), position + Vector2(randf_range(-20, 20), -50), Color(1, 0.95, 0.9, 0.7))
@@ -260,14 +297,17 @@ func _process(delta: float) -> void:
 	sway += delta
 	jaw_open = move_toward(jaw_open, 0.0, delta * 3.0)
 	droop = move_toward(droop, 1.0 if mode == HOT or dead else 0.0, delta * 4.0)
-	head.position = Vector2(sin(sway * 1.1) * 2.0, -118 + sin(sway * 2.0) * 1.5 + droop * 12.0)
-	head.rotation = droop * 0.12
+	if not head.busy():
+		head.position = head.REST_POS + Vector2(sin(sway * 1.1) * 2.0, sin(sway * 2.0) * 1.5 + droop * 12.0)
+		head.rotation = droop * 0.12
+	_place_neck()
 	jaw.position.y = 11.0 + 7.0 * maxf(jaw_open, droop * 0.6)
 	core.position.x = 0.0
 	if mode == HOT:
 		core.position.x = randf_range(-0.8, 0.8)
-	for i in 2:
-		_place_arm(i)
+	if form == 1:
+		for i in 2:
+			_place_arm(i)
 	# Las chimeneas echan más humo cuanto más dañado está.
 	smoke_t -= delta
 	if smoke_t <= 0.0 and body.position.y < 20.0:
@@ -275,6 +315,17 @@ func _process(delta: float) -> void:
 		var c: Color = [Color(0.8, 0.8, 0.85, 0.5), Color(0.4, 0.38, 0.45, 0.7), Color(1.0, 0.45, 0.2, 0.8)][phase - 1]
 		for x in [-52, 52]:
 			Fx.puff(get_parent(), position + body.position + Vector2(x, -122), c)
+
+
+## Cuello de eslabones que se estira cuando la cabeza ataca.
+func _place_neck() -> void:
+	var a := body.position + Vector2(0, -108)
+	var b: Vector2 = body.position + head.position + Vector2(0, -20)
+	var out: bool = head.position.distance_to(head.REST_POS) > 24.0
+	for k in neck.size():
+		neck[k].visible = out
+		var t := (k + 0.5) / neck.size()
+		neck[k].position = (a.lerp(b, t) + Vector2(0, -34.0 * sin(t * PI))).round()
 
 
 ## Eslabones en curva desde el hombro hasta el puño.
@@ -294,6 +345,8 @@ func _place_arm(i: int) -> void:
 # ====== ATAQUES ======
 
 func _rate() -> float:
+	if form == 2:
+		return 1.15 if _fury() else 1.0
 	return [1.0, 1.12, 1.3][phase - 1]
 
 
@@ -356,7 +409,14 @@ func _far_hand() -> Node2D:
 	return hands[1] if first_hand == hands[0] else hands[0]
 
 
+func _fury() -> bool:
+	return form == 2 and hp <= max_hp / 2
+
+
 func _choose() -> void:
+	if form == 2:
+		start_attack("missiles" if last_attack == "butt" else "butt")
+		return
 	var pool: Array = [["slam", "balls"], ["slam", "balls", "sweep"], ["double", "balls", "sweep"]][phase - 1].duplicate()
 	pool.erase(last_attack)
 	# El láser llega siempre cada tres o cuatro ataques: es la oportunidad
@@ -394,7 +454,18 @@ func start_attack(what: String) -> void:
 			since_laser = 0
 			beams = phase
 			_start_aim()
-	if taunt_cd <= 0.0 and randf() < 0.5:
+		"butt":
+			mode = BUTT
+			butts = 2 if _fury() else 1
+			skull.frame = 2
+			head.butt(_rate())
+		"missiles":
+			mode = MISSILES
+			missiles = 7 if _fury() else 5
+			timer = 0.7
+			skull.frame = 2
+			V.sfx(self, "robot_alarma", -8.0, 1.2)
+	if form == 1 and taunt_cd <= 0.0 and randf() < 0.5:
 		taunt_cd = 8.0
 		V.say(self, WHO, TAUNTS.pick_random(), COLOR, 1.4, false)
 
@@ -489,9 +560,39 @@ func _overheat() -> void:
 	V.say(self, WHO, "ALERTA... SOBRECALENTADO...", COLOR, 1.4, false)
 
 
+## Un misil por la chimenea. Uno de cada dos cae donde está Sai; los demás,
+## repartidos por la arena.
+func _launch() -> void:
+	missiles -= 1
+	timer = 0.42 / _rate() if missiles > 0 else 1.6
+	var side := -1.0 if missiles % 2 == 0 else 1.0
+	var x := player_x() if missiles % 2 == 0 else randf_range(reach_x(-INF), reach_x(INF))
+	var m := Area2D.new()
+	m.set_script(MISSILE)
+	m.target = Vector2(global_position.x + reach_x(x), global_position.y)
+	m.top_y = global_position.y - 215.0
+	m.warn_time = 0.85 / _rate()
+	get_parent().add_child(m)
+	m.position = position + Vector2(side * 52.0, -128)
+	V.sfx(self, "robot_misil", -5.0)
+	Fx.puff(get_parent(), m.position, Color(1.0, 0.7, 0.4))
+
+
+## La cabeza ha golpeado el suelo.
+func on_butt(x: float) -> void:
+	skull.frame = 1
+	if _fury():
+		_waves(x, 40.0)
+
+
 ## Un puño ha golpeado el suelo.
 func on_slam(x: float) -> void:
-	if phase < 2 or dead:
+	if phase >= 2:
+		_waves(x, 28.0)
+
+
+func _waves(x: float, apart: float) -> void:
+	if dead:
 		return
 	for d in [-1.0, 1.0]:
 		var w := Area2D.new()
@@ -502,7 +603,7 @@ func on_slam(x: float) -> void:
 		w.min_x = arena_left - 10.0
 		w.max_x = arena_right + 10.0
 		get_parent().add_child(w)
-		w.position = position + Vector2(x + d * 28.0, 0)
+		w.position = position + Vector2(x + d * apart, 0)
 
 
 func _player() -> Node2D:
@@ -542,7 +643,7 @@ func take_orb(amount: int) -> void:
 ## Golpe en el cuerpo o en un puño. Un mismo golpe que toca varias piezas a
 ## la vez cuenta una sola vez.
 func hit(amount: int, piece: Sprite2D, _from_pos: Vector2) -> bool:
-	if dead or mode in [SLEEP, ROAR] or hit_frame == Engine.get_physics_frames():
+	if dead or mode in [SLEEP, ROAR, BREAK] or hit_frame == Engine.get_physics_frames():
 		return false
 	hit_frame = Engine.get_physics_frames()
 	if mode == HOT:
@@ -556,7 +657,12 @@ func hit(amount: int, piece: Sprite2D, _from_pos: Vector2) -> bool:
 		hurt_cd = 0.2
 		V.sfx(self, "robot_golpe", -5.0)
 	if hp <= 0:
-		_die()
+		if form == 1:
+			_lose_arms()
+		else:
+			_die()
+	elif form == 2:
+		return true
 	elif phase == 1 and hp <= max_hp * 2 / 3:
 		_next_phase(2)
 	elif phase == 2 and hp <= max_hp / 3:
@@ -582,7 +688,11 @@ func _next_phase(n: int) -> void:
 			Fx.explosion(get_parent(), position + Vector2(randf_range(-60, 60), randf_range(-110, -40)), 20.0, false))
 	V.sfx(self, "robot_alarma", -3.0, 0.9 if n == 2 else 1.15)
 	V.say(self, WHO, "DAÑO DETECTADO. ¡MÁS POTENCIA!" if n == 2 else "¡PELIGRO! ¡PELIGRO! ¡MODO FURIA!", COLOR, 1.5)
-	# Una ayuda para Sai, en mitad de la arena.
+	_drop_potion()
+
+
+## Una ayuda para Sai, en mitad de la arena.
+func _drop_potion() -> void:
 	var potion: Node2D = POTION.instantiate()
 	potion.position = Vector2((arena_left + arena_right) / 2.0 - get_parent().global_position.x, position.y - 2.0)
 	get_parent().add_child.call_deferred(potion)
@@ -590,26 +700,64 @@ func _next_phase(n: int) -> void:
 
 
 func _clear_shots() -> void:
-	for g in ["orbes", "ondas_choque"]:
+	for g in ["orbes", "ondas_choque", "misiles"]:
 		for o in get_tree().get_nodes_in_group(g):
 			o.queue_free()
 
 
-## Explota por partes, caen los puños y se hunde en la tierra.
+## Se le caen los brazos, pero no está vencido: segunda barra de vida.
+func _lose_arms() -> void:
+	_idle()
+	form = 2
+	mode = BREAK
+	timer = 3.6
+	last_attack = "missiles"
+	goal_x = global_position.x
+	collision_layer = 0
+	_clear_shots()
+	skull.frame = 0
+	Fx.shake(6.0, 1.2)
+	V.sfx(self, "robot_apagado", -4.0, 1.3)
+	for i in 2:
+		hands[i].drop()
+		var links: Array = arms[i]
+		for k in links.size():
+			var s: Sprite2D = links[k]
+			var t := s.create_tween().set_parallel()
+			t.tween_property(s, "position", Vector2(s.position.x + randf_range(-14, 14), -8), 0.35 + 0.03 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.tween_property(s, "modulate:a", 0.0, 0.5).set_delay(1.4)
+		hands[i].create_tween().tween_property(hands[i], "modulate:a", 0.0, 0.6).set_delay(1.6)
+	for k in 6:
+		get_tree().create_timer(0.14 * k, false).timeout.connect(func():
+			Fx.explosion(get_parent(), position + Vector2((-64 if k % 2 == 0 else 64) + randf_range(-14, 14), randf_range(-100, -70)), 24.0, false)
+			V.sfx(self, "res://assets/sounds/explosion.wav", -7.0, randf_range(0.7, 1.0)))
+	await get_tree().create_timer(2.0, false).timeout
+	max_hp = head_hp
+	hp = head_hp
+	form_changed.emit(WHO + ": ¡la cabeza!")
+	hp_changed.emit(hp, max_hp)
+	head.expose()
+	skull.frame = 1
+	V.sfx(self, "robot_despierta", -4.0, 1.4)
+	V.sfx(self, "robot_alarma", -3.0, 1.15)
+	V.say(self, WHO, "¡MIS BRAZOS! ¡AÚN TENGO MI CABEZA!", COLOR, 1.5)
+	_drop_potion()
+
+
+## Explota por partes y se hunde en la tierra, sin decir nada.
 func _die() -> void:
 	dead = true
 	mode = DEAD
+	get_tree().call_group("dialogo_jefe", "hush")
 	_clear_shots()
 	aim.visible = false
 	beam.visible = false
 	collision_layer = 0
-	for h in hands:
-		h.drop()
+	head.break_down()
 	skull.frame = 0
 	core.frame = 2
 	Fx.shake(6.0, 1.6)
 	V.sfx(self, "robot_apagado", -1.0)
-	V.say(self, WHO, "ERROR... ERROR... SAI... GANA... BIP...", COLOR, 2.2)
 	for i in 12:
 		get_tree().create_timer(0.17 * i, false).timeout.connect(func():
 			Fx.explosion(get_parent(), position + body.position + Vector2(randf_range(-75, 75), randf_range(-150, -20)), randf_range(18.0, 34.0), false)
@@ -618,11 +766,8 @@ func _die() -> void:
 	var t := create_tween().set_parallel()
 	t.tween_property(body, "position:y", BURIED, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(body, "rotation", 0.1, 1.8)
-	for h in hands:
-		t.tween_property(h, "modulate:a", 0.0, 0.6).set_delay(1.2)
-	for links in arms:
-		for s in links:
-			t.tween_property(s, "modulate:a", 0.0, 0.3)
+	for s in neck:
+		t.tween_property(s, "modulate:a", 0.0, 0.3)
 	await t.finished
 	Fx.shake(5.0, 0.4)
 	body.visible = false

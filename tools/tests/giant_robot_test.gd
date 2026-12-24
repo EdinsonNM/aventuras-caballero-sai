@@ -24,6 +24,7 @@ func _ready() -> void:
 	await _laser()
 	await _sweep()
 	await _phases()
+	await _second_form()
 	await _defeat()
 	level.free()
 	await _duel()
@@ -82,6 +83,10 @@ func _attack(what: String, x: float, dodge: Callable, frames: int) -> Array:
 	var hurt := []
 	for d in [false, true]:
 		await _calm()
+		# Sin pociones a mano: taparían los golpes.
+		for n in arena.get_children():
+			if n.scene_file_path.ends_with("health_potion.tscn"):
+				n.free()
 		await _place(x)
 		GameManager.reset_health()
 		sai.invuln = 0.0
@@ -231,14 +236,67 @@ func _phases() -> void:
 	_check(seen.has("laser") and seen.size() >= 3, "va cambiando de ataque %s" % [seen.keys()])
 
 
-func _defeat() -> void:
+## Al vaciar la primera barra solo pierde los brazos.
+func _second_form() -> void:
 	await _calm()
 	await _place(60)
 	var done := {"v": false}
 	boss.defeated.connect(func(): done.v = true)
 	boss.hit(99, boss.torso, Vector2.ZERO)
+	sai.invuln = 99.0
+	await _frames(40)
+	await _shot("11_sin_brazos")
+	await _frames(200)
+	_check(not done.v and not boss.dead and boss.form == 2, "sin barra no muere: segunda forma")
+	_check(boss.hands[0].modulate.a < 0.1 and boss.hands[1].modulate.a < 0.1, "se le caen los brazos")
+	_check(boss.hp == boss.head_hp and arena.bar.value > arena.bar.max_value * 0.95, "aparece otra barra llena")
+	_check(boss.collision_layer == 0 and boss.head.collision_layer == 4, "solo se le puede pegar en la cabeza")
+	# Pegarle al cuerpo no hace nada.
+	await _calm()
+	await _place(60)
+	sai.global_position.x = boss.global_position.x - 48.0
+	sai.facing = 1
+	await _frames(8)
+	await _press("attack")
+	_check(boss.hp == boss.head_hp, "el cuerpo ya no recibe daño")
+	var r: Array = await _attack("butt", 150, func(_s):
+		if boss.head.mode == boss.head.HOLD:
+			Input.action_press("move_left"), 150)
+	_check(r[0] == 1, "el cabezazo daña a quien no se mueve")
+	_check(r[1] == 0, "se esquiva apartándose de la sombra")
+	_check(boss.head.mode == boss.head.STUCK, "la cabeza queda clavada")
+	var hp: int = boss.hp
+	sai.global_position.x = boss.head.global_position.x - 46.0
+	sai.facing = 1
+	await _frames(4)
+	await _press("attack")
+	_check(boss.hp == hp - 1, "la cabeza clavada recibe el espadazo")
+	await _calm()
+	r = await _attack("missiles", 150, func(_s):
+		# Sale de debajo de la marca más cercana.
+		_release()
+		for m in get_tree().get_nodes_in_group("misiles"):
+			var d: float = m.target.x - sai.global_position.x
+			if m.mode != m.UP and absf(d) < 30.0:
+				Input.action_press("move_left" if d > 0.0 else "move_right")
+				break, 330)
+	_check(r[0] >= 1, "los misiles dañan a quien no se mueve (%d)" % r[0])
+	_check(r[1] <= 1, "se esquivan saliendo de la marca (%d)" % r[1])
+	_check(get_tree().get_nodes_in_group("misiles").is_empty(), "todos los misiles explotan")
+
+
+func _defeat() -> void:
+	await _calm()
+	boss._idle()
+	boss.timer = 99.0
+	await _place(60)
+	var done := {"v": false}
+	boss.defeated.connect(func(): done.v = true)
+	boss.hit(99, boss.skull, Vector2.ZERO)
 	await _frames(45)
 	await _shot("9_explota")
+	var talk := get_tree().get_first_node_in_group("dialogo_jefe")
+	_check(talk == null or not talk.panel.visible, "al vencerlo no dice nada")
 	for i in 400:
 		if done.v:
 			break
@@ -293,7 +351,7 @@ func _bot() -> void:
 	var go := 0.0
 	var want := NAN
 	var resting := false
-	for h in boss.hands:
+	for h in boss.hands if boss.form == 1 else []:
 		var d: float = h.position.x - x
 		if h.mode in [h.HOLD, h.FALL] and absf(d) < 40.0:
 			go = -signf(d) if absf(d) > 1.0 else -1.0
@@ -314,6 +372,20 @@ func _bot() -> void:
 	if boss.mode == boss.LASER and boss.beam_state > 0 and absf(boss.beam_x - x) < 34.0:
 		# Siempre alejándose de la línea, salvo contra el muro.
 		go = 1.0 if x >= boss.beam_x or boss.beam_x < boss.reach_x(-INF) + 50.0 else -1.0
+	if boss.form == 2:
+		var hd: float = boss.head.position.x - x
+		if boss.head.mode in [boss.head.HOLD, boss.head.FALL] and absf(hd) < 58.0:
+			go = -1.0 if hd > 0.0 else 1.0
+			if x + go * 60.0 < boss.reach_x(-INF):
+				go = 1.0
+			elif x + go * 60.0 > boss.reach_x(INF):
+				go = -1.0
+		elif boss.head.mode == boss.head.STUCK:
+			want = boss.head.position.x - 46.0 * (1.0 if hd > 0.0 else -1.0)
+		for m in get_tree().get_nodes_in_group("misiles"):
+			var md: float = m.target.x - sai.global_position.x
+			if go == 0.0 and m.mode != m.UP and absf(md) < 28.0:
+				go = -1.0 if md > 0.0 else 1.0
 	if boss.mode == boss.HOT:
 		want = 52.0 * (1.0 if x > 0.0 else -1.0)
 	if go == 0.0:
@@ -326,7 +398,7 @@ func _bot() -> void:
 			if boss.mode == boss.HOT:
 				sai.facing = int(-signf(x))
 			else:
-				sai.facing = int(signf(_closest_hand(x) - x))
+				sai.facing = int(signf((_closest_hand(x) if boss.form == 1 else boss.head.position.x) - x))
 			Input.action_press("attack")
 	if go != 0.0:
 		Input.action_press("move_right" if go > 0.0 else "move_left")
@@ -346,8 +418,11 @@ func _calm() -> void:
 	boss.timer = 99.0
 	boss.global_position.x = arena.global_position.x + 292.0
 	boss.goal_x = boss.global_position.x
-	for h in boss.hands:
-		h.go_home()
+	if boss.form == 1:
+		for h in boss.hands:
+			h.go_home()
+	else:
+		boss.head.timer = 0.0 if boss.head.mode == boss.head.STUCK else boss.head.timer
 	await _frames(45)
 	boss.timer = 99.0
 
@@ -378,11 +453,12 @@ func _maybe_shot(what: String) -> void:
 	var h: Node2D = boss.hands[0]
 	var now := {
 		"slam": h.mode == h.HOLD, "balls": get_tree().get_nodes_in_group("orbes").size() > 0 and boss.timer < 0.45,
-		"laser": boss.beam_state == 2, "sweep": boss.first_hand != null and boss.first_hand.mode == h.SWEEP, "onda": true, "doble": true, "izquierda": boss.beam_state == 2 and boss.timer < 0.25}
+		"laser": boss.beam_state == 2, "sweep": boss.first_hand != null and boss.first_hand.mode == h.SWEEP, "onda": true, "doble": true, "izquierda": boss.beam_state == 2 and boss.timer < 0.25,
+		"butt": boss.head.mode == boss.head.STUCK, "missiles": get_tree().get_nodes_in_group("misiles").any(func(m): return m.mode == m.DOWN and m.global_position.y > arena.global_position.y - 130.0)}
 	if shots == "" or taken.has(what) or not now[what]:
 		return
 	taken[what] = true
-	_shot({"slam": "3_punetazo", "balls": "4_bolas", "laser": "5_laser", "sweep": "6_barrido", "onda": "7_ondas", "doble": "8_dos_punos", "izquierda": "10_otro_lado"}[what])
+	_shot({"slam": "3_punetazo", "balls": "4_bolas", "laser": "5_laser", "sweep": "6_barrido", "onda": "7_ondas", "doble": "8_dos_punos", "izquierda": "10_otro_lado", "butt": "12_cabezazo", "missiles": "13_misiles"}[what])
 
 
 func _shot(n: String) -> void:
