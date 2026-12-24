@@ -36,3 +36,7 @@ Morgrath (normal y forma final), el caballero oscuro, el mago esqueleto, la gár
 ## Camino al Castillo
 
 Lucero (el caballo) y los obstáculos se dibujan con `tools/art/draw_horse.py`; el galope y el relincho, con `tools/music/compose_ride_sfx.py`. Propios, del proyecto.
+
+## Comerciante
+
+El comerciante, su puesto, los iconos de armas y las hojas de Sai con el arco se dibujan con `tools/art/draw_merchant.py` (a partir de los dibujos del aldeano y de Sai); los sonidos del arco y de la tienda, con `tools/music/compose_item_sfx.py`. Propios, del proyecto.

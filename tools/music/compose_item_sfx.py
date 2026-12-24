@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Sonidos del escudo (propios): poción de escudo, golpe al escudo y escudo roto.
+"""Sonidos de objetos (propios): poción de escudo, golpe al escudo, escudo roto,
+disparo del arco, flecha que se clava y compra en la tienda.
 
-    python3 tools/music/compose_item_sfx.py   # crea assets/sounds/escudo_*.wav
+    python3 tools/music/compose_item_sfx.py   # crea assets/sounds/*.wav
 """
 import os
 import random
@@ -40,7 +41,33 @@ def shield_break():
     tr.save("escudo_roto", 0.8)
 
 
+def bow():
+    tr = C.Track(0.35)
+    tr.tone(0, 0.12, 330, "tri", 0.4, decay=22, slide=-1.5)
+    tr.tone(0, 0.2, 165, "square", 0.1, duty=0.25, decay=18, vib=0.08)
+    tr.noise(0.01, 0.16, 0.22, decay=18, period=2)
+    tr.save("arco", 0.3)
+
+
+def arrow_hit():
+    tr = C.Track(0.25)
+    tr.noise(0, 0.05, 0.3, decay=50, period=4)
+    tr.tone(0, 0.12, 240, "tri", 0.35, decay=26, slide=-1.0)
+    tr.save("flecha_clavada", 0.2)
+
+
+def purchase():
+    tr = C.Track(0.6)
+    for k, n in enumerate(["E5", "B5", "E6"]):
+        tr.tone(0.07 * k, 0.25, C.freq(n), "tri", 0.25, decay=9)
+        tr.tone(0.07 * k, 0.2, C.freq(n) * 2, "square", 0.05, duty=0.125, decay=12)
+    tr.save("compra", 0.5)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
     shield_break()
+    bow()
+    arrow_hit()
+    purchase()

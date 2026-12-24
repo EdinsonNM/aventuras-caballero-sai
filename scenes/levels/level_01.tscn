@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="23_1b0o8"]
 [ext_resource type="Script" path="res://scripts/village_houses.gd" id="26_lswbx"]
 [ext_resource type="PackedScene" path="res://scenes/shield_potion.tscn" id="27_uujh0"]
+[ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="29_qy4h0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gpek0"]
 texture = ExtResource("2_0e5os")
@@ -881,3 +882,6 @@ position = Vector2(10740, -248)
 
 [node name="Escudo3" parent="Escudos" unique_id=1812387785 instance=ExtResource("27_uujh0")]
 position = Vector2(13180, -136)
+
+[node name="Comerciante" parent="." unique_id=716193574 instance=ExtResource("29_qy4h0")]
+position = Vector2(1264, -168)

@@ -36,6 +36,20 @@ const RIDE_JUMP_CUT := 0.7
 const RIDE_ATTACK := {"time": 0.3, "from": 0.02, "to": 0.2, "pos": Vector2(18, -20), "size": Vector2(38, 44), "damage": 2}
 const LIGHT_WAVE := preload("res://scripts/light_wave.gd")
 
+## Arco del comerciante: tensa, suelta la flecha en "release" y descansa.
+const ARROW := preload("res://scripts/arrow.gd")
+const SHOT := {"time": 0.34, "release": 0.12}
+## attack_step mientras dispara (1 a 3 son los golpes de espada).
+const SHOT_STEP := 4
+## Hojas de Sai con el arco en la mano, por animación.
+const BOW_SHEETS := {
+	"default": preload("res://assets/sprites/sai_arco/descansando.png"),
+	"caminando": preload("res://assets/sprites/sai_arco/caminando.png"),
+	"saltando": preload("res://assets/sprites/sai_arco/saltando.png"),
+	"cayendo": preload("res://assets/sprites/sai_arco/saltando.png"),
+	"peleando": preload("res://assets/sprites/sai_arco/peleando.png"),
+}
+
 ## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
 const ATTACKS := {
 	1: {"time": 0.24, "from": 0.03, "to": 0.16, "pos": Vector2(10, -3), "size": Vector2(16, 18), "lunge": 40.0, "damage": 1},
@@ -61,6 +75,10 @@ var attack_step := 0
 var attack_timer := 0.0
 var combo_queued := false
 var hit_this_swing: Array = []
+var arrow_shot := false
+
+var sword_frames: SpriteFrames
+var bow_frames: SpriteFrames
 
 var invuln := 0.0
 var hurt_timer := 0.0
@@ -107,6 +125,10 @@ func _ready() -> void:
 	attack_shape.shape = attack_shape.shape.duplicate()
 	attack_shape.disabled = true
 	sprite.sprite_frames.set_animation_loop("peleando", false)
+	sword_frames = sprite.sprite_frames
+	bow_frames = _make_bow_frames()
+	GameManager.weapon_changed.connect(_update_weapon_frames)
+	_update_weapon_frames()
 	sprite.play("default")
 	var aura := Node2D.new()
 	aura.name = "Escudo"
@@ -116,6 +138,7 @@ func _ready() -> void:
 	_add_sfx("hurt", "res://assets/sounds/hurt.wav", 0.0)
 	_add_sfx("swing", "res://assets/sounds/tap.wav", -4.0)
 	_add_sfx("hit", "res://assets/sounds/explosion.wav", -12.0)
+	_add_sfx("bow", "res://assets/sounds/arco.wav", -4.0)
 	_add_sfx("dash", "res://assets/sounds/power_up.wav", -16.0)
 
 
@@ -168,6 +191,8 @@ func _tick_timers(delta: float) -> void:
 	invuln = maxf(invuln - delta, 0.0)
 	vine_cooldown = maxf(vine_cooldown - delta, 0.0)
 	wall_lock = maxf(wall_lock - delta, 0.0)
+	if Input.is_action_just_pressed("switch_weapon"):
+		_switch_weapon()
 	_tick_charge(delta)
 	if is_on_floor():
 		coyote = COYOTE_TIME
@@ -200,12 +225,18 @@ func _state_normal(delta: float) -> void:
 	if Input.is_action_just_pressed("dash"):
 		_try_dash()
 	elif Input.is_action_just_pressed("attack"):
-		_start_attack(1 if is_on_floor() else 3)
+		if _bow_ready():
+			_start_shot()
+		else:
+			_start_attack(1 if is_on_floor() else 3)
 	_update_animation()
 
 
 func _state_attack(delta: float) -> void:
 	attack_timer += delta
+	if attack_step == SHOT_STEP:
+		_state_shot(delta)
+		return
 	var data: Dictionary = ATTACKS[attack_step]
 	if attack_step == 3:
 		# En el aire Sai queda un instante suspendido.
@@ -357,9 +388,15 @@ func _state_ride(delta: float) -> void:
 		sprite.play("saltando")
 		sprite.frame = 0
 		if Input.is_action_just_pressed("attack"):
-			_start_ride_attack()
+			if _bow_ready():
+				_start_shot()
+			else:
+				_start_ride_attack()
 		return
 	attack_timer += delta
+	if attack_step == SHOT_STEP:
+		_tick_shot()
+		return
 	var active: bool = attack_timer >= RIDE_ATTACK.from and attack_timer <= RIDE_ATTACK.to
 	attack_shape.disabled = not active
 	if active:
@@ -383,7 +420,8 @@ func _start_ride_attack() -> void:
 # ====== ATAQUE CARGADO ======
 
 func _tick_charge(delta: float) -> void:
-	if not GameManager.has_ability("charged_attack") or state == State.DEAD:
+	# La onda de luz sale de la espada, no del arco.
+	if not GameManager.has_ability("charged_attack") or state == State.DEAD or GameManager.bow_equipped:
 		charge = 0.0
 		charge_ready = false
 		return
@@ -419,6 +457,113 @@ func fire_light_wave() -> void:
 	Fx.shake(2.5, 0.15)
 	squash = Vector2(1.3, 0.8)
 	velocity.x -= facing * 60.0
+
+
+# ====== ARCO ======
+
+func _make_bow_frames() -> SpriteFrames:
+	var f: SpriteFrames = sword_frames.duplicate()
+	for anim in BOW_SHEETS:
+		for i in f.get_frame_count(anim):
+			var at: AtlasTexture = f.get_frame_texture(anim, i).duplicate()
+			at.atlas = BOW_SHEETS[anim]
+			f.set_frame(anim, i, at, f.get_frame_duration(anim, i))
+	f.set_animation_speed("peleando", 4.0 / SHOT.time)
+	return f
+
+
+## Cambia de dibujo sin perder la animación que iba sonando.
+func _update_weapon_frames() -> void:
+	var f := bow_frames if GameManager.bow_equipped else sword_frames
+	if sprite.sprite_frames == f:
+		return
+	var anim := sprite.animation
+	var frame := sprite.frame
+	sprite.sprite_frames = f
+	sprite.play(anim)
+	sprite.frame = frame
+
+
+func _switch_weapon() -> void:
+	# A mitad de un golpe o de un disparo no se cambia.
+	if state == State.DEAD or attack_step != 0:
+		return
+	if GameManager.switch_weapon():
+		_play("swing", 1.5)
+		squash = Vector2(1.15, 0.9)
+
+
+## true si toca disparar. Con el arco vacío, Sai vuelve solo a la espada.
+func _bow_ready() -> bool:
+	if not GameManager.bow_equipped:
+		return false
+	if GameManager.arrows > 0:
+		return true
+	GameManager.switch_weapon()
+	_notice("¡Sin flechas!")
+	return false
+
+
+func _start_shot() -> void:
+	if state != State.RIDE:
+		state = State.ATTACK
+	attack_step = SHOT_STEP
+	attack_timer = 0.0
+	arrow_shot = false
+	combo_queued = false
+	sprite.speed_scale = 1.0
+	sprite.play("peleando")
+	sprite.frame = 0
+
+
+func _state_shot(delta: float) -> void:
+	_apply_gravity(delta)
+	if is_on_floor():
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.8 * delta)
+	else:
+		_run(Input.get_axis("move_left", "move_right"), delta)
+	_tick_shot()
+
+
+func _tick_shot() -> void:
+	if not arrow_shot and attack_timer >= SHOT.release:
+		arrow_shot = true
+		_fire_arrow()
+	if attack_timer >= SHOT.time:
+		_end_attack()
+
+
+func _fire_arrow() -> void:
+	if not GameManager.use_arrow():
+		return
+	var a := Area2D.new()
+	a.set_script(ARROW)
+	a.dir = facing
+	a.position = global_position + Vector2(facing * 8, 0)
+	if state == State.RIDE:
+		a.position.y += horse.seat().y
+		a.speed += velocity.x
+	get_parent().add_child(a)
+	_play("bow")
+	squash = Vector2(0.9, 1.08)
+
+
+## Aviso corto que sube desde la cabeza de Sai.
+func _notice(text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", preload("res://assets/fonts/PixelOperator8-Bold.ttf"))
+	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", Color(1.0, 0.75, 0.4))
+	l.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.1))
+	l.add_theme_constant_override("outline_size", 3)
+	l.z_index = 20
+	add_child(l)
+	l.position = Vector2(-l.get_minimum_size().x / 2.0, -32)
+	var t := l.create_tween()
+	t.tween_property(l, "position:y", -44.0, 0.9)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
+	t.tween_callback(l.queue_free)
 
 
 # ====== MOVIMIENTO ======
