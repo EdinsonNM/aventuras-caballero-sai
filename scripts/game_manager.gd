@@ -6,6 +6,8 @@ signal coins_changed(value: int)
 signal lives_changed(value: int)
 signal health_changed(value: int, max_value: int)
 signal shield_changed(value: int)
+## Cambió el arma en la mano, se compró el arco o cambiaron las flechas.
+signal weapon_changed
 ## Se ganó una vida extra por juntar monedas.
 signal extra_life
 
@@ -19,6 +21,10 @@ const MAX_HEALTH := 3
 const HEALTH_CAP := 6
 ## Corazones azules de escudo (pociones de escudo).
 const SHIELD_CAP := 4
+## Precios del comerciante.
+const BOW_PRICE := 20
+const ARROWS_PRICE := 5
+const ARROWS_PER_PACK := 5
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const STORY_SCENE := "res://scenes/ui/story.tscn"
 
@@ -108,6 +114,10 @@ var lives := MAX_LIVES
 var health := MAX_HEALTH
 var shield := 0
 var coins := 0
+## Arco del comerciante: se conserva al morir y al pasar de nivel.
+var has_bow := false
+var arrows := 0
+var bow_equipped := false
 var current_level := 0
 var fragments := 0
 ## El dash se tiene desde el principio; cada fragmento da habilidades nuevas
@@ -136,11 +146,14 @@ var music_on := true
 
 var _coins_at_level_start := 0
 var _lives_at_level_start := MAX_LIVES
+var _bow_at_level_start := false
+var _arrows_at_level_start := 0
 var _story_key := ""
 var _after_story := ""
 
 
 func _ready() -> void:
+	_add_weapon_action()
 	# Música global: sigue sonando al morir, recargar o cambiar de escena.
 	# Dos reproductores para pasar de una pista a otra con fundido.
 	AudioServer.add_bus()
@@ -149,6 +162,17 @@ func _ready() -> void:
 	_music_b = _make_player()
 	jingle = _make_player()
 	jingle.finished.connect(_on_jingle_finished)
+
+
+## Cambiar de arma: Q o LB en el mando.
+func _add_weapon_action() -> void:
+	InputMap.add_action("switch_weapon")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_Q
+	InputMap.action_add_event("switch_weapon", key)
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_LEFT_SHOULDER
+	InputMap.action_add_event("switch_weapon", pad)
 
 
 func _make_player() -> AudioStreamPlayer:
@@ -249,6 +273,9 @@ func new_game() -> void:
 	coins = 0
 	_coins_at_level_start = 0
 	_lives_at_level_start = MAX_LIVES
+	_bow_at_level_start = false
+	_arrows_at_level_start = 0
+	_restore_bow()
 	current_level = 0
 	fragments = 0
 	for k in abilities.keys():
@@ -347,6 +374,60 @@ func add_coin(amount := 1) -> void:
 		snd.play()
 
 
+# ====== ARCO Y FLECHAS ======
+
+## Compra el arco. Devuelve false si ya lo tiene o no alcanza.
+func buy_bow() -> bool:
+	if has_bow or not _spend(BOW_PRICE):
+		return false
+	has_bow = true
+	weapon_changed.emit()
+	return true
+
+
+## Compra un paquete de flechas (hace falta el arco).
+func buy_arrows() -> bool:
+	if not has_bow or not _spend(ARROWS_PRICE):
+		return false
+	arrows += ARROWS_PER_PACK
+	weapon_changed.emit()
+	return true
+
+
+func _spend(price: int) -> bool:
+	if coins < price:
+		return false
+	coins -= price
+	coins_changed.emit(coins)
+	return true
+
+
+func use_arrow() -> bool:
+	if arrows <= 0:
+		return false
+	arrows -= 1
+	weapon_changed.emit()
+	return true
+
+
+## Pasa de la espada al arco y al revés. Sin arco no hace nada.
+func switch_weapon() -> bool:
+	if not has_bow:
+		return false
+	bow_equipped = not bow_equipped
+	weapon_changed.emit()
+	return true
+
+
+## El nivel empieza de cero: el arco y las flechas quedan como al entrar,
+## igual que las monedas.
+func _restore_bow() -> void:
+	has_bow = _bow_at_level_start
+	arrows = _arrows_at_level_start
+	bow_equipped = bow_equipped and has_bow
+	weapon_changed.emit()
+
+
 ## Monedas colocadas en el nivel: una vez recogidas no vuelven al morir.
 func coin_taken(id: String) -> bool:
 	return level_flags.get("moneda:" + id, false)
@@ -373,6 +454,7 @@ func lose_life() -> void:
 		lives = MAX_LIVES
 		coins = _coins_at_level_start
 		_lives_at_level_start = MAX_LIVES
+		_restore_bow()
 		coins_changed.emit(coins)
 		play_music()
 		checkpoint_position = null
@@ -388,6 +470,7 @@ func restart_level() -> void:
 	Engine.time_scale = 1
 	coins = _coins_at_level_start
 	lives = mini(lives, _lives_at_level_start)
+	_restore_bow()
 	checkpoint_position = null
 	level_flags.clear()
 	reset_health()
@@ -416,6 +499,8 @@ func complete_level() -> void:
 	level_flags.clear()
 	_coins_at_level_start = coins
 	_lives_at_level_start = lives
+	_bow_at_level_start = has_bow
+	_arrows_at_level_start = arrows
 	current_level += 1
 	var next := CREDITS_SCENE
 	if current_level < LEVELS.size():

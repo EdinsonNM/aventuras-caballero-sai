@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://scenes/shield_potion.tscn" id="34_an42a"]
 [ext_resource type="Script" path="res://scripts/props/secret_room.gd" id="35_uhxcu"]
 [ext_resource type="Script" path="res://scripts/props/secret_block.gd" id="36_d83v6"]
+[ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="38_x6lnh"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ka1dv"]
 
@@ -1966,3 +1967,6 @@ z_index = 4
 tile_map_data = PackedByteArray("AACRAf3/AAAAAAEAAACSAf3/AAAAAAEAAACRAf7/AAAMAAAAAACSAf7/AAAMAAAAAACTAf7/AAANAAAAAACUAf7/AAAMAAAAAACVAf7/AAAMAAAAAACWAf7/AAAMAAAAAACXAf7/AAAMAAAAAACYAf7/AAANAAAAAACZAf7/AAAMAAAAAACRAf//AAAMAAAAAACSAf//AAAMAAAAAACTAf//AAAMAAAAAACUAf//AAANAAAAAACVAf//AAAMAAAAAACWAf//AAAMAAAAAACXAf//AAAMAAAAAACYAf//AAAMAAAAAACZAf//AAANAAAAAACRAQAAAAAMAAAAAACSAQAAAAAMAAAAAACTAQAAAAAMAAAAAACUAQAAAAAMAAAAAACVAQAAAAANAAAAAACWAQAAAAAMAAAAAACXAQAAAAAMAAAAAACYAQAAAAAMAAAAAACZAQAAAAAMAAAAAACRAQEAAAANAAAAAACSAQEAAAAMAAAAAACTAQEAAAAMAAAAAACUAQEAAAAMAAAAAACVAQEAAAAMAAAAAACWAQEAAAANAAAAAACXAQEAAAAMAAAAAACYAQEAAAAMAAAAAACZAQEAAAAMAAAAAAA=")
 tile_set = ExtResource("3_8bbnc")
 collision_enabled = false
+
+[node name="Comerciante1" parent="." unique_id=715879150 instance=ExtResource("38_x6lnh")]
+position = Vector2(1148, 2)

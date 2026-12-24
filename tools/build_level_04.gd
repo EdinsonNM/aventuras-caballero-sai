@@ -125,6 +125,7 @@ func _ready() -> void:
 	_place_things()
 	preload("res://tools/secret_rooms.gd").build(root, LEVEL)
 	preload("res://tools/blue_slimes.gd").build(root, LEVEL)
+	preload("res://tools/merchants.gd").build(root, LEVEL)
 
 	var ps := PackedScene.new()
 	ps.pack(root)

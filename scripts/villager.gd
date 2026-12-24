@@ -7,8 +7,11 @@ const COIN := preload("res://scenes/coin.tscn")
 const FONT := preload("res://assets/fonts/PixelOperator8-Bold.ttf")
 const WALK_SPEED := 30.0
 
-## man, woman, girl, lady u oldman.
+## man, woman, girl, lady, oldman o merchant.
 @export var kind := "man"
+
+## Altura del globo de diálogo sobre los pies.
+var bubble_height := 34.0
 
 var _bubble_layer: CanvasLayer
 var _bubble: PanelContainer
@@ -70,6 +73,10 @@ func say(text: String) -> void:
 	_bubble.reset_size()
 
 
+func hush() -> void:
+	_bubble.visible = false
+
+
 ## Monedas en arco desde la mano. Caen repartidas a los dos lados del grupo
 ## de aldeanos (nunca encima de ellos), más del lado de Sai, sobre el suelo
 ## real de cada punto.
@@ -117,7 +124,7 @@ func _ground_at(x: float, fallback: float) -> float:
 
 func _process(_delta: float) -> void:
 	if _bubble.visible:
-		var p := get_global_transform_with_canvas() * Vector2(0, -34)
+		var p := get_global_transform_with_canvas() * Vector2(0, -bubble_height)
 		_bubble.position = p - Vector2(_bubble.size.x * 0.5, _bubble.size.y)
 
 

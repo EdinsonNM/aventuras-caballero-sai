@@ -129,6 +129,7 @@ func _ready() -> void:
 		e.owner = root
 		last_x = cx
 	preload("res://tools/blue_slimes.gd").build(root, LEVEL)
+	preload("res://tools/merchants.gd").build(root, LEVEL)
 	print("enemigos: ", counts)
 
 	var ps := PackedScene.new()

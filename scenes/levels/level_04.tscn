@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/environment_controller.gd" id="40_4u2m1"]
 [ext_resource type="Script" path="res://scripts/props/secret_room.gd" id="41_rfj36"]
 [ext_resource type="Script" path="res://scripts/props/secret_block.gd" id="42_q30wr"]
+[ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="44_b03hd"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ijhjx"]
 
@@ -1140,5 +1141,8 @@ z_index = 4
 tile_map_data = PackedByteArray("AADgAPH/AAAMAAAAAADhAPH/AAANAAAAAADgAPL/AAAMAAAAAADhAPL/AAAMAAAAAADiAPD/AAAMAAAAAADjAPD/AAAMAAAAAADkAPD/AAANAAAAAADlAPD/AAAMAAAAAADmAPD/AAAMAAAAAADnAPD/AAAMAAAAAADoAPD/AAAMAAAAAADpAPD/AAAMAAAAAADqAPD/AAANAAAAAADrAPD/AAAMAAAAAADiAPH/AAAMAAAAAADjAPH/AAAMAAAAAADkAPH/AAAMAAAAAADlAPH/AAAMAAAAAADmAPH/AAAMAAAAAADnAPH/AAANAAAAAADoAPH/AAAMAAAAAADpAPH/AAAMAAAAAADqAPH/AAAMAAAAAADrAPH/AAAMAAAAAADiAPL/AAAMAAAAAADjAPL/AAAMAAAAAADkAPL/AAANAAAAAADlAPL/AAAMAAAAAADmAPL/AAAMAAAAAADnAPL/AAAMAAAAAADoAPL/AAAMAAAAAADpAPL/AAAMAAAAAADqAPL/AAANAAAAAADrAPL/AAAMAAAAAADgAPP/AAAMAAAAAADhAPP/AAANAAAAAADiAPP/AAAMAAAAAADjAPP/AAAMAAAAAADkAPP/AAAMAAAAAADlAPP/AAAMAAAAAADmAPP/AAAMAAAAAADnAPP/AAANAAAAAADoAPP/AAAMAAAAAADpAPP/AAAMAAAAAADqAPP/AAAMAAAAAADrAPP/AAAMAAAAAADfAPP/AAAMAAAAAAA=")
 tile_set = ExtResource("3_rfj36")
 collision_enabled = false
+
+[node name="Comerciante1" parent="." unique_id=117897928 instance=ExtResource("44_b03hd")]
+position = Vector2(1104, -94)
 
 [connection signal="activated" from="Murallas/PalancaPuente" to="Murallas/PuenteLevadizo" method="set_active" binds= [true]]

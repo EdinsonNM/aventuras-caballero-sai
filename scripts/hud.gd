@@ -1,6 +1,11 @@
 extends CanvasLayer
 
 const Heart := preload("res://scripts/ui/heart.gd")
+const Style := preload("res://scripts/ui/menu_style.gd")
+const ICONS := {
+	false: preload("res://assets/sprites/merchant/icon_sword.png"),
+	true: preload("res://assets/sprites/merchant/icon_bow.png"),
+}
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 
 @onready var hearts_box: HBoxContainer = $Margin/Box/Hearts
@@ -12,6 +17,10 @@ var hearts: Array = []
 var shields: Array = []
 ## Fila de corazones azules (escudo) justo debajo de los rojos.
 var shield_box: HBoxContainer
+## Arma en la mano y flechas; se ve desde que se compra el arco.
+var weapon_box: HBoxContainer
+var weapon_icon: TextureRect
+var weapon_label: Label
 
 
 func _ready() -> void:
@@ -35,6 +44,9 @@ func _ready() -> void:
 		h.blue = true
 		shield_box.add_child(h)
 		shields.append(h)
+	_build_weapon(box)
+	GameManager.weapon_changed.connect(_update_weapon)
+	_update_weapon()
 	GameManager.shield_changed.connect(_update_shield)
 	_update_shield(GameManager.shield)
 	GameManager.lives_changed.connect(_update_lives)
@@ -46,6 +58,27 @@ func _ready() -> void:
 	_update_health(GameManager.health, GameManager.MAX_HEALTH)
 	level_label.text = GameManager.level_title()
 	add_child(PauseMenu.new())
+
+
+func _build_weapon(box: Node) -> void:
+	weapon_box = HBoxContainer.new()
+	weapon_box.add_theme_constant_override("separation", 8)
+	box.add_child(weapon_box)
+	box.move_child(weapon_box, coins_label.get_index() + 1)
+	weapon_icon = TextureRect.new()
+	weapon_icon.custom_minimum_size = Vector2(32, 32)
+	weapon_icon.stretch_mode = TextureRect.STRETCH_SCALE
+	weapon_box.add_child(weapon_icon)
+	weapon_label = Style.label(Style.FONT_BOLD, 16, Color.WHITE)
+	weapon_box.add_child(weapon_label)
+
+
+func _update_weapon() -> void:
+	weapon_box.visible = GameManager.has_bow
+	weapon_icon.texture = ICONS[GameManager.bow_equipped]
+	weapon_label.text = "Flechas: %d" % GameManager.arrows
+	var empty := GameManager.bow_equipped and GameManager.arrows == 0
+	weapon_label.modulate = Color(1.0, 0.5, 0.5) if empty else Color.WHITE
 
 
 func _update_health(value: int, _max_value: int) -> void:
