@@ -48,4 +48,4 @@ Se dibuja con `tools/art/draw_shield_guard.py`, a partir del esqueleto y del cas
 
 ## Pradera Dorada
 
-El tileset, los rollos de paja, los molinos y el caballero mensajero se dibujan con `tools/art/draw_meadow.py` (a partir de los de la Pradera de Lumen y de las hojas de Sai). Propios, del proyecto.
+El tileset, los rollos de paja, los molinos y el caballero mensajero se dibujan con `tools/art/draw_meadow.py` (a partir de los de la Pradera de Lumen y de las hojas de Sai). Propios, del proyecto. Los robots se dibujan con `tools/art/draw_robot.py` y sus sonidos salen de `tools/music/compose_item_sfx.py`.

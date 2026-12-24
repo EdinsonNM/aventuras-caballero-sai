@@ -26,6 +26,7 @@ const S := {
 	"slime": preload("res://scenes/enemies/slime_purple.tscn"),
 	"skeleton": preload("res://scenes/enemies/skeleton.tscn"),
 	"knight": preload("res://scenes/enemies/dark_knight.tscn"),
+	"robot": preload("res://scenes/enemies/robot.tscn"),
 }
 const GRASS := Vector2i(4, 0)
 const DIRT := Vector2i(4, 1)
@@ -51,6 +52,8 @@ const MILLS := [[102, 0, 58.0, 0.0], [207, -2, 64.0, 0.4], [225, -2, 64.0, 1.2]]
 const CHECKPOINTS := [111, 215, 266]
 const HAY := [38, 68, 130, 188, 260]
 const HOUSE := 168
+## Robots que disparan bolas rojas: solo salen en este nivel.
+const ROBOTS := [84, 133, 198, 237, 281, 310, 317]
 
 var root: Node2D
 var mid: TileMapLayer
@@ -261,8 +264,8 @@ func _enemies() -> void:
 	var i := 0
 	# Ninguno a menos de 23 columnas de la casa: la casa los quitaría.
 	for e in [["slime", 24, 0], ["slime", 42, 0], ["wolf", 74, 0], ["bat", 80, 50],
-			["bat", 126, 60], ["slime", 138, 0], ["bat", 216, 70],
-			["knight", 244, 0], ["knight", 282, 0], ["bat", 288, 60], ["wolf", 320, 0], ["knight", 325, 0]]:
+			["bat", 126, 60], ["bat", 216, 70],
+			["knight", 244, 0], ["bat", 288, 60], ["wolf", 320, 0], ["knight", 325, 0]] + ROBOTS.map(func(x): return ["robot", x, 0]):
 		i += 1
 		var node: Node2D = _inst(e[0], "%s_%d" % [e[0], i], holder, Vector2(cx(e[1]), gy(e[1]) - e[2]))
 		if "start_direction" in node:

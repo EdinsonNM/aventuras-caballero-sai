@@ -74,6 +74,21 @@ def flail():
     tr.save("mangual", 0.45)
 
 
+def robot_charge():
+    tr = C.Track(0.8)
+    for k in range(6):  # pitidos cada vez más agudos
+        tr.tone(0.09 * k, 0.06, 420 * 1.18 ** k, "square", 0.12, duty=0.25, decay=14)
+    tr.tone(0, 0.55, 110, "tri", 0.16, decay=1.5, slide=1.4)
+    tr.save("robot_carga", 0.62)
+
+
+def robot_shot():
+    tr = C.Track(0.5)
+    tr.tone(0, 0.2, 980, "square", 0.22, duty=0.25, decay=13, slide=-7.0)
+    tr.noise(0, 0.1, 0.16, decay=30, period=2)
+    tr.save("robot_disparo", 0.3)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
@@ -82,3 +97,5 @@ if __name__ == "__main__":
     arrow_hit()
     purchase()
     flail()
+    robot_charge()
+    robot_shot()

@@ -64,6 +64,9 @@ const FLAIL_SHEETS := {
 	"peleando": preload("res://assets/sprites/sai_mangual/peleando.png"),
 }
 
+## Capa de los orbes y bolas que la espada puede romper.
+const ORB_LAYER := 64
+
 ## Datos de cada golpe: duración, ventana activa, forma del área y empuje.
 const ATTACKS := {
 	1: {"time": 0.24, "from": 0.03, "to": 0.16, "pos": Vector2(10, -3), "size": Vector2(16, 18), "lunge": 40.0, "damage": 1},
@@ -138,7 +141,7 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
 	attack_area.collision_layer = 0
-	attack_area.collision_mask = 4
+	attack_area.collision_mask = 4 | ORB_LAYER
 	attack_area.monitoring = true
 	attack_shape.shape = attack_shape.shape.duplicate()
 	attack_shape.disabled = true
@@ -773,6 +776,9 @@ func _end_attack() -> void:
 
 func _check_attack_hits(data: Dictionary) -> void:
 	var hit_any := false
+	for area in attack_area.get_overlapping_areas():
+		if area.has_method("cut"):
+			area.cut()
 	for body in attack_area.get_overlapping_bodies():
 		if body in hit_this_swing or not body.has_method("take_damage"):
 			continue
