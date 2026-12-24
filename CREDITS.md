@@ -31,7 +31,7 @@ for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_fin
 
 ## Arte del castillo
 
-Morgrath (normal y forma final), el caballero oscuro, el mago esqueleto, la gárgola y las cuatro ilustraciones del final se dibujaron con ChatGPT para este juego. Los bloques de piedra y lava del castillo salen de `tools/make_castle_tileset.gd`.
+Morgrath (normal y forma final), el caballero oscuro, el mago esqueleto, la gárgola y las cuatro primeras ilustraciones del final se dibujaron con ChatGPT para este juego. Las tres del caballero con la carta (`ending_05` a `ending_07`) se generaron con Higgsfield (Nano Banana). Los bloques de piedra y lava del castillo salen de `tools/make_castle_tileset.gd`.
 
 ## Camino al Castillo
 

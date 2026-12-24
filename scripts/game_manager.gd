@@ -106,6 +106,10 @@ const STORIES := {
 		{"text": "La luz del cristal cubrió todo el reino: la pradera, el bosque y las cuevas volvieron a brillar.", "image": "res://assets/story/ending_03.png"},
 		{"text": "Los aldeanos liberados celebraron con flores y fuegos artificiales al valiente caballero.", "image": "res://assets/story/ending_04.png"},
 		{"text": "Y así, Sai el caballero trajo de vuelta la luz a Lumen para siempre.", "image": "res://assets/story/ending_04.png"},
+		# Da pie a la siguiente aventura, antes de los créditos.
+		{"text": "Pero en plena fiesta, de la nada, ¡llegó al galope un caballero de otro reino!", "image": "res://assets/story/ending_05.png"},
+		{"text": "Traía una carta: \"Valiente Sai, nuestro reino está en peligro. ¡Necesitamos tu ayuda!\"", "image": "res://assets/story/ending_06.png"},
+		{"text": "Sai no lo dudó: montó en Lucero y partió con él hacia una nueva aventura...", "image": "res://assets/story/ending_07.png"},
 	],
 	"game_over": [
 		{"text": "Sai ha caído..."},
