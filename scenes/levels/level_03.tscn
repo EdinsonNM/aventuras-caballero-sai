@@ -1968,5 +1968,5 @@ tile_map_data = PackedByteArray("AACRAf3/AAAAAAEAAACSAf3/AAAAAAEAAACRAf7/AAAMAAA
 tile_set = ExtResource("3_8bbnc")
 collision_enabled = false
 
-[node name="Comerciante" parent="." unique_id=1871241732 instance=ExtResource("38_x6lnh")]
+[node name="Comerciante1" parent="." unique_id=715879150 instance=ExtResource("38_x6lnh")]
 position = Vector2(1148, 2)

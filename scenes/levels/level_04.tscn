@@ -1142,7 +1142,7 @@ tile_map_data = PackedByteArray("AADgAPH/AAAMAAAAAADhAPH/AAANAAAAAADgAPL/AAAMAAA
 tile_set = ExtResource("3_rfj36")
 collision_enabled = false
 
-[node name="Comerciante" parent="." unique_id=1936950180 instance=ExtResource("44_b03hd")]
+[node name="Comerciante1" parent="." unique_id=117897928 instance=ExtResource("44_b03hd")]
 position = Vector2(1104, -94)
 
 [connection signal="activated" from="Murallas/PalancaPuente" to="Murallas/PuenteLevadizo" method="set_active" binds= [true]]

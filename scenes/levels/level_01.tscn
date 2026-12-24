@@ -883,5 +883,11 @@ position = Vector2(10740, -248)
 [node name="Escudo3" parent="Escudos" unique_id=1812387785 instance=ExtResource("27_uujh0")]
 position = Vector2(13180, -136)
 
-[node name="Comerciante" parent="." unique_id=716193574 instance=ExtResource("29_qy4h0")]
+[node name="Comerciante1" parent="." unique_id=1248050139 instance=ExtResource("29_qy4h0")]
+position = Vector2(-312, 42)
+
+[node name="Comerciante2" parent="." unique_id=178262607 instance=ExtResource("29_qy4h0")]
 position = Vector2(1264, -168)
+
+[node name="Comerciante3" parent="." unique_id=2089500832 instance=ExtResource("29_qy4h0")]
+position = Vector2(3300, -520)

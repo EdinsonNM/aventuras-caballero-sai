@@ -23,10 +23,11 @@ func _ready() -> void:
 	var only := OS.get_cmdline_user_args()
 	for path in Merchants.SPOTS:
 		if only.is_empty() or (only[0] in path):
-			await _open(path)
-			await _in_place(path)
+			for i in Merchants.SPOTS[path].size():
+				await _open(path, i)
+				await _in_place(path, i)
 	if only.is_empty() or only[0] == "arco":
-		await _open(Merchants.SPOTS.keys()[0])
+		await _open(Merchants.SPOTS.keys()[0], 1)
 		await _shopping()
 		await _shooting()
 		await _keeping()
@@ -35,7 +36,7 @@ func _ready() -> void:
 	get_tree().quit(fails)
 
 
-func _open(path: String) -> void:
+func _open(path: String, spot := 0) -> void:
 	if level:
 		level.free()
 	gm.current_level = gm.LEVELS.find_custom(func(l): return l.scene == path)
@@ -46,15 +47,15 @@ func _open(path: String) -> void:
 	add_child(level)
 	sai = level.get_node("sai")
 	if Merchants.SPOTS.has(path):
-		sai.global_position = Merchants.SPOTS[path] + Vector2(-34, -9)
+		sai.global_position = Merchants.SPOTS[path][spot] + Vector2(-34, -9)
 		sai.facing = 1
 		level.get_node("sai/Camera2D").reset_smoothing()
 
 
-func _in_place(path: String) -> void:
-	var n := path.get_file().get_basename()
+func _in_place(path: String, spot: int) -> void:
+	var n := "%s_%d" % [path.get_file().get_basename(), spot + 1]
 	var hp := gm.health
-	var m: Node2D = level.get_node("Comerciante")
+	var m: Node2D = level.get_node("Comerciante%d" % (spot + 1))
 	await _frames(60)
 	_check(m.near and m.man._bubble.visible, n + ": saluda a Sai")
 	_check(sai.is_on_floor(), n + ": Sai pisa el suelo del puesto")
@@ -73,7 +74,7 @@ func _in_place(path: String) -> void:
 
 
 func _shopping() -> void:
-	var shop: CanvasLayer = level.get_node("Comerciante").shop
+	var shop: CanvasLayer = level.get_node("Comerciante2").shop
 	gm.coins = 24
 	await _frames(40)
 	await _key(KEY_Q)
@@ -106,7 +107,7 @@ func _shopping() -> void:
 func _shooting() -> void:
 	await _key(KEY_Q)
 	_check(gm.bow_equipped and sai.sprite.sprite_frames == sai.bow_frames, "Q saca el arco")
-	var ground: float = Merchants.SPOTS[level.scene_file_path].y
+	var ground: float = Merchants.SPOTS[level.scene_file_path][1].y
 	var foe: Node2D = await _foe(SLIME, Vector2(1224, ground))
 	sai.global_position = Vector2(1130, sai.global_position.y - 0.5)
 	sai.global_position.x = 1210
