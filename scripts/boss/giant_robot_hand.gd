@@ -2,7 +2,7 @@ extends CharacterBody2D
 ## Puño del Robot Gigante. Flota junto a él y ataca cuando el jefe se lo pide:
 ##   slam():  sigue a Sai desde arriba (sombra en el suelo), se detiene, cae y
 ##            queda clavado un momento: ahí se le puede golpear sin peligro.
-##   sweep(): baja al suelo, echa chispas y sale disparado hacia la izquierda;
+##   sweep(): baja a un extremo, echa chispas y sale disparado hacia el otro;
 ##            se esquiva saltando.
 ## Los golpes que recibe se los pasa al jefe.
 
@@ -21,6 +21,7 @@ var timer := 0.0
 var speed := 1.0
 var bob := 0.0
 var from := Vector2.ZERO
+var sweep_dir := -1.0
 var spr: Sprite2D
 var shadow: Polygon2D
 var hurt_t := 0.0
@@ -63,7 +64,8 @@ func slam(rate := 1.0) -> void:
 	V.sfx(self, "robot_servo", -7.0)
 
 
-func sweep(rate := 1.0) -> void:
+func sweep(rate := 1.0, dir := -1.0) -> void:
+	sweep_dir = dir
 	speed = rate
 	mode = WIND
 	timer = 1.15 / rate
@@ -123,23 +125,24 @@ func _physics_process(delta: float) -> void:
 				mode = REST
 				bob = 0.0
 		WIND:
-			var ready_x: float = boss.reach_x(INF)
+			var ready_x: float = boss.reach_x(-INF * sweep_dir)
 			var k := clampf(1.0 - (timer - 0.6 / speed) / (0.55 / speed), 0.0, 1.0)
 			position = from.lerp(Vector2(ready_x, 0), smoothstep(0.0, 1.0, k))
 			if k >= 1.0:
 				spr.position.x = randf_range(-1.5, 1.5)
 				if randf() < 0.4:
-					Fx.hit_spark(boss.get_parent(), boss.position + position + Vector2(20, -8))
+					Fx.hit_spark(boss.get_parent(), boss.position + position + Vector2(-sweep_dir * 20, -8))
 			if timer <= 0.0:
 				mode = SWEEP
 				V.sfx(self, "embestida", -2.0, 1.1)
 		SWEEP:
-			position.x -= 235.0 * speed * delta
+			position.x += sweep_dir * 235.0 * speed * delta
 			if randf() < 0.5:
-				Fx.dust(boss.get_parent(), boss.position + position + Vector2(20, 0), 2)
+				Fx.dust(boss.get_parent(), boss.position + position + Vector2(-sweep_dir * 20, 0), 2)
 			_hit_player()
-			if position.x <= boss.reach_x(-INF):
-				position.x = boss.reach_x(-INF)
+			var edge: float = boss.reach_x(INF * sweep_dir)
+			if (position.x - edge) * sweep_dir >= 0.0:
+				position.x = edge
 				mode = STUCK
 				timer = 0.9 / speed
 				Fx.shake(4.0, 0.25)

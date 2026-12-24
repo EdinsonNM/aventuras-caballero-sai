@@ -1,6 +1,9 @@
 extends CharacterBody2D
 ## Robot Gigante, jefe final del nivel 5: un torso enorme que sale del suelo,
 ## con dos puños sueltos (giant_robot_hand.gd). Todo avisa antes de golpear.
+## Entre ataque y ataque se desliza de un lado a otro de la arena, por detrás
+## de Sai: su cuerpo no hace daño y se puede cruzar por delante. Desde la
+## fase 2 también dispara las bolas mientras se mueve.
 ## Fase 1: puñetazo desde arriba, abanico de bolas rojas (se rompen con la
 ##   espada y la onda de luz las devuelve) y láser de los ojos: una línea fina
 ##   sigue a Sai, se queda quieta y dispara ahí. Después del láser el reactor
@@ -32,7 +35,11 @@ const BALL_COLOR := Color(1.0, 0.16, 0.14)
 const WAVE_TONES := [Color("a8321e"), Color("ff9a3c"), Color("e05a28"), Color("ffe9b0")]
 ## Lo que el cuerpo asoma del suelo; antes de despertar está enterrado.
 const BURIED := 215.0
-const SEGMENTS := 11
+const SEGMENTS := 14
+## Distancia mínima entre el centro del robot y los bordes de la arena, y lo
+## mínimo que se aparta del centro al cambiar de lado.
+const MARGIN := 108.0
+const MIN_SIDE := 40.0
 const AIM_TIME := 0.85
 const LOCK_TIME := 0.42
 const BEAM_TIME := 0.3
@@ -62,6 +69,10 @@ var sway := 0.0
 var jaw_open := 0.0
 var droop := 0.0
 var hit_frame := -1
+var goal_x := 0.0
+var pace := 0.0
+var first_hand: Node2D
+var step_t := 0.0
 
 var body: Node2D
 var torso: Sprite2D
@@ -71,7 +82,6 @@ var skull: Sprite2D
 var jaw: Sprite2D
 var hands: Array = []
 var arms: Array = []
-var hitbox: Area2D
 var aim: Line2D
 var beam: Line2D
 var barrier: StaticBody2D
@@ -95,11 +105,6 @@ func _ready() -> void:
 	body.add_child(head)
 	jaw = _sprite(head, JAW, Vector2(0, 11))
 	skull = _sprite(head, HEAD, Vector2(0, -17), 3)
-	hitbox = Area2D.new()
-	hitbox.collision_layer = 0
-	hitbox.collision_mask = 2
-	_shape(hitbox, Vector2(56, 96), Vector2(0, -48))
-	add_child(hitbox)
 	for side in [-1, 1]:
 		var links := []
 		for k in SEGMENTS:
@@ -122,14 +127,17 @@ func _ready() -> void:
 	var glow := _line(3.5, Color(1.0, 0.95, 0.85))
 	glow.visible = true
 	glow.reparent(beam)
-	# Nadie pasa por detrás del robot mientras siga en pie.
-	barrier = StaticBody2D.new()
-	barrier.collision_layer = 0
-	_shape(barrier, Vector2(16, 400), Vector2(20, -200))
-	add_child(barrier)
 	if arena_left == 0.0 and arena_right == 0.0:
 		arena_left = global_position.x - 280.0
-		arena_right = global_position.x - 40.0
+		arena_right = global_position.x + 120.0
+	goal_x = global_position.x
+	# Pared invisible en el borde derecho: no se sale sin vencer al robot.
+	barrier = StaticBody2D.new()
+	barrier.collision_layer = 0
+	barrier.top_level = true
+	_shape(barrier, Vector2(16, 400), Vector2(8, -200))
+	add_child(barrier)
+	barrier.global_position = Vector2(arena_right, global_position.y)
 
 
 func _sprite(parent: Node, tex: Texture2D, pos: Vector2, frames := 1) -> Sprite2D:
@@ -215,20 +223,19 @@ func _physics_process(delta: float) -> void:
 	if body.position.y > 20.0:
 		if randf() < 0.3:
 			Fx.dust(get_parent(), position + Vector2(randf_range(-70, 70), 0), 3)
-	elif mode != ROAR:
-		_contact()
+	_walk(delta)
 	match mode:
 		ROAR:
 			if timer <= 0.0:
 				_idle()
 		IDLE:
-			if timer <= 0.0:
+			if timer <= 0.0 and arrived():
 				_choose()
 		HANDS:
 			next_slam -= delta
 			if last_attack == "double" and next_slam <= 0.0 and next_slam > -10.0:
 				next_slam = -100.0
-				hands[1].slam(_rate())
+				_far_hand().slam(_rate())
 			if not hands[0].busy() and not hands[1].busy():
 				_idle()
 		SHOOT:
@@ -297,6 +304,56 @@ func _idle() -> void:
 	core.frame = 0
 	aim.visible = false
 	beam.visible = false
+	if arrived():
+		_new_goal()
+
+
+## Siempre cambia de lado: de la mitad derecha a la izquierda y al revés.
+func _new_goal() -> void:
+	var middle := (arena_left + arena_right) / 2.0
+	if global_position.x > middle:
+		goal_x = randf_range(arena_left + MARGIN, middle - MIN_SIDE)
+	else:
+		goal_x = randf_range(middle + MIN_SIDE, arena_right - MARGIN)
+
+
+func arrived() -> bool:
+	return absf(goal_x - global_position.x) < 1.0
+
+
+## Se desliza hacia su nuevo sitio. Solo con los puños en casa: así no se
+## arrastran los que están clavados en el suelo.
+func _walk(delta: float) -> void:
+	var can := mode == IDLE or (mode == SHOOT and phase >= 2)
+	var top: float = [95.0, 115.0, 140.0][phase - 1]
+	var gap := goal_x - global_position.x
+	var want := 0.0
+	if can and not arrived():
+		want = signf(gap) * minf(top, absf(gap) * 4.0 + 12.0)
+	pace = move_toward(pace, want, 420.0 * delta)
+	if not can:
+		pace = 0.0
+	var move := pace * delta
+	if absf(move) > absf(gap):
+		move = gap
+	global_position.x += move
+	body.rotation = lerpf(body.rotation, pace * 0.0006, 1.0 - exp(-8.0 * delta))
+	step_t -= delta
+	if absf(pace) > 30.0 and step_t <= 0.0:
+		step_t = 0.28
+		Fx.shake(1.2, 0.1)
+		V.sfx(self, "robot_servo", -14.0, 0.7)
+		for k in 3:
+			Fx.dust(get_parent(), position + Vector2(signf(pace) * 30.0 + k * 10 - 10, 0), 3)
+
+
+## Puño del lado de Sai, y el otro.
+func _near_hand() -> Node2D:
+	return hands[0] if player_x() < 0.0 else hands[1]
+
+
+func _far_hand() -> Node2D:
+	return hands[1] if first_hand == hands[0] else hands[0]
 
 
 func _choose() -> void:
@@ -315,14 +372,20 @@ func start_attack(what: String) -> void:
 	match what:
 		"slam", "double":
 			mode = HANDS
-			hands[0].slam(_rate())
+			first_hand = _near_hand()
+			first_hand.slam(_rate())
 			next_slam = 1.0 / _rate()
 		"sweep":
 			mode = HANDS
-			hands[0].sweep(_rate())
+			# Sale del borde más lejano a Sai, para que dé tiempo a verlo.
+			var middle := (arena_left + arena_right) / 2.0 - global_position.x
+			first_hand = hands[1] if player_x() < middle else hands[0]
+			first_hand.sweep(_rate(), -1.0 if first_hand == hands[1] else 1.0)
 		"balls":
 			mode = SHOOT
 			volleys = [2, 2, 3][phase - 1]
+			if phase >= 2:
+				_new_goal()
 			timer = 0.75
 			skull.frame = 2
 			V.sfx(self, "res://assets/sounds/robot_carga.wav", -5.0, 0.7)
@@ -442,12 +505,6 @@ func on_slam(x: float) -> void:
 		w.position = position + Vector2(x + d * 28.0, 0)
 
 
-func _contact() -> void:
-	for b in hitbox.get_overlapping_bodies():
-		if b.is_in_group("jugador") and b.has_method("take_hit"):
-			b.take_hit(1, global_position)
-
-
 func _player() -> Node2D:
 	return get_tree().get_first_node_in_group("jugador") as Node2D
 
@@ -546,7 +603,6 @@ func _die() -> void:
 	aim.visible = false
 	beam.visible = false
 	collision_layer = 0
-	hitbox.set_deferred("monitoring", false)
 	for h in hands:
 		h.drop()
 	skull.frame = 0

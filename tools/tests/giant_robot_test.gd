@@ -41,6 +41,8 @@ func _open() -> void:
 	sai = level.get_node("sai")
 	arena = level.get_node("ArenaRobot")
 	boss = arena.get_node("RobotGigante")
+	if shots != "":
+		level.get_node("Ambiente").flash.visible = false  # sin relámpagos en las fotos
 
 
 func _intro() -> void:
@@ -64,14 +66,15 @@ func _intro() -> void:
 	_check(GameManager.current_track.ends_with("robot_gigante.ogg"), "suena su música")
 	var cam: Camera2D = level.get_node("sai/Camera2D")
 	_check(is_equal_approx(cam.zoom.x, 3.0), "la cámara se aleja")
-	# La barrera no deja pasar por detrás.
+	await _calm()
 	await _place(200)
 	sai.invuln = 99.0
 	Input.action_press("move_right")
-	await _frames(120)
+	await _frames(150)
 	Input.action_release("move_right")
 	sai.invuln = 0.0
-	_check(sai.global_position.x < boss.global_position.x + 20.0, "no se puede pasar por detrás del robot")
+	_check(sai.global_position.x > boss.global_position.x + 60.0, "Sai puede cruzar por delante del robot")
+	_check(sai.global_position.x < boss.arena_right, "no se puede salir sin vencerlo")
 
 
 ## Repite un ataque con Sai quieto (debe dañar) y esquivando (no debe).
@@ -154,7 +157,7 @@ func _laser() -> void:
 
 func _sweep() -> void:
 	var r: Array = await _attack("sweep", 110, func(s):
-		var h: Node2D = boss.hands[0]
+		var h: Node2D = boss.first_hand
 		var gap: float = h.global_position.x - sai.global_position.x
 		if h.mode == h.SWEEP and gap < 84.0 and gap > 0.0:
 			Input.action_press("jump")
@@ -200,13 +203,31 @@ func _phases() -> void:
 		if both and boss.hands[1].mode == boss.hands[1].STUCK:
 			_maybe_shot("doble")
 	_check(both, "golpea con los dos puños")
-	# Peleando solo: nunca se queda sin atacar.
+	# Peleando solo: pasea por toda la arena y nunca se queda sin atacar.
 	boss.timer = 0.0
 	var seen := {}
+	var lo := INF
+	var hi := -INF
+	var dragged := false
+	var stuck := {}
 	for i in 60 * 25:
 		await _frames(1)
 		sai.invuln = 99.0
 		seen[boss.last_attack] = true
+		var x: float = boss.global_position.x - arena.global_position.x
+		lo = minf(lo, x)
+		hi = maxf(hi, x)
+		if x < 170.0:
+			_maybe_shot("izquierda")
+		for h in boss.hands:
+			if h.mode != h.STUCK:
+				stuck.erase(h)
+			elif stuck.has(h):
+				dragged = dragged or absf(h.global_position.x - stuck[h]) > 0.5
+			else:
+				stuck[h] = h.global_position.x
+	_check(lo < 180.0 and hi > 240.0 and lo > 90.0 and hi < 320.0, "se mueve de lado a lado (de %d a %d)" % [lo, hi])
+	_check(not dragged, "los puños clavados no se arrastran")
 	_check(seen.has("laser") and seen.size() >= 3, "va cambiando de ataque %s" % [seen.keys()])
 
 
@@ -271,13 +292,14 @@ func _bot() -> void:
 	var x: float = sai.global_position.x - boss.global_position.x
 	var go := 0.0
 	var want := NAN
+	var resting := false
 	for h in boss.hands:
 		var d: float = h.position.x - x
 		if h.mode in [h.HOLD, h.FALL] and absf(d) < 40.0:
 			go = -signf(d) if absf(d) > 1.0 else -1.0
 			if x + go * 45.0 < boss.reach_x(-INF) - 8.0:
 				go = 1.0
-		elif h.mode == h.SWEEP and d > 0.0 and d < 84.0:
+		elif h.mode == h.SWEEP and d * h.sweep_dir < 0.0 and absf(d) < 84.0:
 			Input.action_press("jump")
 		elif h.mode == h.STUCK and is_nan(want):
 			want = h.position.x - 36.0 if d > 0.0 else h.position.x + 36.0
@@ -290,17 +312,19 @@ func _bot() -> void:
 				sai.facing = int(signf(d.x))
 				Input.action_press("attack")
 	if boss.mode == boss.LASER and boss.beam_state > 0 and absf(boss.beam_x - x) < 34.0:
-		go = 1.0 if x < boss.reach_x(-INF) + 40.0 else -1.0
+		# Siempre alejándose de la línea, salvo contra el muro.
+		go = 1.0 if x >= boss.beam_x or boss.beam_x < boss.reach_x(-INF) + 50.0 else -1.0
 	if boss.mode == boss.HOT:
-		want = -52.0
+		want = 52.0 * (1.0 if x > 0.0 else -1.0)
 	if go == 0.0:
 		if is_nan(want):
-			want = -170.0
+			want = (boss.reach_x(-INF) + boss.reach_x(INF)) / 2.0 - 60.0
+			resting = true
 		if absf(want - x) > 5.0:
 			go = signf(want - x)
-		elif want != -170.0 and Engine.get_physics_frames() % 16 < 3:
-			if want == -52.0:
-				sai.facing = 1
+		elif not resting and Engine.get_physics_frames() % 16 < 3:
+			if boss.mode == boss.HOT:
+				sai.facing = int(-signf(x))
 			else:
 				sai.facing = int(signf(_closest_hand(x) - x))
 			Input.action_press("attack")
@@ -320,6 +344,8 @@ func _calm() -> void:
 	boss._clear_shots()
 	boss._idle()
 	boss.timer = 99.0
+	boss.global_position.x = arena.global_position.x + 292.0
+	boss.goal_x = boss.global_position.x
 	for h in boss.hands:
 		h.go_home()
 	await _frames(45)
@@ -352,11 +378,11 @@ func _maybe_shot(what: String) -> void:
 	var h: Node2D = boss.hands[0]
 	var now := {
 		"slam": h.mode == h.HOLD, "balls": get_tree().get_nodes_in_group("orbes").size() > 0 and boss.timer < 0.45,
-		"laser": boss.beam_state == 2, "sweep": h.mode == h.SWEEP, "onda": true, "doble": true}
+		"laser": boss.beam_state == 2, "sweep": boss.first_hand != null and boss.first_hand.mode == h.SWEEP, "onda": true, "doble": true, "izquierda": boss.beam_state == 2 and boss.timer < 0.25}
 	if shots == "" or taken.has(what) or not now[what]:
 		return
 	taken[what] = true
-	_shot({"slam": "3_punetazo", "balls": "4_bolas", "laser": "5_laser", "sweep": "6_barrido", "onda": "7_ondas", "doble": "8_dos_punos"}[what])
+	_shot({"slam": "3_punetazo", "balls": "4_bolas", "laser": "5_laser", "sweep": "6_barrido", "onda": "7_ondas", "doble": "8_dos_punos", "izquierda": "10_otro_lado"}[what])
 
 
 func _shot(n: String) -> void:

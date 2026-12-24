@@ -251,7 +251,7 @@ func _arena() -> void:
 	boss.set_script(load("res://scripts/boss/giant_robot.gd"))
 	boss.position = Vector2(ROBOT_X, 0)
 	boss.set("arena_left", cx(ARENA) + 8.0)
-	boss.set("arena_right", cx(ARENA) + ROBOT_X - 40.0)
+	boss.set("arena_right", cx(ARENA) + 411.0)
 	_add(arena, boss)
 
 
