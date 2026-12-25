@@ -74,6 +74,45 @@ def flail():
     tr.save("mangual", 0.45)
 
 
+def robot_charge():
+    tr = C.Track(0.8)
+    for k in range(6):  # pitidos cada vez más agudos
+        tr.tone(0.09 * k, 0.06, 420 * 1.18 ** k, "square", 0.12, duty=0.25, decay=14)
+    tr.tone(0, 0.55, 110, "tri", 0.16, decay=1.5, slide=1.4)
+    tr.save("robot_carga", 0.62)
+
+
+def robot_shot():
+    tr = C.Track(0.5)
+    tr.tone(0, 0.2, 980, "square", 0.22, duty=0.25, decay=13, slide=-7.0)
+    tr.noise(0, 0.1, 0.16, decay=30, period=2)
+    tr.save("robot_disparo", 0.3)
+
+
+def robot_spring():
+    tr = C.Track(0.8)
+    for k in range(7):  # el resorte se tensa
+        tr.tone(0.07 * k, 0.05, 240 + 45 * k, "square", 0.11, duty=0.2, decay=22)
+    tr.save("robot_resorte", 0.55)
+
+
+def robot_stretch():
+    tr = C.Track(0.6)
+    tr.tone(0, 0.32, 300, "tri", 0.3, decay=7, slide=2.4, vib=0.12)
+    tr.tone(0, 0.2, 600, "square", 0.08, duty=0.2, decay=12, slide=2.0, vib=0.15)
+    tr.noise(0, 0.06, 0.2, decay=40, period=2)
+    tr.save("robot_estira", 0.4)
+
+
+def drone_claw():
+    tr = C.Track(0.5)
+    tr.noise(0, 0.05, 0.3, decay=45, period=2)
+    for k, f in enumerate((1320, 990)):  # la garra se cierra: clac, clac
+        tr.tone(0.05 * k, 0.16, f, "square", 0.14, duty=0.125, decay=22)
+        tr.tone(0.05 * k, 0.12, f / 6, "tri", 0.3, decay=20, slide=-1.0)
+    tr.save("dron_pinza", 0.35)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
@@ -82,3 +121,8 @@ if __name__ == "__main__":
     arrow_hit()
     purchase()
     flail()
+    robot_charge()
+    robot_shot()
+    robot_spring()
+    robot_stretch()
+    drone_claw()

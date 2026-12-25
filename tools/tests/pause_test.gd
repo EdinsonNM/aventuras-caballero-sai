@@ -66,6 +66,7 @@ func _run() -> void:
 	await _key(KEY_F10)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
 	_check(m.music_button.has_focus(), "las flechas recorren el menú")
 	await _key(KEY_ENTER)
 	var bus := AudioServer.get_bus_index(GameManager.MUSIC_BUS)
@@ -79,6 +80,7 @@ func _run() -> void:
 	GameManager.mark_coin("x")
 	GameManager.lives = 2
 	await _key(KEY_UP)
+	await _key(KEY_UP)
 	await _key(KEY_ENTER)
 	_check(m.confirm_box.visible and m.no_button.has_focus(), "reiniciar pide confirmación")
 	await _shot("menu_pausa_confirmar")
@@ -90,6 +92,8 @@ func _run() -> void:
 	await _wait(0.5)
 	_check(not tree.paused and tree.current_scene.scene_file_path == GameManager.LEVELS[0].scene and _menu() != m, "el nivel se recarga sin quedar congelado")
 	_check(GameManager.coins == 0 and GameManager.lives == 2 and GameManager.checkpoint_position == null and not GameManager.coin_taken("x"), "sin checkpoint ni monedas, y con las vidas que quedaban [monedas=%d vidas=%d checkpoint=%s marcas=%s]" % [GameManager.coins, GameManager.lives, GameManager.checkpoint_position, GameManager.level_flags])
+
+	await _choose_levels()
 
 	# Un cambio de nivel con la pausa abierta no deja el juego congelado.
 	await _key(KEY_F10)
@@ -109,6 +113,55 @@ func _run() -> void:
 	await _key(KEY_F10)
 	_check(not tree.paused, "en el título F10 no hace nada")
 	await _shot("titulo")
+
+
+## Elegir nivel: hacia delante, el actual y hacia atrás.
+func _choose_levels() -> void:
+	var tree := get_tree()
+	var last := GameManager.LEVELS.size() - 1
+	# Habilidades al llegar a cada nivel (además del dash) y fragmentos.
+	var want := [
+		[[], 0],
+		[["high_jump"], 1],
+		[["high_jump", "charged_attack"], 2],
+		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 3],
+		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 3],
+		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 4],
+	]
+	_check(want.size() == last + 1, "la prueba cubre todos los niveles")
+	for i: int in [1, 2, 3, 4, 5, 5, 0]:
+		var from := GameManager.current_level
+		await _key(KEY_F10)
+		var m := _menu()
+		m.levels_button.grab_focus()
+		await _key(KEY_ENTER)
+		_check(m.levels_box.visible and m.level_buttons.size() == last + 1 and m.level_buttons[from].has_focus(), "la lista se abre en el nivel actual (%d)" % from)
+		if i == 1:
+			await _key(KEY_ESCAPE)
+			_check(tree.paused and m.main_box.visible and m.levels_button.has_focus(), "Esc en la lista vuelve al menú")
+			await _key(KEY_ENTER)
+		if i == 5 and from == 4:
+			await _shot("menu_elegir_nivel")
+		GameManager.add_coin(7)
+		GameManager.set_checkpoint(Vector2(500, 0))
+		GameManager.mark_coin("x")
+		var way := KEY_DOWN if i > from else KEY_UP
+		for k in absi(i - from):
+			await _key(way)
+		_check(m.level_buttons[i].has_focus(), "las flechas llegan a %s" % m.level_buttons[i].text)
+		await _key(KEY_ENTER)
+		await _wait(0.6)
+		_check(not tree.paused and tree.current_scene.scene_file_path == GameManager.LEVELS[i].scene and GameManager.current_level == i, "empieza %s" % GameManager.level_title(i))
+		_check(GameManager.current_track == GameManager.LEVELS[i].music, "suena su música")
+		var got := []
+		for a in GameManager.abilities:
+			if GameManager.abilities[a] and a != "dash":
+				got.append(a)
+		got.sort()
+		want[i][0].sort()
+		_check(got == want[i][0] and GameManager.fragments == want[i][1], "con las habilidades y fragmentos de ese punto: %s, %d" % [got, GameManager.fragments])
+		_check(GameManager.checkpoint_position == null and not GameManager.coin_taken("x") and GameManager.coins < 7, "desde el principio y sin las monedas de antes (%d)" % GameManager.coins)
+		await _shot("nivel_elegido_%d" % i)
 
 
 func _menu() -> CanvasLayer:

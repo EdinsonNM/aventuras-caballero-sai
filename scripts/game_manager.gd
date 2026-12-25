@@ -34,6 +34,7 @@ const STORY_SCENE := "res://scenes/ui/story.tscn"
 ## Páginas de historia: {"text", "image"} (la imagen es opcional).
 ## Cada nivel: escena, nombre, historia al terminarlo y habilidad que desbloquea.
 ## "interlude": tramo entre dos niveles; no lleva número ni da fragmento.
+## "no_fragment": nivel con número que tampoco da fragmento.
 const LEVELS := [
 	{
 		"scene": "res://scenes/levels/level_01.tscn",
@@ -69,6 +70,13 @@ const LEVELS := [
 		"music": "res://assets/music/castillo_morgrath.ogg",
 		"boss_music": "res://assets/music/jefe_final.ogg",
 		"story_after": "after_level_04",
+	},
+	{
+		"scene": "res://scenes/levels/level_05.tscn",
+		"name": "Pradera Dorada",
+		"music": "res://assets/music/pradera_dorada.ogg",
+		"boss_music": "res://assets/music/robot_gigante.ogg",
+		"no_fragment": true,
 	},
 ]
 const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
@@ -106,6 +114,10 @@ const STORIES := {
 		{"text": "La luz del cristal cubrió todo el reino: la pradera, el bosque y las cuevas volvieron a brillar.", "image": "res://assets/story/ending_03.png"},
 		{"text": "Los aldeanos liberados celebraron con flores y fuegos artificiales al valiente caballero.", "image": "res://assets/story/ending_04.png"},
 		{"text": "Y así, Sai el caballero trajo de vuelta la luz a Lumen para siempre.", "image": "res://assets/story/ending_04.png"},
+		# Da pie al nivel 5, en el otro reino.
+		{"text": "Pero en plena fiesta, de la nada, ¡llegó al galope un caballero de otro reino!", "image": "res://assets/story/ending_05.png"},
+		{"text": "Traía una carta: \"Valiente Sai, nuestro reino está en peligro. ¡Necesitamos tu ayuda!\"", "image": "res://assets/story/ending_06.png"},
+		{"text": "Sai no lo dudó: montó en Lucero y partió con él hacia una nueva aventura...", "image": "res://assets/story/ending_07.png"},
 	],
 	"game_over": [
 		{"text": "Sai ha caído..."},
@@ -301,14 +313,14 @@ func level_name() -> String:
 
 
 ## "Nivel 4: Castillo de Morgrath"; los tramos entre niveles, solo el nombre.
-func level_title() -> String:
-	if LEVELS[current_level].get("interlude", false):
-		return level_name()
+func level_title(index := current_level) -> String:
+	if LEVELS[index].get("interlude", false):
+		return LEVELS[index].name
 	var n := 0
-	for i in current_level + 1:
+	for i in index + 1:
 		if not LEVELS[i].get("interlude", false):
 			n += 1
-	return "Nivel %d: %s" % [n, level_name()]
+	return "Nivel %d: %s" % [n, LEVELS[index].name]
 
 
 ## Vida llena (3 corazones) y sin escudo: al empezar o al perder una vida.
@@ -513,6 +525,18 @@ func restart_level() -> void:
 	get_tree().change_scene_to_file.call_deferred(LEVELS[current_level].scene)
 
 
+## Desde la pausa: salta a cualquier nivel, con las habilidades y fragmentos
+## que Sai tendría al llegar ahí. Lo demás, igual que al reiniciar.
+func go_to_level(index: int) -> void:
+	for k in abilities.keys():
+		abilities[k] = k in START_ABILITIES
+	fragments = 0
+	for level in LEVELS.slice(0, index):
+		_give_rewards(level)
+	current_level = index
+	restart_level()
+
+
 ## Desde la pausa: abandona la partida (new_game() la empieza de cero).
 func quit_to_title() -> void:
 	Engine.time_scale = 1
@@ -521,14 +545,19 @@ func quit_to_title() -> void:
 	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 
 
-func complete_level() -> void:
-	var level: Dictionary = LEVELS[current_level]
-	if not level.get("interlude", false):
+## Fragmento y habilidades que se ganan al terminar un nivel.
+func _give_rewards(level: Dictionary) -> void:
+	if not level.get("interlude", false) and not level.get("no_fragment", false):
 		fragments += 1
 	if level.has("ability"):
 		abilities[level.ability] = true
 	for a in level.get("extra_abilities", []):
 		abilities[a] = true
+
+
+func complete_level() -> void:
+	var level: Dictionary = LEVELS[current_level]
+	_give_rewards(level)
 	checkpoint_position = null
 	level_flags.clear()
 	_coins_at_level_start = coins

@@ -10,6 +10,8 @@
 | `assets/music/jefe.ogg` | Peleas con jefes | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/victoria.ogg` | Al vencer a un jefe | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/cabalgata.ogg` | Camino al Castillo (a caballo) | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
+| `assets/music/pradera_dorada.ogg` | Nivel 5, Pradera Dorada | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
+| `assets/music/robot_gigante.ogg` | Jefe del nivel 5, Robot Gigante | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/castillo_morgrath.ogg` | Nivel 4, Castillo de Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/jefe_final.ogg` | Pelea con Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/final.ogg` | Créditos finales | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
@@ -18,7 +20,7 @@ Para regenerar las pistas propias:
 
 ```bash
 python3 tools/music/compose_chiptunes.py
-for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
+for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata pradera_dorada robot_gigante; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
 ```
 
 ## Sonidos de los jefes
@@ -31,7 +33,7 @@ for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_fin
 
 ## Arte del castillo
 
-Morgrath (normal y forma final), el caballero oscuro, el mago esqueleto, la gárgola y las cuatro ilustraciones del final se dibujaron con ChatGPT para este juego. Los bloques de piedra y lava del castillo salen de `tools/make_castle_tileset.gd`.
+Morgrath (normal y forma final), el caballero oscuro, el mago esqueleto, la gárgola y las cuatro primeras ilustraciones del final se dibujaron con ChatGPT para este juego. Las tres del caballero con la carta (`ending_05` a `ending_07`) se generaron con Higgsfield (Nano Banana). Los bloques de piedra y lava del castillo salen de `tools/make_castle_tileset.gd`.
 
 ## Camino al Castillo
 
@@ -44,3 +46,7 @@ El comerciante, su puesto, los iconos de armas y las hojas de Sai con el arco y 
 ## Guardia con escudo
 
 Se dibuja con `tools/art/draw_shield_guard.py`, a partir del esqueleto y del casco de `assets/sprites/knight.png`; el escudo es propio, del proyecto.
+
+## Pradera Dorada
+
+El tileset, los rollos de paja, los molinos y el caballero mensajero se dibujan con `tools/art/draw_meadow.py` (a partir de los de la Pradera de Lumen y de las hojas de Sai). Propios, del proyecto. Los robots se dibujan con `tools/art/draw_robot.py`, `tools/art/draw_wheel_robot.py` y `tools/art/draw_drone.py` y sus sonidos salen de `tools/music/compose_item_sfx.py`. El Robot Gigante es un diseño propio, dibujado por piezas con `tools/art/draw_giant_robot.py`; sus sonidos salen de `tools/music/compose_boss_sfx.py`.

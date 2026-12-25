@@ -17,7 +17,7 @@ var light: PointLight2D
 
 func _ready() -> void:
 	add_to_group("orbes")
-	collision_layer = 0
+	collision_layer = 64  # ORB_LAYER de sai.gd: la espada los busca ahí.
 	collision_mask = 1 | 2 | 4
 	monitorable = true
 	var cs := CollisionShape2D.new()
@@ -94,10 +94,12 @@ func _on_area(area: Area2D) -> void:
 		return
 	if area.is_in_group("luz_temporal") and area.get("dir") != null:
 		reflect(Vector2(area.dir, 0))
-	elif area.name == "AttackArea" and area.get_parent().is_in_group("jugador"):
-		var sai := area.get_parent()
-		if sai.has_method("is_attacking_now") and sai.is_attacking_now():
-			_pop()
+
+
+## Un espadazo de Sai lo deshace (lo llama sai.gd).
+func cut() -> void:
+	if not reflected:
+		_pop()
 
 
 ## La onda de luz lo devuelve contra quien lo lanzó.

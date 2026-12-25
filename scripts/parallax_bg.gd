@@ -7,7 +7,8 @@ const PIXEL := 4.0  # el juego usa zoom 4
 const W := 384  # ancho de un tramo repetible, en píxeles del juego
 
 ## "pradera" (colinas y árboles redondos), "bosque" (árboles muertos) o
-## "cueva" (paredes de roca, cristales y estalactitas).
+## "cueva" (paredes de roca, cristales y estalactitas) o "pradera_dorada"
+## (trigales, molinos y el castillo del otro reino).
 @export var style := "pradera"
 @export var sky_top := Color("4a8fd4")
 @export var sky_bottom := Color("bfe6f5")
@@ -72,6 +73,14 @@ func _ready() -> void:
 		_add_layer(_make_towers(Color("4a3f70"), Color(1.0, 0.8, 0.35), 11, 30, 64, 90, 170), 0.09, 0.05, 92.0)
 		_add_layer(_make_pines(Color("3f4a6a"), 17, 14, 26, 6, 13), 0.2, 0.1, 102.0)
 		_add_layer(_make_pines(Color("2a3850"), 29, 22, 42, 10, 24), 0.4, 0.2, 124.0)
+		return
+	if style == "pradera_dorada":
+		# Montañas, el castillo del otro reino a lo lejos, trigales y molinos.
+		_add_layer(_make_ridge(Color("b9a0c8"), Color("fbeadf"), 34.0, 16.0, [2, 5, 9], 19, true), 0.06, 0.04, 72.0)
+		_add_layer(_make_towers(Color("a77f9c"), Color(1.0, 0.86, 0.5), 11, 24, 52, 110, 190), 0.1, 0.06, 88.0)
+		_add_layer(_make_ridge(Color("d9a94e"), Color("f3cf73"), 22.0, 8.0, [3, 4, 7], 37, false), 0.2, 0.1, 98.0)
+		_add_layer(_make_windmills(Color("a8763c"), 43), 0.32, 0.16, 112.0)
+		_add_layer(_make_trees(Color("c9772c"), Color("8f5a2a")), 0.45, 0.22, 122.0)
 		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)
@@ -213,6 +222,39 @@ func _make_trees(color: Color, dark: Color) -> Node2D:
 			trunk.color = Color("5a3d2b")
 			trunk.position = Vector2(copy * W + t[0], -1)
 			root.add_child(trunk)
+	return root
+
+
+## Molinos lejanos sobre una loma baja, en silueta.
+func _make_windmills(color: Color, seed_val: int) -> Node2D:
+	var root := Node2D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var list := []
+	var x := 30.0
+	while x < W - 30:
+		list.append([x, rng.randi_range(18, 28), rng.randf_range(0.2, 1.3)])
+		x += rng.randi_range(90, 150)
+	for copy in 3:
+		var ground := Polygon2D.new()
+		ground.polygon = PackedVector2Array([Vector2(copy * W, 0), Vector2(copy * W + W, 0), Vector2(copy * W + W, 400), Vector2(copy * W, 400)])
+		ground.color = color
+		root.add_child(ground)
+		for m in list:
+			var at := Vector2(copy * W + m[0], 0)
+			var h: float = m[1]
+			var tower := Polygon2D.new()
+			tower.polygon = PackedVector2Array([Vector2(-5, 1), Vector2(-3, -h), Vector2(0, -h - 5), Vector2(3, -h), Vector2(5, 1)])
+			tower.color = color
+			tower.position = at
+			root.add_child(tower)
+			for k in 4:
+				var sail := Polygon2D.new()
+				sail.polygon = PackedVector2Array([Vector2(0, -0.5), Vector2(h * 0.6, -0.5), Vector2(h * 0.6, 2.5), Vector2(3, 2.5), Vector2(3, 0.5), Vector2(0, 0.5)])
+				sail.color = color
+				sail.position = at + Vector2(0, -h)
+				sail.rotation = m[2] + k * PI / 2.0
+				root.add_child(sail)
 	return root
 
 

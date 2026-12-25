@@ -39,6 +39,7 @@ static func lines() -> Array:
 		["text", "Cuevas Púrpura"],
 		["text", "Camino al Castillo"],
 		["text", "Castillo de Morgrath"],
+		["text", "Pradera Dorada"],
 		["gap", ""],
 		["head", "Jefes"],
 		["text", "Ent Corrupto"],

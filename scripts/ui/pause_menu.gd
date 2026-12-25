@@ -9,14 +9,18 @@ var title: Label
 var note: Label
 var resume_button: Button
 var restart_button: Button
+var levels_button: Button
 var music_button: Button
 var quit_button: Button
 var yes_button: Button
 var no_button: Button
 var main_box: VBoxContainer
 var confirm_box: VBoxContainer
+var levels_box: VBoxContainer
+## Un botón por nivel, en el orden de GameManager.LEVELS.
+var level_buttons: Array[Button] = []
 
-## Lo que se hará si se responde "Sí" y el botón que lo pidió.
+## Lo que se hará si se responde "Sí" y el botón al que se vuelve.
 var _pending := Callable()
 var _asked_by: Button
 
@@ -49,9 +53,15 @@ func _ready() -> void:
 	resume_button = Style.button(main_box, "Continuar", close)
 	restart_button = Style.button(main_box, "Reiniciar nivel", func():
 		_ask("¿Reiniciar nivel?", "Vuelves al principio, con las monedas que tenías al entrar.", _restart))
+	levels_button = Style.button(main_box, "Elegir nivel", _show_levels)
 	music_button = Style.button(main_box, "", _toggle_music)
 	quit_button = Style.button(main_box, "Salir al título", func():
 		_ask("¿Salir?", "La partida no se guarda: perderás tu avance.", _quit))
+
+	levels_box = _buttons_box(col)
+	for i in GameManager.LEVELS.size():
+		level_buttons.append(Style.button(levels_box, GameManager.level_title(i), _go_to_level.bind(i)))
+	Style.button(levels_box, "Volver", _back)
 
 	confirm_box = _buttons_box(col)
 	no_button = Style.button(confirm_box, "No, volver", _back)
@@ -76,7 +86,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			open()
 	elif visible and event.is_action("ui_cancel"):
-		if confirm_box.visible:
+		if not main_box.visible:
 			_back()
 		else:
 			close()
@@ -100,9 +110,26 @@ func _show_main(focus: Button) -> void:
 	title.text = "PAUSA"
 	note.text = GameManager.level_title()
 	music_button.text = "Música: %s" % ("Sí" if GameManager.music_on else "No")
-	main_box.visible = true
-	confirm_box.visible = false
+	_show_box(main_box)
 	focus.grab_focus()
+
+
+func _show_box(box: VBoxContainer) -> void:
+	for b: VBoxContainer in [main_box, levels_box, confirm_box]:
+		b.visible = b == box
+
+
+func _show_levels() -> void:
+	_asked_by = levels_button
+	title.text = "ELEGIR NIVEL"
+	note.text = "Empiezas desde el principio, sin las monedas de este nivel."
+	_show_box(levels_box)
+	level_buttons[GameManager.current_level].grab_focus()
+
+
+func _go_to_level(index: int) -> void:
+	close()
+	GameManager.go_to_level(index)
 
 
 func _ask(question: String, detail: String, action: Callable) -> void:
@@ -110,8 +137,7 @@ func _ask(question: String, detail: String, action: Callable) -> void:
 	_asked_by = get_viewport().gui_get_focus_owner() as Button
 	title.text = question
 	note.text = detail
-	main_box.visible = false
-	confirm_box.visible = true
+	_show_box(confirm_box)
 	no_button.grab_focus()
 
 

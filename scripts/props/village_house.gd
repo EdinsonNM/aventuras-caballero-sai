@@ -13,6 +13,7 @@ const ENEMIES := {
 	"zombie_female": preload("res://scenes/enemies/zombie_female.tscn"),
 	"skeleton": preload("res://scenes/enemies/skeleton.tscn"),
 	"wolf": preload("res://scenes/enemies/wolf.tscn"),
+	"wheel_robot": preload("res://scenes/enemies/wheel_robot.tscn"),
 }
 ## Enemigos según la zona del nivel (x hasta la que vale cada grupo).
 const MIX := [
