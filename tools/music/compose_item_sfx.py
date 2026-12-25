@@ -104,6 +104,15 @@ def robot_stretch():
     tr.save("robot_estira", 0.4)
 
 
+def drone_claw():
+    tr = C.Track(0.5)
+    tr.noise(0, 0.05, 0.3, decay=45, period=2)
+    for k, f in enumerate((1320, 990)):  # la garra se cierra: clac, clac
+        tr.tone(0.05 * k, 0.16, f, "square", 0.14, duty=0.125, decay=22)
+        tr.tone(0.05 * k, 0.12, f / 6, "tri", 0.3, decay=20, slide=-1.0)
+    tr.save("dron_pinza", 0.35)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
@@ -116,3 +125,4 @@ if __name__ == "__main__":
     robot_shot()
     robot_spring()
     robot_stretch()
+    drone_claw()

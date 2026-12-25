@@ -20,8 +20,10 @@ const HURT_TIME := 0.3
 ## Distancia del centro del sprite a los pies (para el squash & stretch).
 const FEET := 8.25
 
-enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE }
+enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE, HELD }
 
+## Pulsaciones de saltar o atacar para soltarse de una garra.
+const ESCAPE_PRESSES := 4
 ## Ataque cargado (segundo fragmento): mantener J y soltar.
 const CHARGE_TIME := 0.7
 ## Salto de pared (tercer fragmento): deslizarse por una pared y saltar desde ella.
@@ -116,6 +118,10 @@ var cart: Node2D = null
 ## Caballo que monta ahora (ver scripts/ride/horse.gd).
 var horse: Node2D = null
 
+## La garra que lo tiene atrapado, y cuántas veces ha forcejeado.
+var holder: Node2D
+var struggle := 0
+
 var vine: Node2D = null
 var swing_len := 40.0
 var swing_angle := 0.0
@@ -193,6 +199,8 @@ func _physics_process(delta: float) -> void:
 			_state_hurt(delta)
 		State.RIDE:
 			_state_ride(delta)
+		State.HELD:
+			_state_held(delta)
 		State.SWING:
 			_state_swing(delta)
 			_update_visuals(delta)
@@ -368,6 +376,52 @@ func release_vine(jump := false) -> void:
 		jump_cut_done = true
 		_play("jump")
 		squash = Vector2(0.75, 1.3)
+
+
+# ====== ATRAPADO POR UNA GARRA ======
+
+## Quien lo agarra debe tener grip(), el punto donde cuelga Sai. Devuelve
+## false si ahora no se le puede atrapar (dash, recién golpeado...).
+func grab(by: Node2D) -> bool:
+	if invuln > 0.0 or state not in [State.NORMAL, State.ATTACK]:
+		return false
+	_end_attack()
+	holder = by
+	struggle = 0
+	state = State.HELD
+	sprite.play("cayendo")
+	_play("hurt", 1.3)
+	Fx.shake(2.0, 0.12)
+	_notice("¡Pulsa saltar!")
+	return true
+
+
+func let_go() -> void:
+	holder = null
+	jump_buffer = 0.0
+	sprite.rotation = 0.0
+	if state == State.HELD:
+		state = State.NORMAL
+		velocity = Vector2.ZERO
+
+
+func _state_held(delta: float) -> void:
+	if not is_instance_valid(holder):
+		let_go()
+		return
+	velocity = ((holder.grip() - global_position) / maxf(delta, 0.001)).limit_length(260.0)
+	sprite.rotation = move_toward(sprite.rotation, 0.0, 3.0 * delta)
+	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack"):
+		struggle += 1
+		sprite.rotation = 0.35 if struggle % 2 else -0.35
+		squash = Vector2(1.2, 0.85)
+		_play("swing", 1.4)
+		if struggle >= ESCAPE_PRESSES:
+			let_go()
+			invuln = 0.6
+			velocity = Vector2(0, -120)
+			jump_cut_done = true
+			_play("jump")
 
 
 # ====== A CABALLO ======
@@ -862,6 +916,8 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 		return
 	if state == State.SWING:
 		release_vine()
+	if holder:
+		let_go()
 	_end_attack()
 	var had_shield := GameManager.shield > 0
 	var left := GameManager.damage(amount)
@@ -901,6 +957,8 @@ func die() -> void:
 		return
 	if vine:
 		release_vine()
+	if holder:
+		let_go()
 	if horse:
 		horse.run_away()
 		horse = null

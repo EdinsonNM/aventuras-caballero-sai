@@ -19,7 +19,7 @@ const S := {
 	"shield": preload("res://scenes/shield_potion.tscn"),
 	"crate": preload("res://scenes/props/crate.tscn"),
 	"barrel": preload("res://scenes/props/barrel.tscn"),
-	"bat": preload("res://scenes/enemies/bat.tscn"),
+	"drone": preload("res://scenes/enemies/drone.tscn"),
 	"slime": preload("res://scenes/enemies/slime_purple.tscn"),
 	"skeleton": preload("res://scenes/enemies/skeleton.tscn"),
 	"knight": preload("res://scenes/enemies/dark_knight.tscn"),
@@ -58,6 +58,8 @@ const HOUSE := 168
 const ROBOTS := [84, 133, 198, 237, 281, 310, 317]
 ## Robots de una rueda que estiran los brazos: también solo aquí.
 const WHEELS := [58, 72, 144, 255, 286, 322]
+## Drones con un brazo que baja a atrapar a Sai: también solo aquí.
+const DRONES := [32, 80, 194, 242, 274]
 
 var root: Node2D
 var mid: TileMapLayer
@@ -295,9 +297,8 @@ func _enemies() -> void:
 	var holder := _holder("enemigos")
 	var i := 0
 	# Ninguno a menos de 23 columnas de la casa: la casa los quitaría.
-	for e in [["slime", 24, 0], ["slime", 42, 0], ["bat", 80, 50],
-			["bat", 126, 60], ["bat", 216, 70],
-			["knight", 244, 0], ["bat", 288, 60], ["knight", 325, 0]] + ROBOTS.map(func(x): return ["robot", x, 0]) + WHEELS.map(func(x): return ["wheel", x, 0]):
+	for e in [["slime", 24, 0], ["slime", 42, 0],
+			["knight", 244, 0], ["knight", 325, 0]] + ROBOTS.map(func(x): return ["robot", x, 0]) + WHEELS.map(func(x): return ["wheel", x, 0]) + DRONES.map(func(x): return ["drone", x, 66]):
 		i += 1
 		var node: Node2D = _inst(e[0], "%s_%d" % [e[0], i], holder, Vector2(cx(e[1]), gy(e[1]) - e[2]))
 		if "start_direction" in node:
