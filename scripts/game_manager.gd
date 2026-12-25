@@ -313,14 +313,14 @@ func level_name() -> String:
 
 
 ## "Nivel 4: Castillo de Morgrath"; los tramos entre niveles, solo el nombre.
-func level_title() -> String:
-	if LEVELS[current_level].get("interlude", false):
-		return level_name()
+func level_title(index := current_level) -> String:
+	if LEVELS[index].get("interlude", false):
+		return LEVELS[index].name
 	var n := 0
-	for i in current_level + 1:
+	for i in index + 1:
 		if not LEVELS[i].get("interlude", false):
 			n += 1
-	return "Nivel %d: %s" % [n, level_name()]
+	return "Nivel %d: %s" % [n, LEVELS[index].name]
 
 
 ## Vida llena (3 corazones) y sin escudo: al empezar o al perder una vida.
@@ -525,6 +525,18 @@ func restart_level() -> void:
 	get_tree().change_scene_to_file.call_deferred(LEVELS[current_level].scene)
 
 
+## Desde la pausa: salta a cualquier nivel, con las habilidades y fragmentos
+## que Sai tendría al llegar ahí. Lo demás, igual que al reiniciar.
+func go_to_level(index: int) -> void:
+	for k in abilities.keys():
+		abilities[k] = k in START_ABILITIES
+	fragments = 0
+	for level in LEVELS.slice(0, index):
+		_give_rewards(level)
+	current_level = index
+	restart_level()
+
+
 ## Desde la pausa: abandona la partida (new_game() la empieza de cero).
 func quit_to_title() -> void:
 	Engine.time_scale = 1
@@ -533,14 +545,19 @@ func quit_to_title() -> void:
 	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 
 
-func complete_level() -> void:
-	var level: Dictionary = LEVELS[current_level]
+## Fragmento y habilidades que se ganan al terminar un nivel.
+func _give_rewards(level: Dictionary) -> void:
 	if not level.get("interlude", false) and not level.get("no_fragment", false):
 		fragments += 1
 	if level.has("ability"):
 		abilities[level.ability] = true
 	for a in level.get("extra_abilities", []):
 		abilities[a] = true
+
+
+func complete_level() -> void:
+	var level: Dictionary = LEVELS[current_level]
+	_give_rewards(level)
 	checkpoint_position = null
 	level_flags.clear()
 	_coins_at_level_start = coins
