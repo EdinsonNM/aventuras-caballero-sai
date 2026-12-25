@@ -89,6 +89,21 @@ def robot_shot():
     tr.save("robot_disparo", 0.3)
 
 
+def robot_spring():
+    tr = C.Track(0.8)
+    for k in range(7):  # el resorte se tensa
+        tr.tone(0.07 * k, 0.05, 240 + 45 * k, "square", 0.11, duty=0.2, decay=22)
+    tr.save("robot_resorte", 0.55)
+
+
+def robot_stretch():
+    tr = C.Track(0.6)
+    tr.tone(0, 0.32, 300, "tri", 0.3, decay=7, slide=2.4, vib=0.12)
+    tr.tone(0, 0.2, 600, "square", 0.08, duty=0.2, decay=12, slide=2.0, vib=0.15)
+    tr.noise(0, 0.06, 0.2, decay=40, period=2)
+    tr.save("robot_estira", 0.4)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
@@ -99,3 +114,5 @@ if __name__ == "__main__":
     flail()
     robot_charge()
     robot_shot()
+    robot_spring()
+    robot_stretch()

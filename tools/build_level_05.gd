@@ -19,12 +19,12 @@ const S := {
 	"shield": preload("res://scenes/shield_potion.tscn"),
 	"crate": preload("res://scenes/props/crate.tscn"),
 	"barrel": preload("res://scenes/props/barrel.tscn"),
-	"wolf": preload("res://scenes/enemies/wolf.tscn"),
 	"bat": preload("res://scenes/enemies/bat.tscn"),
 	"slime": preload("res://scenes/enemies/slime_purple.tscn"),
 	"skeleton": preload("res://scenes/enemies/skeleton.tscn"),
 	"knight": preload("res://scenes/enemies/dark_knight.tscn"),
 	"robot": preload("res://scenes/enemies/robot.tscn"),
+	"wheel": preload("res://scenes/enemies/wheel_robot.tscn"),
 }
 const GRASS := Vector2i(4, 0)
 const DIRT := Vector2i(4, 1)
@@ -56,6 +56,8 @@ const HAY := [38, 68, 130, 188, 260]
 const HOUSE := 168
 ## Robots que disparan bolas rojas: solo salen en este nivel.
 const ROBOTS := [84, 133, 198, 237, 281, 310, 317]
+## Robots de una rueda que estiran los brazos: también solo aquí.
+const WHEELS := [58, 72, 144, 255, 286, 322]
 
 var root: Node2D
 var mid: TileMapLayer
@@ -215,7 +217,7 @@ func _place() -> void:
 	var spots: Array[Vector2] = [Vector2(cx(HOUSE), gy(HOUSE))]
 	houses.set("spots", spots)
 	houses.set("count", 1)
-	var kinds: Array[String] = ["wolf", "skeleton", "skeleton", "wolf"]
+	var kinds: Array[String] = ["wheel_robot", "skeleton", "skeleton", "wheel_robot"]
 	houses.set("enemy_kinds", kinds)
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
@@ -293,9 +295,9 @@ func _enemies() -> void:
 	var holder := _holder("enemigos")
 	var i := 0
 	# Ninguno a menos de 23 columnas de la casa: la casa los quitaría.
-	for e in [["slime", 24, 0], ["slime", 42, 0], ["wolf", 74, 0], ["bat", 80, 50],
+	for e in [["slime", 24, 0], ["slime", 42, 0], ["bat", 80, 50],
 			["bat", 126, 60], ["bat", 216, 70],
-			["knight", 244, 0], ["bat", 288, 60], ["wolf", 320, 0], ["knight", 325, 0]] + ROBOTS.map(func(x): return ["robot", x, 0]):
+			["knight", 244, 0], ["bat", 288, 60], ["knight", 325, 0]] + ROBOTS.map(func(x): return ["robot", x, 0]) + WHEELS.map(func(x): return ["wheel", x, 0]):
 		i += 1
 		var node: Node2D = _inst(e[0], "%s_%d" % [e[0], i], holder, Vector2(cx(e[1]), gy(e[1]) - e[2]))
 		if "start_direction" in node:
