@@ -1,31 +1,35 @@
 extends EnemyBase
-## Dron con brazo robótico (solo en la Pradera Dorada). Vuela hasta ponerse
-## encima de Sai, enciende el ojo y abre la garra (aviso) y deja caer el brazo.
-## Si lo atrapa lo levanta: Sai se suelta pulsando varias veces saltar o
-## atacar, y si no, la garra le aprieta y le quita un corazón. Si falla, la
-## garra se clava en el suelo y el dron queda bajo e indefenso un momento.
+## Dron con brazo robótico (solo en la Pradera Dorada). Vuela cerca de Sai,
+## enciende el ojo, apunta el brazo hacia él (aviso) y lanza la garra: hacia
+## abajo, a la izquierda o a la derecha, adelantándose a donde va a estar. Se
+## esquiva cambiando de dirección, saltando o con el dash. Si lo atrapa lo
+## levanta: Sai se suelta pulsando varias veces saltar o atacar, y si no, la
+## garra le aprieta y le quita un corazón. Si falla y se clava en el suelo, el
+## dron queda bajo e indefenso un momento.
 
-enum Mode { FLY, AIM, DROP, HOLD, STUCK, BACK }
+enum Mode { FLY, AIM, SHOOT, HOLD, STUCK, BACK }
 
 const CLAW := preload("res://assets/sprites/enemies/drone_claw.png")
 const LINK := preload("res://assets/sprites/enemies/drone_link.png")
 const SND_AIM := preload("res://assets/sounds/robot_resorte.wav")
-const SND_DROP := preload("res://assets/sounds/robot_estira.wav")
+const SND_SHOOT := preload("res://assets/sounds/robot_estira.wav")
 const SND_CATCH := preload("res://assets/sounds/dron_pinza.wav")
 const SND_BOOM := preload("res://assets/sounds/explosion.wav")
-const LINKS := 24
+const LINKS := 28
 const LINK_STEP := 5.0
-## Aviso: primero todavía sigue a Sai y al final se queda quieto.
+## Aviso: primero todavía sigue a Sai con el brazo y al final lo deja quieto.
 const AIM_TIME := 0.65
-const AIM_LOCK := 0.3
-const DROP_SPEED := 330.0
-const BACK_SPEED := 170.0
+const AIM_LOCK := 0.2
+const SHOT_SPEED := 360.0
+const BACK_SPEED := 190.0
 const HOLD_TIME := 1.9
-const STUCK_TIME := 1.2
+const STUCK_TIME := 1.5
 ## Largo del brazo recogido, con Sai colgando y como máximo.
 const REST_LEN := 5.0
 const HOLD_LEN := 30.0
-const MAX_LEN := 118.0
+const MAX_LEN := 126.0
+## Desde qué distancia lanza la garra.
+const RANGE := 106.0
 ## La boca de la garra queda un poco más abajo que su centro.
 const GRIP := 7.0
 
@@ -40,7 +44,14 @@ var mode := Mode.FLY
 var mode_t := 0.0
 var cd := 0.6
 var arm_len := REST_LEN
-var drop_len := 0.0
+## Hacia dónde apunta el brazo, en radianes (PI / 2 es hacia abajo).
+var arm_angle := PI / 2.0
+var shot_len := 0.0
+var shot_hits := false
+## Garra clavada: dónde está.
+var anchor := Vector2.ZERO
+## A qué distancia, de lado, se coloca para el próximo ataque.
+var offset := 60.0
 var home := Vector2.ZERO
 var ground_y := 0.0
 var prey: Node2D
@@ -78,8 +89,8 @@ func ai(delta: float) -> void:
 			_fly(delta)
 		Mode.AIM:
 			_aim(delta)
-		Mode.DROP:
-			_drop(delta)
+		Mode.SHOOT:
+			_shoot(delta)
 		Mode.HOLD:
 			_hold(delta)
 		Mode.STUCK:
@@ -88,6 +99,8 @@ func ai(delta: float) -> void:
 			play_anim("walk")
 			_steer(Vector2(global_position.x, _cruise_y()), 80.0, delta)
 			arm_len = move_toward(arm_len, REST_LEN, BACK_SPEED * delta)
+			if arm_len < 30.0:
+				_point_down(delta)
 			if arm_len <= REST_LEN:
 				_set_mode(Mode.FLY)
 
@@ -101,15 +114,18 @@ func _set_mode(m: Mode) -> void:
 
 func _fly(delta: float) -> void:
 	play_anim("walk")
+	_point_down(delta)
 	var p := get_player()
 	if p == null or not _sees(p):
 		_steer(home + Vector2(sin(t * 0.7) * 44.0, sin(t * 2.2) * 5.0), speed, delta)
 		return
 	if p.is_on_floor():
 		ground_y = p.global_position.y
-	_steer(Vector2(_over(p), _cruise_y() + sin(t * 3.0) * 3.0), chase_speed, delta)
-	var over := absf(p.global_position.x - global_position.x) < 14.0
-	if cd <= 0.0 and over and p.global_position.y > global_position.y + 30.0 and _floor_below() > 0.0:
+	var side := 1.0 if global_position.x >= p.global_position.x else -1.0
+	_steer(Vector2(_near(p.global_position.x + side * offset), _cruise_y() + sin(t * 3.0) * 3.0), chase_speed, delta)
+	var d := p.global_position - global_position
+	if cd <= 0.0 and absf(d.x) < offset + 12.0 and d.length() < RANGE and d.y > 0.0 and _floor_below() > 0.0:
+		offset = randf_range(15.0, 85.0)
 		_set_mode(Mode.AIM)
 		_sfx(SND_AIM, -8.0, 1.3)
 
@@ -119,9 +135,9 @@ func _steer(target: Vector2, top: float, delta: float) -> void:
 	velocity = velocity.move_toward(want, 420.0 * delta)
 
 
-## El sitio encima de Sai, sin alejarse demasiado de su casa.
-func _over(p: Node2D) -> float:
-	return clampf(p.global_position.x, home.x - leash, home.x + leash)
+## Sin alejarse demasiado de su casa.
+func _near(x: float) -> float:
+	return clampf(x, home.x - leash, home.x + leash)
 
 
 func _cruise_y() -> float:
@@ -149,27 +165,43 @@ func _floor_below() -> float:
 
 func _aim(delta: float) -> void:
 	play_anim("aim")
-	arm_len = move_toward(arm_len, REST_LEN + 6.0, 20.0 * delta)
+	velocity = velocity.move_toward(Vector2.ZERO, 300.0 * delta)
+	arm_len = move_toward(arm_len, REST_LEN + 8.0, 30.0 * delta)
 	var p := get_player()
 	if p and mode_t < AIM_TIME - AIM_LOCK:
-		_steer(Vector2(_over(p), global_position.y), 60.0, delta)
-	else:
-		velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
+		arm_angle = _angle_to(p)
 	if mode_t < AIM_TIME:
 		return
-	var floor_d := _floor_below()
-	if floor_d <= 0.0:
-		_set_mode(Mode.BACK)
-		return
-	drop_len = maxf(floor_d - GRIP, REST_LEN)
+	# El brazo no atraviesa paredes ni el suelo: ahí se clava.
+	var hit := _ray(global_position, global_position + _dir() * (MAX_LEN + GRIP))
+	shot_hits = not hit.is_empty()
+	shot_len = MAX_LEN
+	if shot_hits:
+		shot_len = maxf(global_position.distance_to(hit.position) - GRIP, REST_LEN)
 	velocity = Vector2.ZERO
-	_set_mode(Mode.DROP)
-	_sfx(SND_DROP, -4.0)
+	_set_mode(Mode.SHOOT)
+	_sfx(SND_SHOOT, -4.0)
 
 
-func _drop(delta: float) -> void:
+## Ángulo hacia donde estará Sai cuando llegue la garra, si sigue igual.
+func _angle_to(p: Node2D) -> float:
+	var d := p.global_position - global_position
+	d.x += p.velocity.x * (AIM_LOCK + d.length() / SHOT_SPEED)
+	d.y = maxf(d.y, 0.0)  # nunca hacia arriba: ahí están las hélices
+	return d.angle()
+
+
+func _dir() -> Vector2:
+	return Vector2.from_angle(arm_angle)
+
+
+func _point_down(delta: float) -> void:
+	arm_angle = move_toward(arm_angle, PI / 2.0, 5.0 * delta)
+
+
+func _shoot(delta: float) -> void:
 	velocity = Vector2.ZERO
-	arm_len = move_toward(arm_len, drop_len, DROP_SPEED * delta)
+	arm_len = move_toward(arm_len, shot_len, SHOT_SPEED * delta)
 	var p := get_player()
 	if p and p.has_method("grab"):
 		var d: Vector2 = p.global_position - grip()
@@ -178,15 +210,21 @@ func _drop(delta: float) -> void:
 			_set_mode(Mode.HOLD)
 			_sfx(SND_CATCH, -3.0)
 			return
-	if arm_len >= drop_len:
-		_set_mode(Mode.STUCK)
-		Fx.dust(get_parent(), global_position + Vector2(0, arm_len + GRIP), 5)
-		_sfx(SND_CATCH, -9.0, 0.7)
+	if arm_len < shot_len:
+		return
+	if not shot_hits:
+		cd = rest
+		_set_mode(Mode.BACK)
+		return
+	anchor = global_position + _dir() * arm_len
+	_set_mode(Mode.STUCK)
+	Fx.dust(get_parent(), grip(), 5)
+	_sfx(SND_CATCH, -9.0, 0.7)
 
 
 ## Punto donde cuelga Sai, en coordenadas globales.
 func grip() -> Vector2:
-	return global_position + Vector2(0, arm_len + GRIP)
+	return global_position + _dir() * (arm_len + GRIP)
 
 
 func _hold(delta: float) -> void:
@@ -194,7 +232,8 @@ func _hold(delta: float) -> void:
 	if prey == null or not is_instance_valid(prey) or prey.holder != self:
 		_let_go()
 		return
-	arm_len = move_toward(arm_len, HOLD_LEN, 90.0 * delta)
+	arm_len = move_toward(arm_len, HOLD_LEN, 130.0 * delta)
+	_point_down(delta)
 	# Sube un poco con él, tambaleándose por el peso.
 	velocity = Vector2(sin(mode_t * 22.0) * 10.0, -45.0 if mode_t < 0.35 else 0.0)
 	if mode_t >= HOLD_TIME:
@@ -212,28 +251,36 @@ func _let_go() -> void:
 	_set_mode(Mode.BACK)
 
 
-## La garra se clava y el brazo, al encogerse, tira del dron hacia abajo.
-func _stuck(delta: float) -> void:
+## La garra se clava y el brazo, al encogerse, tira del dron hacia ella.
+func _stuck(_delta: float) -> void:
 	play_anim("hurt")
-	var low := maxf(arm_len - 1.0, 0.0)
-	velocity = Vector2(sin(mode_t * 30.0) * 8.0, minf(low * 6.0, 120.0))
-	arm_len = maxf(arm_len - velocity.y * delta, 1.0)
+	velocity = ((anchor - global_position) * 6.0).limit_length(170.0)
+	velocity.x += sin(mode_t * 30.0) * 8.0
+	arm_len = maxf(global_position.distance_to(anchor), 1.0)
 	if mode_t >= STUCK_TIME:
+		arm_len = REST_LEN
 		cd = rest
 		_set_mode(Mode.BACK)
 
 
 func _process(_delta: float) -> void:
+	# Todo cuelga de un punto un poco dentro del cuerpo.
 	var top := Vector2(0, -3)
+	var hand := _dir() * arm_len
+	if mode == Mode.STUCK:
+		hand = anchor - global_position
 	claw.visible = not dead
-	claw.position = Vector2(0, arm_len)
+	claw.position = hand
+	claw.rotation = arm_angle - PI / 2.0
 	claw.frame = 1 if mode == Mode.HOLD or mode == Mode.STUCK or mode == Mode.FLY else 0
-	if mode == Mode.AIM:
-		claw.position.x = randf_range(-0.7, 0.7)
+	if mode == Mode.AIM and mode_t < AIM_TIME - AIM_LOCK:
+		claw.position.x += randf_range(-0.7, 0.7)
+	var span := top.distance_to(hand)
 	for i in LINKS:
-		var y := top.y + i * LINK_STEP
-		links[i].visible = not dead and y < arm_len - 4.0
-		links[i].position = Vector2(0, y)
+		var at := i * LINK_STEP
+		links[i].visible = not dead and at < span - 5.0
+		links[i].position = top + (hand - top).normalized() * at
+		links[i].rotation = (hand - top).angle() - PI / 2.0
 
 
 # ====== COMBATE ======

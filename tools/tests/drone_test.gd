@@ -22,6 +22,8 @@ func _ready() -> void:
 		_check(has == (l.scene == LEVEL), "%s: %s" % [l.name, "tiene drones" if has else "sin drones"])
 	await _in_place()
 	await _catch()
+	await _sides()
+	await _runner()
 	await _escape()
 	await _dodge()
 	await _freed()
@@ -89,16 +91,16 @@ func _in_place() -> void:
 
 func _catch() -> void:
 	_duel(90)
-	_check(await _until(drone.Mode.AIM), "vuela hasta ponerse encima y avisa")
+	_check(await _until(drone.Mode.AIM), "se acerca volando y avisa")
 	await _frames(25)
 	await _shot("1_aviso")
 	var warned := 25
 	while drone.mode == drone.Mode.AIM:
 		await _frames(1)
 		warned += 1
-	_check(warned >= 35, "avisa antes de bajar el brazo (%d cuadros)" % warned)
+	_check(warned >= 35, "avisa antes de lanzar la garra (%d cuadros)" % warned)
 	await _frames(5)
-	await _shot("2_baja_el_brazo")
+	await _shot("2_lanza")
 	_check(await _until(drone.Mode.HOLD, 40), "atrapa a Sai")
 	var y := sai.global_position.y
 	_check(sai.state == sai.State.HELD, "Sai queda atrapado")
@@ -110,6 +112,54 @@ func _catch() -> void:
 	_check(GameManager.health == GameManager.MAX_HEALTH - 1, "si no se suelta, aprieta y quita un corazón")
 	await _frames(60)
 	_check(sai.state == sai.State.NORMAL and sai.is_on_floor(), "después lo suelta")
+
+
+## Quieto a un lado, sin ponerse debajo: la garra va hacia ese lado.
+func _sides() -> void:
+	for side in [-1, 1]:
+		var name_: String = "izquierda" if side < 0 else "derecha"
+		_duel(-side * 84.0)
+		drone.offset = 82.0
+		drone.cd = 0.2
+		await _until(drone.Mode.SHOOT)
+		await _frames(9)
+		await _shot("5_" + name_)
+		var tilt: float = rad_to_deg(PI / 2.0 - drone.arm_angle) * side
+		_check(tilt > 40.0, "lanza la garra a la %s (inclinada %d grados)" % [name_, tilt])
+		_check(await _until(drone.Mode.HOLD, 40), "y atrapa a Sai a la " + name_)
+		await _frames(50)
+		_check(absf(sai.global_position.x - drone.global_position.x) < 6.0, "lo cuelga debajo del dron")
+
+
+## Correr siempre recto no basta; dar la vuelta o saltar hacia atrás, sí.
+func _runner() -> void:
+	for how in ["corriendo recto", "dando la vuelta", "saltando hacia atrás"]:
+		var hits := 0
+		for start in [60, 40, 20]:
+			_duel(start, 120.0)
+			if how != "saltando hacia atrás":
+				Input.action_press("move_right")
+			_check(await _until(drone.Mode.AIM, 200), "apunta a Sai " + how)
+			while drone.mode == drone.Mode.AIM and drone.mode_t < drone.AIM_TIME - drone.AIM_LOCK + 0.05:
+				await _frames(1)
+			if how == "dando la vuelta":
+				Input.action_release("move_right")
+				Input.action_press("move_left")
+			elif how == "saltando hacia atrás":
+				await _frames(6)
+				Input.action_press("jump")
+				Input.action_press("move_left")
+			for i in 45:
+				await _frames(1)
+				if drone.mode == drone.Mode.HOLD:
+					hits += 1
+					break
+			for a in ["move_left", "move_right", "jump"]:
+				Input.action_release(a)
+		if how == "corriendo recto":
+			_check(hits >= 2, "corriendo recto lo atrapa (%d de 3)" % hits)
+		else:
+			_check(hits == 0, "se esquiva %s (%d de 3 atrapado)" % [how, hits])
 
 
 func _escape() -> void:
@@ -128,7 +178,7 @@ func _escape() -> void:
 func _dodge() -> void:
 	_duel(60)
 	await _until(drone.Mode.AIM)
-	while drone.mode == drone.Mode.AIM and drone.mode_t < 0.4:
+	while drone.mode == drone.Mode.AIM and drone.mode_t < 0.5:
 		await _frames(1)
 	Input.action_press("move_left")
 	await _frames(24)
@@ -178,7 +228,7 @@ func _chasm() -> void:
 		sai.global_position = Vector2(101 * 16.0, -9)
 		sai.velocity = Vector2.ZERO
 		await _frames(1)
-		tried = tried or drone.mode == drone.Mode.DROP
+		tried = tried or drone.mode == drone.Mode.SHOOT
 	_check(not tried, "no atrapa a Sai sobre un barranco")
 
 
@@ -190,7 +240,7 @@ func _defeat() -> void:
 	drone.take_damage(1, sai.global_position)
 	_check(drone.dead, "cae con dos golpes")
 	await _frames(20)
-	await _shot("5_roto")
+	await _shot("6_roto")
 	await _frames(100)
 	_check(not is_instance_valid(drone), "desaparece al romperse")
 
