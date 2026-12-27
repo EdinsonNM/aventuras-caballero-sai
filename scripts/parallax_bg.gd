@@ -18,8 +18,17 @@ const W := 384  # ancho de un tramo repetible, en píxeles del juego
 @export var sky_bottom := Color("bfe6f5")
 ## Altura del mundo donde se apoyan las colinas cuando la cámara está ahí.
 @export var horizon_world_y := -150.0
+## Solo en "pradera_dorada": x de la cámara desde la que el pueblo en llamas del
+## nivel 6 entra por la derecha de la pantalla (0 = nunca).
+@export var town_from := 0.0
 
-var layers: Array = []  # [{node, fx, fy, base_y}]
+## Horizonte del pueblo: deja sus casas a la altura que tienen en el nivel 6.
+const TOWN_HORIZON := -265.0
+const TOWN_FAR := preload("res://assets/sprites/town/bg_far.png")
+const TOWN_MID := preload("res://assets/sprites/town/bg_mid.png")
+const TOWN_NEAR := preload("res://assets/sprites/town/bg_near.png")
+
+var layers: Array = []  # [{node, fx, fy, base_y, town_x}]
 var clouds: Node2D
 var cloud_x := 0.0
 ## Dibujos animados del fondo (el pueblo ardiendo) y su reloj.
@@ -86,15 +95,23 @@ func _ready() -> void:
 		_add_layer(_make_ridge(Color("b9a0c8"), Color("fbeadf"), 34.0, 16.0, [2, 5, 9], 19, true), 0.06, 0.04, 72.0)
 		_add_layer(_make_towers(Color("a77f9c"), Color(1.0, 0.86, 0.5), 11, 24, 52, 110, 190), 0.1, 0.06, 88.0)
 		_add_layer(_make_ridge(Color("d9a94e"), Color("f3cf73"), 22.0, 8.0, [3, 4, 7], 37, false), 0.2, 0.1, 98.0)
+		# El pueblo del final va entre las lomas, más rápido que en su nivel
+		# para que llegue a llenar la pantalla. Lo lejano se ve antes.
+		if town_from > 0.0:
+			_add_layer(_make_strip(TOWN_FAR), 0.3, 0.05, 84.0, town_from - 250.0)
 		_add_layer(_make_windmills(Color("a8763c"), 43), 0.32, 0.16, 112.0)
+		if town_from > 0.0:
+			_add_layer(_make_strip(TOWN_MID), 0.42, 0.09, 98.0, town_from - 200.0)
 		_add_layer(_make_trees(Color("c9772c"), Color("8f5a2a")), 0.45, 0.22, 122.0)
+		if town_from > 0.0:
+			_add_layer(_make_strip(TOWN_NEAR), 0.55, 0.15, 208.0, town_from)
 		return
 	if style == "pueblo":
 		# Montañas, el castillo sobre su loma y el pueblo en llamas en tres distancias.
 		_add_layer(_make_ridge(Color("b9a0c8"), Color("fbeadf"), 34.0, 16.0, [2, 5, 9], 19, true), 0.05, 0.03, 66.0)
-		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_far.png")), 0.1, 0.05, 84.0)
-		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_mid.png")), 0.2, 0.09, 98.0)
-		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_near.png")), 0.36, 0.15, 208.0)
+		_add_layer(_make_strip(TOWN_FAR), 0.1, 0.05, 84.0)
+		_add_layer(_make_strip(TOWN_MID), 0.2, 0.09, 98.0)
+		_add_layer(_make_strip(TOWN_NEAR), 0.36, 0.15, 208.0)
 		return
 	if style == "techos":
 		# Montañas negras y la ciudad en tres distancias.
@@ -126,10 +143,12 @@ func set_palette(top: Color, bottom: Color, bg: Color, cloud_tint: Color, sun_co
 	sun.position.y = sun_y * PIXEL
 
 
-func _add_layer(node: Node2D, fx: float, fy: float, base_y: float) -> void:
+## town_x: si no es 0, la capa no se repite hacia la izquierda; su principio
+## entra por la derecha de la pantalla cuando la cámara pasa por esa x.
+func _add_layer(node: Node2D, fx: float, fy: float, base_y: float, town_x := 0.0) -> void:
 	node.scale = Vector2(PIXEL, PIXEL)
 	add_child(node)
-	layers.append({"node": node, "fx": fx, "fy": fy, "base_y": base_y})
+	layers.append({"node": node, "fx": fx, "fy": fy, "base_y": base_y, "town_x": town_x})
 
 
 func _process(delta: float) -> void:
@@ -146,7 +165,11 @@ func _process(delta: float) -> void:
 		var n: Node2D = l.node
 		var sx: float = cpos.x * l.fx + (cloud_x if n == clouds else 0.0)
 		var x := -fposmod(sx, W) - W
-		var y: float = l.base_y * (view.y / 162.0) - (cpos.y - horizon_world_y) * l.fy
+		var horizon := TOWN_HORIZON if l.town_x else horizon_world_y
+		var y: float = l.base_y * (view.y / 162.0) - (cpos.y - horizon) * l.fy
+		if l.town_x:
+			x = view.x - (cpos.x - l.town_x) * l.fx
+			n.visible = x < view.x
 		n.position = Vector2(x, y) * PIXEL
 
 

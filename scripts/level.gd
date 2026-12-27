@@ -25,3 +25,13 @@ func _ready() -> void:
 	GameManager.play_music()
 	if GameManager.checkpoint_position != null:
 		player.global_position = GameManager.checkpoint_position
+	elif GameManager.walking_in:
+		_walk_in()
+	GameManager.walking_in = false
+
+
+## Sai llega andando desde el nivel anterior mientras se aclara la pantalla.
+func _walk_in() -> void:
+	player.auto_walk = 0.7
+	await Fx.fade_black(self, 1.0, 0.0, 0.9).finished
+	player.auto_walk = 0.0

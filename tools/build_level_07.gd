@@ -26,9 +26,10 @@ const S := {
 }
 ## Un edificio por línea, de izquierda a derecha: nombre para el resto del
 ## script, dibujo, hueco desde el anterior y altura del techo (negativa =
-## arriba). El número del dibujo es el ancho que se pisa.
+## arriba). El número del dibujo es el ancho que se pisa. "house_100" es la
+## casa roja en llamas a cuyo tejado se sube al final del nivel 6.
 const ROW := [
-	["inicio", "roof_128", 0, 0],
+	["inicio", "house_100", 28, 0],
 	["salto_1", "roof_96", 44, -20],
 	["salto_2", "roof_176", 52, -10],
 	["veleta", "terrace_96", 56, -44],
@@ -58,7 +59,7 @@ const ROW := [
 const TOP := -470.0
 const BOTTOM := 122.0
 ## Hasta dónde se baja por la escalera del principio.
-const LEFT := -72.0
+const LEFT := -40.0
 const CHECKPOINTS := [["veleta", 20], ["contra_0", 20], ["respiradero", 18], ["llegada_1", 40], ["callejon", 16], ["alto_1", 30], ["llegada_2", 40], ["ultimo", 28]]
 
 var root: Node2D
@@ -115,7 +116,10 @@ func _buildings() -> void:
 		var b := StaticBody2D.new()
 		b.name = (r[0] as String).to_pascal_case()
 		b.set_script(load("res://scripts/props/roof_building.gd"))
-		b.set("texture", load(ROOFS + r[1] + ".png"))
+		if r[1] == "house_100":
+			_first_house(Vector2(x + w / 2.0, r[3] + 90.0))
+		else:
+			b.set("texture", load(ROOFS + r[1] + ".png"))
 		b.set("width", w)
 		b.position = Vector2(x, r[3])
 		_add(holder, b)
@@ -124,7 +128,8 @@ func _buildings() -> void:
 	var stairs := StaticBody2D.new()
 	stairs.name = "Escaleras"
 	stairs.set_script(load("res://scripts/props/stairs.gd"))
-	stairs.position = Vector2(-135, 90)
+	# Respecto a la casa, donde están en el nivel 6.
+	stairs.position = on("inicio", 4 - 135, -90)
 	_add(root, stairs)
 	for side in [["LimiteIzquierdo", LEFT], ["LimiteDerecho", x - 4.0]]:
 		var wall := StaticBody2D.new()
@@ -144,7 +149,7 @@ func _buildings() -> void:
 	mist.set("size", Vector2(x + 700.0, 190))
 	mist.position = Vector2(LEFT - 300.0, 14)
 	_add(root, mist)
-	var sai: Node2D = _inst("sai", "sai", root, on("inicio", 14, 8))
+	var sai: Node2D = _inst("sai", "sai", root, on("inicio", 2, 8))
 	var cam := Camera2D.new()
 	cam.name = "Camera2D"
 	cam.zoom = Vector2(4, 4)
@@ -166,6 +171,28 @@ func _buildings() -> void:
 	_inst("hud", "HUD", root, Vector2.ZERO)
 	for i in CHECKPOINTS.size():
 		_inst("checkpoint", "Checkpoint%d" % (i + 1), root, on(CHECKPOINTS[i][0], CHECKPOINTS[i][1]))
+
+
+## La misma casa del final del nivel 6 (la 4 de tools/build_level_06.gd).
+func _first_house(feet: Vector2) -> void:
+	var parent := _holder("CasaDelNivel6")
+	var t := Node2D.new()
+	t.name = "CasaRoja"
+	t.set_script(load("res://scripts/props/town_prop.gd"))
+	t.set("texture", load("res://assets/sprites/town/house_4.png"))
+	t.set("frames", 8)
+	t.position = feet + Vector2(0, 1)
+	_add(parent, t)
+	# El trozo de calle donde se apoyan la casa y la escalera: se ve al caer.
+	var street := TileMapLayer.new()
+	street.name = "Calle"
+	street.tile_set = load("res://assets/sprites/town/town_tileset.tres")
+	street.collision_enabled = false
+	street.position = Vector2(0, feet.y)
+	for cell in range(floori(LEFT / 16.0), 8):
+		for row in 3:
+			street.set_cell(Vector2i(cell, row), 0, [Vector2i(4, 0), Vector2i(4, 1), Vector2i(12, 0)][row])
+	_add(parent, street)
 
 
 ## Formas de pasar de un techo a otro que no son saltar.
@@ -254,7 +281,7 @@ func _things() -> void:
 	man.name = "Mensajero"
 	man.set_script(load("res://scripts/props/messenger.gd"))
 	man.set("lines", PackedStringArray(["¡Por aquí, Sai! ¡Sigue por los techos!", "El viento avisa antes de soplar.", "Salta con la ráfaga para llegar más lejos.", "¡Y cuidado: algo enorme vuela en la tormenta!"]))
-	man.position = on("inicio", 92)
+	man.position = on("inicio", 86)
 	_add(root, man)
 	var deco := _holder("Adornos")
 	for c in [["salto_1", 74], ["salto_2", 150], ["favor_1", 104], ["favor_2", 16], ["contra_2", 46], ["llegada_1", 196], ["alto_1", 14], ["rafaga_2", 76], ["llegada_2", 176], ["tablas", 154]]:

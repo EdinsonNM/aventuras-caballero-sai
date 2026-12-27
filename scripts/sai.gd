@@ -127,6 +127,9 @@ var struggle := 0
 
 ## Tirolina por la que se desliza (scripts/props/zipline.gd).
 var zip: Node2D = null
+## Camina solo hacia ese lado, sin hacer caso a los botones (entrar en un
+## pueblo): parte de la velocidad normal, con signo; 0 = manda el jugador.
+var auto_walk := 0.0
 ## Empuje del viento en este cuadro; lo pone wind_zone.gd.
 var wind := 0.0
 
@@ -263,6 +266,11 @@ func _tick_timers(delta: float) -> void:
 
 func _state_normal(delta: float) -> void:
 	_apply_gravity(delta)
+	if auto_walk != 0.0:
+		facing = 1 if auto_walk > 0.0 else -1
+		_run(auto_walk, delta)
+		_update_animation()
+		return
 	var dir := Input.get_axis("move_left", "move_right")
 	if cart and is_instance_valid(cart) and cart.carrying(self):
 		dir = 0.0

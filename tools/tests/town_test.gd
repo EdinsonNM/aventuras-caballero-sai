@@ -168,7 +168,7 @@ func _walk() -> void:
 	_check(exit.reached, "Sai llega al final del pueblo")
 	_check(roofs.size() >= 8, "cruza por los tejados (%d tramos)" % roofs.size())
 	_check(GameManager.fragments == 0, "el pueblo no da fragmento")
-	await _frames(20)
+	await _frames(90)
 	var scene := get_tree().current_scene
 	_check(scene != null and scene.scene_file_path == "res://scenes/levels/level_07.tscn", "después viene el nivel de los techos")
 

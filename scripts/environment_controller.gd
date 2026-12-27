@@ -132,7 +132,7 @@ const CAMINO := [
 		"fly": Color(0.6, 1.0, 0.45), "fog_color": Color(0.45, 0.42, 0.62)},
 ]
 ## Pradera del otro reino: mañana dorada -> tarde -> nubes negras y viento
-## cerca del castillo en peligro.
+## cerca del castillo en peligro -> humo del pueblo atacado.
 const PRADERA_DORADA := [
 	{"from": -INF, "name": "manana",
 		"sky_top": Color("5aa6dc"), "sky_bottom": Color("ffe9b8"), "world": Color(1.0, 0.98, 0.94),
@@ -149,6 +149,12 @@ const PRADERA_DORADA := [
 		"bg": Color(0.66, 0.56, 0.68), "clouds": Color(0.42, 0.36, 0.48, 1), "sun": Color(1, 1, 1, 0), "sun_y": 60.0,
 		"leaves": 0.8, "rain": 0.0, "fog": 0.3, "storm": 0.7, "fireflies": 0.0, "crystal": 1.0,
 		"fly": Color(1, 0.7, 0.4), "fog_color": Color(0.6, 0.48, 0.55)},
+	# A la entrada del pueblo en llamas: igual que el principio de PUEBLO.
+	{"from": 6050.0, "name": "humo",
+		"sky_top": Color("6a7690"), "sky_bottom": Color("f0b088"), "world": Color(1.0, 0.94, 0.9),
+		"bg": Color(1, 1, 1), "clouds": Color(0.5, 0.44, 0.5, 1), "sun": Color(1.0, 0.76, 0.55, 0.9), "sun_y": 30.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.25, "storm": 0.0, "fireflies": 0.9, "crystal": 1.0,
+		"fly": Color(1, 0.6, 0.25), "fog_color": Color(0.62, 0.45, 0.42)},
 ]
 ## Pueblo del otro reino, en pleno ataque: cielo de humo -> atardecer rojo ->
 ## noche iluminada por los incendios. Las luciérnagas hacen de chispas.

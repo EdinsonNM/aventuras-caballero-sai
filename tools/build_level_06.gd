@@ -37,12 +37,12 @@ const SIGN := Vector2i(8, 3)
 const BOTTOM_ROW := 8
 const FIRST := -6
 const END := 474
+## Arco por el que se entra desde la pradera, justo detrás de Sai.
+const ENTRY := -1
 ## El arco, las escaleras (primera columna) y la casa a la que suben.
 const GATE := 445
 const STAIRS := 450
 const TOP_HOUSE := 462
-## Dónde acaba el nivel, ya sobre el tejado.
-const EXIT := 463
 ## Arena del Tanque Gigante: columna del muro y dónde acaba.
 const ARENA := 414
 const ARENA_END := 441
@@ -62,7 +62,7 @@ const STREET_HOUSES := [
 	[5, 18], [1, 27], [2, 35], [3, 43], [4, 62], [2, 71],
 	[2, 90], [5, 98], [3, 131], [1, 139],
 	[1, 224], [5, 241], [2, 254], [3, 262], [4, 280], [2, 318],
-	[1, 378], [4, 387], [3, 396], [4, TOP_HOUSE],
+	[1, 378], [4, 387], [3, 396], [4, TOP_HOUSE], [2, 6],
 ]
 const CANAL_HOUSES := [
 	[1, 156], [2, 164], [3, 172], [4, 181], [1, 190], [5, 206], [1, 213],
@@ -228,9 +228,13 @@ func _place() -> void:
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
 	exit.set_script(load("res://scripts/props/level_exit.gd"))
-	exit.position = Vector2(cx(EXIT), -roofs[TOP_HOUSE])
+	# En los últimos peldaños: Sai acaba de subir solo, y el nivel 7 empieza en
+	# lo alto de estas escaleras, sobre este mismo tejado.
+	exit.position = Vector2(TOP_HOUSE * 16.0 - 62.0, -40)
 	exit.set("size", Vector2(24, 300))
 	exit.set("locked", true)
+	exit.set("walk_through", true)
+	exit.set("walk_time", 0.1)
 	_add(root, exit)
 	_arena()
 	var env := Node.new()
@@ -283,7 +287,7 @@ func _houses() -> void:
 	stairs.set_script(load("res://scripts/props/stairs.gd"))
 	stairs.position = Vector2(STAIRS * 16.0 + 11.0, 0)
 	_add(root, stairs)
-	for x in [6, GATE]:
+	for x in [ENTRY, GATE]:
 		_town(holder, "Arco%d" % x, "gate", Vector2(cx(x), 1))
 	for h in STREET_HOUSES + CANAL_HOUSES:
 		i += 1
