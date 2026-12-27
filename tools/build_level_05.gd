@@ -90,7 +90,6 @@ func _ready() -> void:
 	bg.set("style", "pradera_dorada")
 	bg.set("horizon_world_y", -50.0)
 	bg.set("town_from", cx(ARENA_END + 1))
-	bg.set("town_to", cx(STREET + 10))
 	_add(root, bg)
 	var tm := Node2D.new()
 	tm.name = "TileMap"
