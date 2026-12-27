@@ -35,10 +35,13 @@ const BUSHES := [Vector2i(1, 3), Vector2i(1, 4), Vector2i(1, 6), Vector2i(1, 5)]
 const SIGN := Vector2i(8, 3)
 const BOTTOM_ROW := 8
 const FIRST := -6
-const END := 418
-const EXIT := 410
+const END := 458
+const EXIT := 450
+## Arena del Tanque Gigante: columna del muro y dónde acaba.
+const ARENA := 414
+const ARENA_END := 441
 ## Tramos de calle (primera y última columna); lo que falta son canales.
-const GROUND := [[-6, 76], [83, 150], [218, 330], [373, 418]]
+const GROUND := [[-6, 76], [83, 150], [218, 330], [373, END]]
 const WATER_ROW := 3
 ## Dibujo, altura donde se pisa y ancho de esa parte.
 const HOUSES := {
@@ -63,7 +66,7 @@ const DOCKS := [79.0, 196.5, 200.5, 367.0]
 const STALLS := [52, 105, 146, 246, 312, 326]
 const TOWER := 271
 const LAMPS := [9, 57, 86, 125, 149, 220, 236, 288, 309, 329, 375, 404]
-const CHECKPOINTS := [86, 148, 220, 327, 375]
+const CHECKPOINTS := [86, 148, 220, 327, 375, 409]
 ## Punto de control a mitad del canal grande, sobre un tejado.
 const ROOF_CHECKPOINT := 181
 const ATTACKED := [115, 300]
@@ -153,6 +156,8 @@ func _paint() -> void:
 		x += rng.randi_range(4, 8)
 		if not (ground.has(x) and ground.has(x - 1) and ground.has(x + 1)):
 			continue
+		if x >= ARENA - 2 and x <= ARENA_END:
+			continue
 		if busy.any(func(b): return absi(b - x) < 3) or STALLS.any(func(b): return absi(b - x) < 4) or ATTACKED.any(func(b): return absi(b - x) < 7):
 			continue
 		deco.set_cell(Vector2i(x, -1), 0, BUSHES[rng.randi() % BUSHES.size()])
@@ -219,12 +224,38 @@ func _place() -> void:
 	exit.set_script(load("res://scripts/props/level_exit.gd"))
 	exit.position = Vector2(cx(EXIT), 0)
 	exit.set("size", Vector2(24, 400))
+	exit.set("locked", true)
 	_add(root, exit)
+	_arena()
 	var env := Node.new()
 	env.name = "Ambiente"
 	env.set_script(load("res://scripts/environment_controller.gd"))
 	env.set("preset", "pueblo")
 	_add(root, env)
+
+
+## El Tanque Gigante entra por la izquierda, rompiendo el muro.
+func _arena() -> void:
+	var arena := Node2D.new()
+	arena.name = "ArenaTanque"
+	arena.set_script(load("res://scripts/boss/boss_arena.gd"))
+	arena.position = Vector2(ARENA * 16.0 + 8.0, 0)
+	arena.set("boss_path", NodePath("TanqueGigante"))
+	arena.set("boss_name", "Tanque Gigante")
+	arena.set("wall_tileset", load(TOWN + "town_tileset.png"))
+	arena.set("wall_height", 12)
+	arena.set("trigger_x", 190.0)
+	arena.set("camera_zoom", 3.0)
+	arena.set("gives_fragment", false)
+	arena.set("exit_path", NodePath("../FinDelNivel"))
+	_add(root, arena)
+	var boss := CharacterBody2D.new()
+	boss.name = "TanqueGigante"
+	boss.set_script(load("res://scripts/boss/giant_tank.gd"))
+	boss.position = Vector2(50, 0)
+	boss.set("arena_left", arena.position.x + 162.0)
+	boss.set("arena_right", arena.position.x + 411.0)
+	_add(arena, boss)
 
 
 func _houses() -> void:

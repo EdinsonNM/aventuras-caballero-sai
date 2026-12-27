@@ -119,7 +119,10 @@ func _walk() -> void:
 	_clear()
 	level.get_node("Casas").queue_free()
 	level.get_node("killZone").queue_free()
+	# El jefe tiene su propia prueba: giant_tank_test.
+	level.get_node("ArenaTanque").free()
 	var exit: Node = level.get_node("FinDelNivel")
+	exit.locked = false
 	var best := sai.global_position.x
 	var idle := 0
 	var hold := 0
