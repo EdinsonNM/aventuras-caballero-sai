@@ -234,7 +234,7 @@ func _place() -> void:
 	_add(root, env)
 
 
-## El Tanque Gigante entra por la izquierda, rompiendo el muro.
+## El Tanque Gigante llega por la derecha; Sai tiene tres andamios.
 func _arena() -> void:
 	var arena := Node2D.new()
 	arena.name = "ArenaTanque"
@@ -244,7 +244,7 @@ func _arena() -> void:
 	arena.set("boss_name", "Tanque Gigante")
 	arena.set("wall_tileset", load(TOWN + "town_tileset.png"))
 	arena.set("wall_height", 12)
-	arena.set("trigger_x", 190.0)
+	arena.set("trigger_x", 56.0)
 	arena.set("camera_zoom", 3.0)
 	arena.set("gives_fragment", false)
 	arena.set("exit_path", NodePath("../FinDelNivel"))
@@ -252,10 +252,21 @@ func _arena() -> void:
 	var boss := CharacterBody2D.new()
 	boss.name = "TanqueGigante"
 	boss.set_script(load("res://scripts/boss/giant_tank.gd"))
-	boss.position = Vector2(50, 0)
-	boss.set("arena_left", arena.position.x + 162.0)
-	boss.set("arena_right", arena.position.x + 411.0)
+	boss.position = Vector2(335, 0)
+	boss.set("arena_left", arena.position.x + 8.0)
+	boss.set("arena_right", arena.position.x + 368.0)
 	_add(arena, boss)
+	for a in [["AndamioIzquierdo", 44, 60.0, 56.0], ["AndamioDerecho", 190, 60.0, 56.0], ["AndamioAlto", 145, 96.0, 72.0]]:
+		var s := Node2D.new()
+		var high: bool = a[2] > 70.0
+		s.name = a[0]
+		s.set_script(load("res://scripts/props/scaffold.gd"))
+		s.set("texture", load("res://assets/sprites/boss/giant_tank/platform_%s.png" % ("high" if high else "low")))
+		s.set("top", a[2])
+		s.set("width", a[3])
+		s.set("breakable", not high)
+		s.position = Vector2(a[1], 1 if not high else 0)
+		_add(arena, s)
 
 
 func _houses() -> void:

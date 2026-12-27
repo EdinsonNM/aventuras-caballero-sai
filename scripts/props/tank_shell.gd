@@ -40,8 +40,9 @@ func _on_body(body: Node) -> void:
 		boss.take_orb.call_deferred(1)
 		_pop()
 		return
-	if not reflected:
-		super._on_body(body)
+	# Los andamios no la paran; el suelo sí.
+	if not reflected and body is TileMapLayer:
+		_pop()
 
 
 func cut() -> void:
