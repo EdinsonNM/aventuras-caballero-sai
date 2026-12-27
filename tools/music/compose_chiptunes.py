@@ -479,6 +479,46 @@ def robot_gigante():
     tr.save("robot_gigante", length, fade_tail=1)
 
 
+
+# --- Nivel 6: Pueblo de los Tejados (paso ligero, de tejado en tejado) --------
+def pueblo_tejados():
+    bpm = 132
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("A", "m"), ("G", "M"), ("F", "M"), ("E", "M"),
+            ("A", "m"), ("C", "M"), ("D", "m"), ("E", "M"),
+            ("F", "M"), ("G", "M"), ("C", "M"), ("A", "m"),
+            ("D", "m"), ("F", "M"), ("E", "M"), ("E", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        mid = chord_notes(root, kind, 4)
+        for k, i in enumerate((0, 2, 1, 2)):  # bajo a saltitos
+            tr.tone(t0 + k * beat, beat * 0.45, lo[i], "tri", 0.28, decay=6)
+            for f in mid:  # acorde corto a contratiempo
+                tr.tone(t0 + (k + 0.5) * beat, beat * 0.22, f, "square", 0.03, duty=0.25, decay=12)
+            tr.hat(t0 + (k + 0.5) * beat, 0.05)
+        tr.kick(t0, 0.32)
+        tr.kick(t0 + 2 * beat, 0.32)
+        tr.snare(t0 + beat, 0.09)
+        tr.snare(t0 + 3 * beat, 0.09)
+        if b % 4 == 0:  # campana de la torre
+            tr.tone(t0, 1.6, freq("E6"), "sine", 0.07, decay=2.2)
+            tr.tone(t0, 1.2, freq("B6"), "sine", 0.03, decay=3.0)
+    mel = [("A4", 0.5), ("C5", 0.5), ("E5", 1), ("A5", 1), ("E5", 1), ("G5", 1.5), ("D5", 0.5), ("B4", 2),
+           ("C5", 0.5), ("F5", 0.5), ("A5", 1), ("C6", 1), ("A5", 1), ("G#5", 1.5), ("E5", 0.5), ("B4", 2),
+           ("A4", 0.5), ("C5", 0.5), ("E5", 1), ("A5", 1), ("C6", 1), ("B5", 1), ("G5", 1), ("E5", 2),
+           ("F5", 1), ("A5", 0.5), ("G5", 0.5), ("F5", 1), ("D5", 1), ("E5", 3), ("-", 1),
+           ("A5", 1.5), ("G5", 0.5), ("F5", 1), ("C5", 1), ("B5", 1.5), ("A5", 0.5), ("G5", 1), ("D5", 1),
+           ("C6", 1), ("G5", 1), ("E5", 1), ("G5", 1), ("A5", 2), ("E5", 2),
+           ("F5", 0.5), ("E5", 0.5), ("D5", 1), ("F5", 1), ("A5", 1), ("C6", 1), ("A5", 1), ("F5", 2),
+           ("E5", 1), ("G#5", 1), ("B5", 1), ("D6", 1), ("B5", 1), ("G#5", 1), ("E5", 2)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.11, duty=0.25, decay=2.0, vib=0.006)
+    tr.save("pueblo_tejados", length, fade_tail=1)
+
+
 if __name__ == "__main__":
     bosque()
     cuevas()
@@ -490,3 +530,4 @@ if __name__ == "__main__":
     cabalgata()
     pradera_dorada()
     robot_gigante()
+    pueblo_tejados()

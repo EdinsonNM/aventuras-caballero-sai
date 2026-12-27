@@ -8,7 +8,8 @@ const W := 384  # ancho de un tramo repetible, en píxeles del juego
 
 ## "pradera" (colinas y árboles redondos), "bosque" (árboles muertos) o
 ## "cueva" (paredes de roca, cristales y estalactitas) o "pradera_dorada"
-## (trigales, molinos y el castillo del otro reino).
+## (trigales, molinos y el castillo del otro reino) o "pueblo" (tejados,
+## torres y ventanas encendidas del pueblo del otro reino).
 @export var style := "pradera"
 @export var sky_top := Color("4a8fd4")
 @export var sky_bottom := Color("bfe6f5")
@@ -81,6 +82,13 @@ func _ready() -> void:
 		_add_layer(_make_ridge(Color("d9a94e"), Color("f3cf73"), 22.0, 8.0, [3, 4, 7], 37, false), 0.2, 0.1, 98.0)
 		_add_layer(_make_windmills(Color("a8763c"), 43), 0.32, 0.16, 112.0)
 		_add_layer(_make_trees(Color("c9772c"), Color("8f5a2a")), 0.45, 0.22, 122.0)
+		return
+	if style == "pueblo":
+		# Montañas, el castillo sobre su loma y el pueblo en tres distancias.
+		_add_layer(_make_ridge(Color("b9a0c8"), Color("fbeadf"), 34.0, 16.0, [2, 5, 9], 19, true), 0.05, 0.03, 66.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_far.png")), 0.1, 0.05, 84.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_mid.png")), 0.2, 0.09, 98.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_near.png")), 0.36, 0.15, 208.0)
 		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)
@@ -222,6 +230,23 @@ func _make_trees(color: Color, dark: Color) -> Node2D:
 			trunk.color = Color("5a3d2b")
 			trunk.position = Vector2(copy * W + t[0], -1)
 			root.add_child(trunk)
+	return root
+
+
+## Tira dibujada de W píxeles de ancho que se repite; debajo sigue el color de
+## su última fila.
+func _make_strip(tex: Texture2D) -> Node2D:
+	var root := Node2D.new()
+	var ground := Polygon2D.new()
+	ground.polygon = PackedVector2Array([Vector2(0, 0), Vector2(W * 3, 0), Vector2(W * 3, 400), Vector2(0, 400)])
+	ground.color = Color("5a4a66")
+	root.add_child(ground)
+	for copy in 3:
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		s.position = Vector2(copy * W, -tex.get_height())
+		root.add_child(s)
 	return root
 
 

@@ -1,6 +1,6 @@
 extends Node
 ## Nivel 5, Pradera Dorada: un bot la recorre entera (sin enemigos) usando la
-## paja y los molinos, sin caerse, y al llegar al final vienen los créditos.
+## paja y los molinos, sin caerse, y al llegar al final viene el nivel 6.
 ## También prueba el rebote en la paja y al mensajero.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/meadow_test.tscn
 ## Con CAPTURAS=<carpeta> (y sin --headless) guarda imágenes de cada zona.
@@ -142,7 +142,7 @@ func _walk() -> void:
 	_check(GameManager.fragments == 0, "la pradera no da fragmento")
 	await _frames(20)
 	var scene := get_tree().current_scene
-	_check(scene != null and scene.scene_file_path == GameManager.CREDITS_SCENE, "después vienen los créditos")
+	_check(scene != null and scene.scene_file_path.ends_with("level_06.tscn"), "después viene el nivel 6")
 
 
 func _dir(d: float) -> void:

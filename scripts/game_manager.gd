@@ -78,6 +78,12 @@ const LEVELS := [
 		"boss_music": "res://assets/music/robot_gigante.ogg",
 		"no_fragment": true,
 	},
+	{
+		"scene": "res://scenes/levels/level_06.tscn",
+		"name": "Pueblo de los Tejados",
+		"music": "res://assets/music/pueblo_tejados.ogg",
+		"no_fragment": true,
+	},
 ]
 const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
 
