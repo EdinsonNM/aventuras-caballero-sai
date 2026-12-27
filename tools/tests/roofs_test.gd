@@ -66,18 +66,32 @@ func _stairs() -> void:
 	for i in 60 * 6:
 		await _frames(1)
 		in_air += 0 if sai.is_on_floor() else 1
-		if sai.global_position.x > exit.global_position.x + 4.0:
+		if sai.global_position.x > exit.global_position.x + 60.0:
 			break
 	_check(sai.global_position.y < -90.0 and in_air < 5, "las escaleras se suben caminando (y %d, %d en el aire)" % [sai.global_position.y, in_air])
 	_check(not exit.reached, "con el jefe vivo la salida sigue cerrada")
-	exit.open()
-	await _frames(5)
 	_dir(0.0)
-	_check(exit.reached, "arriba, sobre el tejado, termina el nivel 6")
+	sai.global_position = stairs.global_position + Vector2(20, -40)
+	exit.open()
 	await _frames(20)
+	_dir(1.0)
+	for i in 60 * 4:
+		await _frames(1)
+		if exit.reached:
+			break
+	_dir(0.0)
+	_check(exit.reached, "al final de las escaleras termina el nivel 6")
+	for i in 120:
+		if get_tree().current_scene:
+			break
+		_check_quiet(sai.global_position.y < -60.0, "Sai no se cae del tejado al terminar")
+		await _frames(1)
 	var scene := get_tree().current_scene
 	_check(scene != null and scene.scene_file_path == LEVEL, "después viene el nivel 7")
 	if scene:
+		var other: Node2D = scene.get_node("sai")
+		await _frames(90)
+		_check(other.is_on_floor() and other.auto_walk == 0.0 and other.global_position.y > -12.0 and other.global_position.y < 0.0, "llega caminando al mismo tejado (x %d)" % other.global_position.x)
 		scene.free()
 	get_tree().current_scene = null
 
@@ -421,3 +435,9 @@ func _check(ok: bool, what: String) -> void:
 	print(("  ok  " if ok else "  FALLO  ") + what)
 	if not ok:
 		fails += 1
+
+
+## Como _check, pero solo dice algo si falla.
+func _check_quiet(ok: bool, what: String) -> void:
+	if not ok:
+		_check(false, what)

@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://tools/play_town_gate.gd" id="1"]
 
-[node name="PlayGiantRobot" type="Node"]
+[node name="PlayTownGate" type="Node"]
 script = ExtResource("1")

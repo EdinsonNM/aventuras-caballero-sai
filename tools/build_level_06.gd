@@ -43,8 +43,6 @@ const ENTRY := -1
 const GATE := 445
 const STAIRS := 450
 const TOP_HOUSE := 462
-## Dónde acaba el nivel, ya sobre el tejado.
-const EXIT := 463
 ## Arena del Tanque Gigante: columna del muro y dónde acaba.
 const ARENA := 414
 const ARENA_END := 441
@@ -230,9 +228,13 @@ func _place() -> void:
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
 	exit.set_script(load("res://scripts/props/level_exit.gd"))
-	exit.position = Vector2(cx(EXIT), -roofs[TOP_HOUSE])
+	# En los últimos peldaños: Sai acaba de subir solo, y el nivel 7 empieza en
+	# lo alto de estas escaleras, sobre este mismo tejado.
+	exit.position = Vector2(TOP_HOUSE * 16.0 - 62.0, -40)
 	exit.set("size", Vector2(24, 300))
 	exit.set("locked", true)
+	exit.set("walk_through", true)
+	exit.set("walk_time", 0.1)
 	_add(root, exit)
 	_arena()
 	var env := Node.new()

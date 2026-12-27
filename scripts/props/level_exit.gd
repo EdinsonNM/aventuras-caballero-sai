@@ -9,8 +9,10 @@ extends Area2D
 ## el nivel siguiente (level.gd): los dos se ven como un mismo camino.
 @export var walk_through := false
 
+## Segundos que camina antes de que empiece a oscurecer.
+@export var walk_time := 0.6
+
 const WALK := 0.7
-const WALK_TIME := 0.6
 const FADE_TIME := 0.7
 
 var reached := false
@@ -34,7 +36,7 @@ func _on_body(body: Node2D) -> void:
 	reached = true
 	if walk_through:
 		body.auto_walk = WALK
-		await get_tree().create_timer(WALK_TIME, false).timeout
+		await get_tree().create_timer(walk_time, false).timeout
 		await Fx.fade_black(self, 0.0, 1.0, FADE_TIME).finished
 		GameManager.walking_in = true
 	GameManager.complete_level()
