@@ -156,6 +156,8 @@ var fragments := 0
 const START_ABILITIES := ["dash"]
 var abilities := {"double_jump": false, "dash": true, "high_jump": false, "charged_attack": false, "wall_jump": false}
 var checkpoint_position = null  # Vector2 o null
+## Sai salió caminando del nivel anterior: el siguiente lo recibe caminando.
+var walking_in := false
 ## Cosas del nivel actual que ya pasaron (p. ej. el túnel secreto colapsado).
 ## Se mantienen al reaparecer en un checkpoint y se borran al cambiar de nivel.
 var level_flags := {}

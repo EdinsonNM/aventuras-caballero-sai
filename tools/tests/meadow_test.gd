@@ -140,9 +140,14 @@ func _walk() -> void:
 	_check(exit.reached, "Sai llega al final de la pradera")
 	_check(ridden.size() == 3, "cruza subido a los tres molinos (%s)" % str(ridden.keys()))
 	_check(GameManager.fragments == 0, "la pradera no da fragmento")
-	await _frames(20)
+	_check(not sai.sprite.flip_h and sai.auto_walk > 0.0, "entra caminando al pueblo")
+	await _frames(120)
 	var scene := get_tree().current_scene
 	_check(scene != null and scene.scene_file_path.ends_with("level_06.tscn"), "después viene el nivel 6")
+	var other: CharacterBody2D = scene.get_node("sai")
+	_check(other.auto_walk > 0.0 or other.global_position.x > 60.0, "llega caminando al nivel 6")
+	await _frames(90)
+	_check(other.auto_walk == 0.0 and not scene.has_node("Fundido") and not GameManager.walking_in, "y ya lo maneja el jugador")
 
 
 func _dir(d: float) -> void:
@@ -210,7 +215,7 @@ func _closest_plank(mill: Node2D) -> Node2D:
 
 func _photos() -> void:
 	for s in [["1_llegada", 9, 60], ["2_paja", 38, 26], ["3_molino", 97, 90], ["4_comerciante", 116, 60],
-			["5_aldea", 160, 90], ["6_dos_molinos", 215, 120], ["7_acantilado", 256, 200], ["8_caballeros_oscuros", 278, 40], ["9_final", 382, 60]]:
+			["5_aldea", 160, 90], ["6_dos_molinos", 215, 120], ["7_acantilado", 256, 200], ["8_caballeros_oscuros", 278, 40], ["9_final", 376, 60], ["10_casas_en_llamas", 393, 60], ["11_arco_del_pueblo", 405, 60]]:
 		_open()
 		GameManager.play_music()
 		var x: float = s[1] * 16.0 + 8.0

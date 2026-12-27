@@ -35,6 +35,25 @@ func hitstop(duration := 0.05) -> void:
 	_hitstop_active = false
 
 
+## Funde la pantalla de una opacidad de negro a otra; `parent` es la escena que
+## lleva el velo (se va con ella).
+func fade_black(parent: Node, from: float, to: float, time: float) -> Tween:
+	var layer := CanvasLayer.new()
+	layer.name = "Fundido"
+	layer.layer = 50
+	var rect := ColorRect.new()
+	rect.color = Color(0, 0, 0, from)
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(rect)
+	parent.add_child(layer)
+	var t := layer.create_tween()
+	t.tween_property(rect, "color:a", to, time)
+	if to <= 0.0:
+		t.tween_callback(layer.queue_free)
+	return t
+
+
 ## Destello blanco sobre un sprite.
 func flash(node: CanvasItem, color := Color(4, 4, 4), time := 0.1) -> void:
 	if not is_instance_valid(node):

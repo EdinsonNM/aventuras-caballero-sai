@@ -4,7 +4,8 @@ extends Node
 ##   llegada (Lucero y el mensajero) -> lomas con rollos de paja -> molino que
 ##   cruza el primer barranco -> aldea atacada -> dos molinos seguidos ->
 ##   nubes negras, acantilado con paja y caballeros oscuros -> arena del
-##   Robot Gigante (jefe final) -> salida.
+##   Robot Gigante (jefe final) -> camino de adoquines con las primeras casas
+##   en llamas -> arco del pueblo, por donde Sai entra al nivel 6.
 ##   godot --headless --path . res://tools/build_level_05.tscn
 
 const LEVEL := "res://scenes/levels/level_05.tscn"
@@ -37,8 +38,15 @@ const SIGN := Vector2i(8, 3)
 const FENCE := Vector2i(9, 3)
 const BOTTOM_ROW := 8
 const FIRST := -6
-const END := 396
-const EXIT := 388
+const END := 422
+## Desde aquí la hierba se vuelve calle, y dónde está el arco del pueblo.
+const STREET := 388
+const GATE := 408
+const TOWN := "res://assets/sprites/town/"
+## [dibujo, columna del centro, altura del tejado, ancho] (medidas del nivel 6).
+## La última queda tras el arco, igual que la primera casa del nivel 6.
+const TOWN_HOUSES := [["house_5", 384, 58.0, 68.0], ["house_1", 396, 58.0, 84.0], ["house_2", GATE + 7, 90.0, 84.0]]
+const TOWN_LAMPS := [390, 402, GATE + 10]
 ## Arena del jefe: columna del muro, y del robot en píxeles desde el muro.
 const ARENA := 344
 const ROBOT_X := 292.0
@@ -47,7 +55,7 @@ const ARENA_END := 372
 const GROUND := [
 	[-6, 28, 0], [29, 46, -2], [47, 60, -4], [61, 76, -2], [77, 96, 0],
 	[107, 140, 0], [141, 200, -2], [213, 218, -2], [231, 262, -2],
-	[263, 300, -9], [305, 396, -9],
+	[263, 300, -9], [305, END, -9],
 ]
 ## Molinos: columna del eje, fila del suelo a los lados, radio y fase.
 const MILLS := [[102, 0, 58.0, 0.0], [207, -2, 64.0, 0.4], [225, -2, 64.0, 1.2]]
@@ -64,6 +72,7 @@ const DRONES := [32, 80, 194, 242, 274]
 var root: Node2D
 var mid: TileMapLayer
 var deco: TileMapLayer
+var street: TileMapLayer
 var ground := {}
 var rng := RandomNumberGenerator.new()
 
@@ -80,6 +89,8 @@ func _ready() -> void:
 	bg.set_script(load("res://scripts/parallax_bg.gd"))
 	bg.set("style", "pradera_dorada")
 	bg.set("horizon_world_y", -50.0)
+	bg.set("town_from", cx(ARENA_END + 1))
+	bg.set("town_to", cx(STREET + 10))
 	_add(root, bg)
 	var tm := Node2D.new()
 	tm.name = "TileMap"
@@ -87,6 +98,7 @@ func _ready() -> void:
 	var ts := _tileset()
 	deco = _layer(tm, "deco", ts, 0, false)
 	mid = _layer(tm, "mid", ts, 1, true)
+	street = _layer(tm, "calle", load(TOWN + "town_tileset.tres"), 1, true)
 	for g in GROUND:
 		for x in range(g[0], g[1] + 1):
 			ground[x] = g[2]
@@ -124,6 +136,9 @@ func _layer(parent: Node, n: String, ts: TileSet, z: int, solid: bool) -> TileMa
 func _paint() -> void:
 	for x in ground:
 		var row: int = ground[x]
+		if x >= STREET:
+			_paint_street(x, row)
+			continue
 		mid.set_cell(Vector2i(x, row), 0, GRASS)
 		mid.set_cell(Vector2i(x, row + 1), 0, DIRT)
 		for y in range(row + 2, BOTTOM_ROW + 3):
@@ -139,14 +154,14 @@ func _paint() -> void:
 	for y in range(-22, BOTTOM_ROW + 3):
 		mid.set_cell(Vector2i(END + 1, y), 0, EARTH[0])
 	# Plantas y cercas; el árbol alto ocupa tres casillas.
-	var busy := HAY + CHECKPOINTS + [4, 12, 86, 118, HOUSE, 54, 249, 292, 312, EXIT]
+	var busy := HAY + CHECKPOINTS + [4, 12, 86, 118, HOUSE, 54, 249, 292, 312]
 	var x := FIRST + 1
 	while x < END - 1:
 		x += rng.randi_range(3, 7)
 		var row = ground.get(x)
 		if row == null or ground.get(x - 1) != row or ground.get(x + 1) != row:
 			continue
-		if x >= ARENA - 3 and x <= ARENA_END:
+		if x >= ARENA - 3 and x <= ARENA_END or x >= TOWN_HOUSES[0][1] - 4:
 			continue
 		if busy.any(func(b): return absi(b - x) < (6 if b == HOUSE else 3)):
 			continue
@@ -162,6 +177,43 @@ func _paint() -> void:
 		deco.set_cell(Vector2i(s, ground[s] - 1), 0, SIGN)
 
 
+## Calle de adoquines del pueblo; al principio asoman losas sueltas de tierra.
+func _paint_street(x: int, row: int) -> void:
+	for y in range(row, BOTTOM_ROW + 3):
+		var deep := y - row
+		# El borde entre la tierra y la piedra va en diagonal, con dientes.
+		if deep >= 2 and x < STREET + deep / 2 + (y * 5) % 3:
+			mid.set_cell(Vector2i(x, y), 0, EARTH[1 if (x * 7 + y * 3) % 5 == 0 else 0])
+			continue
+		var tile := GRASS if deep == 0 else DIRT
+		if deep >= 2:
+			tile = EARTH[1 if (x * 7 + y * 3) % 5 == 0 else 0]
+		street.set_cell(Vector2i(x, y), 0, tile)
+
+
+## Las primeras casas, ya en llamas, y el arco de entrada.
+func _town_gate() -> void:
+	var holder := _holder("EntradaDelPueblo")
+	for h in TOWN_HOUSES:
+		var n := _town(holder, "Casa%d" % h[1], h[0], h[1])
+		n.set("top", h[2] + 1.0)
+		n.set("width", h[3])
+		n.set("frames", 8)  # FRAMES en tools/art/draw_town.py
+	for x in TOWN_LAMPS:
+		_town(holder, "Farola%d" % x, "lamp", x).set("glow_height", 38.0)
+	_town(holder, "Arco", "gate", GATE)
+
+
+func _town(parent: Node, n: String, tex: String, x: int) -> Node2D:
+	var t := Node2D.new()
+	t.name = n
+	t.set_script(load("res://scripts/props/town_prop.gd"))
+	t.set("texture", load(TOWN + tex + ".png"))
+	t.position = Vector2(cx(x), gy(x) + 1.0)
+	_add(parent, t)
+	return t
+
+
 ## Y del suelo en la columna x.
 func gy(x: int) -> float:
 	return ground[x] * 16.0
@@ -172,6 +224,7 @@ func cx(x: float) -> float:
 
 
 func _place() -> void:
+	_town_gate()
 	var sai: Node2D = _inst("sai", "sai", root, Vector2(cx(2), gy(2) - 8.0))
 	var cam := Camera2D.new()
 	cam.name = "Camera2D"
@@ -224,8 +277,10 @@ func _place() -> void:
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
 	exit.set_script(load("res://scripts/props/level_exit.gd"))
-	exit.position = Vector2(cx(EXIT), gy(EXIT))
+	exit.position = Vector2(cx(GATE), gy(GATE))
+	exit.set("size", Vector2(24, 400))
 	exit.set("locked", true)
+	exit.set("walk_through", true)
 	_add(root, exit)
 	_arena()
 	var env := Node.new()
