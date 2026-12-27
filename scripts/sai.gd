@@ -20,7 +20,10 @@ const HURT_TIME := 0.3
 ## Distancia del centro del sprite a los pies (para el squash & stretch).
 const FEET := 8.25
 
-enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE, HELD }
+enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE, HELD, ZIP }
+
+## En el suelo el viento empuja mucho menos que en el aire.
+const WIND_ON_FLOOR := 0.3
 
 ## Pulsaciones de saltar o atacar para soltarse de una garra.
 const ESCAPE_PRESSES := 4
@@ -122,6 +125,11 @@ var horse: Node2D = null
 var holder: Node2D
 var struggle := 0
 
+## Tirolina por la que se desliza (scripts/props/zipline.gd).
+var zip: Node2D = null
+## Empuje del viento en este cuadro; lo pone wind_zone.gd.
+var wind := 0.0
+
 var vine: Node2D = null
 var swing_len := 40.0
 var swing_angle := 0.0
@@ -205,14 +213,32 @@ func _physics_process(delta: float) -> void:
 			_state_swing(delta)
 			_update_visuals(delta)
 			return
+		State.ZIP:
+			_state_zip(delta)
+			_update_visuals(delta)
+			return
 		State.DEAD:
 			velocity.y = minf(velocity.y + gravity * delta, MAX_FALL)
 	if state != State.DEAD:
-		move_and_slide()
+		_move_with_wind()
 		_after_move()
 	else:
 		position += velocity * delta
 	_update_visuals(delta)
+
+
+## El viento mueve a Sai sin cambiar su propia velocidad.
+func _move_with_wind() -> void:
+	var push := wind
+	wind = 0.0
+	if state in [State.DASH, State.HELD, State.RIDE]:
+		push = 0.0
+	elif is_on_floor():
+		push *= WIND_ON_FLOOR
+	velocity.x += push
+	move_and_slide()
+	if not is_on_wall():
+		velocity.x -= push
 
 
 func _tick_timers(delta: float) -> void:
@@ -376,6 +402,44 @@ func release_vine(jump := false) -> void:
 		jump_cut_done = true
 		_play("jump")
 		squash = Vector2(0.75, 1.3)
+
+
+# ====== TIROLINA ======
+
+func grab_zip(z: Node2D) -> void:
+	zip = z
+	state = State.ZIP
+	facing = 1 if z.direction().x >= 0.0 else -1
+	used_double_jump = false
+	air_dash_used = false
+	jump_buffer = 0.0
+	squash = Vector2(0.85, 1.15)
+	sprite.play("saltando")
+
+
+func _state_zip(delta: float) -> void:
+	var prev := global_position
+	var arrived: bool = zip.slide(self, delta)
+	velocity = (global_position - prev) / maxf(delta, 0.001)
+	if Input.is_action_just_pressed("jump"):
+		release_zip(-250.0)
+	elif arrived:
+		release_zip(-120.0)
+
+
+## Se suelta de la tirolina con un salto y conserva el impulso.
+func release_zip(jump_speed := 0.0) -> void:
+	if zip == null:
+		return
+	zip.release()
+	zip = null
+	vine_cooldown = 0.5
+	state = State.NORMAL
+	jump_buffer = 0.0
+	velocity = Vector2(facing * RUN_SPEED, jump_speed)
+	jump_cut_done = true
+	if jump_speed < 0.0:
+		_play("jump")
 
 
 # ====== ATRAPADO POR UNA GARRA ======
@@ -917,6 +981,7 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 		return
 	if state == State.SWING:
 		release_vine()
+	release_zip()
 	if holder:
 		let_go()
 	_end_attack()
@@ -958,6 +1023,7 @@ func die() -> void:
 		return
 	if vine:
 		release_vine()
+	release_zip()
 	if holder:
 		let_go()
 	if horse:
@@ -980,6 +1046,7 @@ func fall_death() -> void:
 		return
 	if vine:
 		release_vine()
+	release_zip()
 	state = State.DEAD
 	velocity = Vector2.ZERO
 	_play("hurt")

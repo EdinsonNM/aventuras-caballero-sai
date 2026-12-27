@@ -519,6 +519,87 @@ def pueblo_tejados():
     tr.save("pueblo_tejados", length, fade_tail=1)
 
 
+# --- Nivel 7: Techos de la Tormenta (carrera bajo la lluvia) ------------------
+def techos_tormenta():
+    bpm = 144
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("D", "m"), ("D", "m"), ("A#", "M"), ("C", "M"),
+            ("D", "m"), ("F", "M"), ("G", "m"), ("A", "M"),
+            ("A#", "M"), ("C", "M"), ("D", "m"), ("F", "M"),
+            ("G", "m"), ("A#", "M"), ("A", "M"), ("A", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        mid = chord_notes(root, kind, 4)
+        for k in range(8):  # bajo que corre
+            tr.tone(t0 + k * beat / 2, beat * 0.4, lo[(0, 0, 2, 0, 1, 0, 2, 1)[k]], "tri", 0.27, decay=7)
+            tr.hat(t0 + k * beat / 2 + beat / 4, 0.04)
+        for k in range(16):  # gotas de lluvia
+            tr.tone(t0 + k * beat / 4, beat * 0.16, mid[(0, 1, 2, 1)[k % 4]] * (2 if k % 8 > 3 else 1), "square", 0.032, duty=0.125, decay=16)
+        tr.kick(t0, 0.36)
+        tr.kick(t0 + 2 * beat, 0.36)
+        tr.kick(t0 + 2.5 * beat, 0.26)
+        tr.snare(t0 + beat, 0.13)
+        tr.snare(t0 + 3 * beat, 0.13)
+        if b % 8 == 7:  # trueno lejano
+            tr.noise(t0 + 2 * beat, 1.4, 0.16, decay=2.6, period=30)
+    mel = [("D5", 1), ("F5", 0.5), ("A5", 1.5), ("G5", 0.5), ("F5", 0.5), ("E5", 1), ("F5", 1), ("D5", 2),
+           ("D5", 0.5), ("F5", 0.5), ("A#5", 2), ("A5", 1), ("G5", 1.5), ("E5", 0.5), ("C5", 2),
+           ("D5", 1), ("F5", 0.5), ("A5", 1.5), ("D6", 1), ("C6", 1.5), ("A5", 0.5), ("F5", 2),
+           ("G5", 1), ("A#5", 1), ("D6", 1), ("A#5", 1), ("C#6", 1.5), ("A5", 0.5), ("E5", 2),
+           ("F5", 1), ("A#5", 1), ("D6", 2), ("E5", 1), ("G5", 1), ("C6", 2),
+           ("A5", 0.5), ("D6", 0.5), ("F6", 1), ("E6", 0.5), ("D6", 1.5), ("C6", 1), ("A5", 1), ("F5", 2),
+           ("G5", 1), ("A5", 0.5), ("A#5", 1.5), ("G5", 1), ("D6", 1), ("C6", 0.5), ("A#5", 0.5), ("G5", 2),
+           ("A5", 1.5), ("C#6", 0.5), ("E6", 2), ("A5", 3), ("-", 1)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.11, duty=0.25, decay=1.6, vib=0.008)
+    tr.save("techos_tormenta", length, fade_tail=1)
+
+
+# --- Dragón Mecánico: persecución, con rugidos graves -------------------------
+def dragon_mecanico():
+    bpm = 168
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [("C", "m"), ("C", "m"), ("G#", "M"), ("G", "M"),
+            ("C", "m"), ("C", "m"), ("F", "m"), ("G", "M"),
+            ("G#", "M"), ("A#", "M"), ("C", "m"), ("D#", "M"),
+            ("F", "m"), ("C#", "M"), ("G", "M"), ("G", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    riff = [0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 1, 2, 1, 0, 2]
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        mid = chord_notes(root, kind, 4)
+        for k, n in enumerate(riff):
+            tr.tone(t0 + k * beat / 4, beat / 4 * 0.8, lo[n], "tri", 0.24, decay=8)
+            tr.tone(t0 + k * beat / 4, beat / 4 * 0.5, lo[n] * 2, "square", 0.03, duty=0.125, decay=18)
+        for f in mid:
+            for k in (0, 1.5, 3):
+                tr.tone(t0 + k * beat, beat * 0.5, f, "square", 0.035, duty=0.25, decay=5)
+        for k in range(4):
+            tr.kick(t0 + k * beat, 0.42)
+            tr.hat(t0 + (k + 0.5) * beat, 0.05)
+            if k % 2:
+                tr.snare(t0 + k * beat, 0.19)
+        if b % 4 == 3:
+            for k in range(4):
+                tr.snare(t0 + (3 + k / 4) * beat, 0.12)
+    mel = [("C5", 0.5), ("D#5", 0.5), ("G5", 1), ("C6", 1), ("G5", 1), ("G#5", 1), ("G5", 1), ("D#5", 2),
+           ("C6", 1), ("D#6", 1), ("C6", 1), ("G#5", 1), ("B5", 2), ("G5", 2),
+           ("C5", 0.5), ("D#5", 0.5), ("G5", 1), ("C6", 1), ("D#6", 1), ("D6", 1), ("C6", 1), ("G5", 2),
+           ("G#5", 1), ("C6", 1), ("F6", 1), ("C6", 1), ("D6", 2), ("B5", 2),
+           ("D#6", 1.5), ("C6", 0.5), ("G#5", 2), ("F6", 1.5), ("D6", 0.5), ("A#5", 2),
+           ("G6", 1), ("D#6", 1), ("C6", 1), ("G5", 1), ("A#5", 1), ("G5", 1), ("D#6", 2),
+           ("F6", 1), ("C6", 1), ("G#5", 2), ("F6", 1), ("C#6", 1), ("G#5", 2),
+           ("B5", 0.5), ("D6", 0.5), ("G6", 3), ("F6", 1), ("D6", 1), ("B5", 2)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.11, duty=0.25, decay=1.3, vib=0.012)
+    tr.save("dragon_mecanico", length, fade_tail=1)
+
+
 if __name__ == "__main__":
     bosque()
     cuevas()
@@ -531,3 +612,5 @@ if __name__ == "__main__":
     pradera_dorada()
     robot_gigante()
     pueblo_tejados()
+    techos_tormenta()
+    dragon_mecanico()

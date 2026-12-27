@@ -128,9 +128,10 @@ func _choose_levels() -> void:
 		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 3],
 		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 4],
 		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 4],
+		[["high_jump", "charged_attack", "wall_jump", "double_jump"], 4],
 	]
 	_check(want.size() == last + 1, "la prueba cubre todos los niveles")
-	for i: int in [1, 2, 3, 4, 5, 6, 6, 0]:
+	for i: int in [1, 2, 3, 4, 5, 6, 7, 7, 0]:
 		var from := GameManager.current_level
 		await _key(KEY_F10)
 		var m := _menu()

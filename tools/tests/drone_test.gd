@@ -19,7 +19,7 @@ func _ready() -> void:
 	for l in GameManager.LEVELS:
 		var deps := Array(ResourceLoader.get_dependencies(l.scene))
 		var has: bool = deps.any(func(d): return d.ends_with("enemies/drone.tscn"))
-		_check(has == (l.scene in [LEVEL, "res://scenes/levels/level_06.tscn"]), "%s: %s" % [l.name, "tiene drones" if has else "sin drones"])
+		_check(has == (l.scene in [LEVEL, "res://scenes/levels/level_06.tscn", "res://scenes/levels/level_07.tscn"]), "%s: %s" % [l.name, "tiene drones" if has else "sin drones"])
 	await _in_place()
 	await _catch()
 	await _sides()

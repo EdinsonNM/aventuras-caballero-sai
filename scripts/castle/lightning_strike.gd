@@ -8,6 +8,8 @@ const CU := preload("res://scripts/castle/castle_util.gd")
 @export var offset := 0.0
 @export var warn_time := 1.0
 @export var height := 220.0
+## Cae una sola vez, tras el aviso, y desaparece (lo usan los jefes).
+@export var once := false
 
 var t := 0.0
 var bolt := 0.0
@@ -33,7 +35,7 @@ func _ready() -> void:
 	glow = CU.light(Color(0.8, 0.85, 1.0), 3.0, 0.0)
 	glow.position = Vector2(0, -40)
 	add_child(glow)
-	t = offset
+	t = period - 0.15 - warn_time if once else offset
 	z_index = 4
 
 
@@ -55,6 +57,8 @@ func _physics_process(delta: float) -> void:
 		for b in get_overlapping_bodies():
 			if b.is_in_group("jugador") and b.has_method("take_hit"):
 				b.take_hit(1, global_position + Vector2(0, -30))
+		if once and bolt <= 0.0:
+			queue_free()
 	else:
 		glow.energy = 0.0
 	queue_redraw()

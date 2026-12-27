@@ -12,6 +12,8 @@
 | `assets/music/cabalgata.ogg` | Camino al Castillo (a caballo) | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/pradera_dorada.ogg` | Nivel 5, Pradera Dorada | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/pueblo_tejados.ogg` | Nivel 6, Pueblo de los Tejados | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
+| `assets/music/techos_tormenta.ogg` | Nivel 7, Techos de la Tormenta | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
+| `assets/music/dragon_mecanico.ogg` | Jefe del nivel 7, Dragón Mecánico | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/robot_gigante.ogg` | Jefe del nivel 5, Robot Gigante | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/castillo_morgrath.ogg` | Nivel 4, Castillo de Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/jefe_final.ogg` | Pelea con Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
@@ -21,7 +23,7 @@ Para regenerar las pistas propias:
 
 ```bash
 python3 tools/music/compose_chiptunes.py
-for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata pradera_dorada robot_gigante pueblo_tejados; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
+for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata pradera_dorada robot_gigante pueblo_tejados techos_tormenta dragon_mecanico; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
 ```
 
 ## Sonidos de los jefes
@@ -55,3 +57,7 @@ El tileset, los rollos de paja, los molinos y el caballero mensajero se dibujan 
 ## Pueblo de los Tejados
 
 Las casas, el puesto, la torre del reloj, las farolas, la calle y el pueblo del fondo (nivel 6) se dibujan con `tools/art/draw_town.py`; el tanque y su piloto, con `tools/art/draw_tank.py`; los robots peleador y espadachín, con `tools/art/draw_boxer_robot.py` y `draw_sword_robot.py`; el Tanque Gigante, con `tools/art/draw_giant_tank.py`. Propios, del proyecto.
+
+## Techos de la Tormenta
+
+Los edificios, las escaleras, las veletas, los depósitos y la ciudad del fondo (nivel 7) se dibujan con `tools/art/draw_storm_roofs.py`; el Dragón Mecánico, diseño propio, con `tools/art/draw_dragon.py`. El viento sale de `tools/music/compose_item_sfx.py` y el rugido de `tools/music/compose_boss_sfx.py`. Propios, del proyecto.

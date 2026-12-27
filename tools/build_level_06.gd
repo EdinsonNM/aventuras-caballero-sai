@@ -3,7 +3,8 @@ extends Node
 ## llamas, en el otro reino:
 ##   arco de entrada -> mercado -> primer canal -> casa atacada -> canal grande
 ##   (se cruza de tejado en tejado) -> plaza del reloj -> otra casa atacada ->
-##   segundo canal, ya de noche -> última calle -> arco de salida.
+##   segundo canal, ya de noche -> última calle -> Tanque Gigante -> arco y
+##   escaleras que suben a los techos (el nivel 7).
 ##   godot --headless --path . res://tools/build_level_06.tscn
 
 const LEVEL := "res://scenes/levels/level_06.tscn"
@@ -35,8 +36,13 @@ const BUSHES := [Vector2i(1, 3), Vector2i(1, 4), Vector2i(1, 6), Vector2i(1, 5)]
 const SIGN := Vector2i(8, 3)
 const BOTTOM_ROW := 8
 const FIRST := -6
-const END := 458
-const EXIT := 450
+const END := 474
+## El arco, las escaleras (primera columna) y la casa a la que suben.
+const GATE := 445
+const STAIRS := 450
+const TOP_HOUSE := 462
+## Dónde acaba el nivel, ya sobre el tejado.
+const EXIT := 463
 ## Arena del Tanque Gigante: columna del muro y dónde acaba.
 const ARENA := 414
 const ARENA_END := 441
@@ -56,7 +62,7 @@ const STREET_HOUSES := [
 	[5, 18], [1, 27], [2, 35], [3, 43], [4, 62], [2, 71],
 	[2, 90], [5, 98], [3, 131], [1, 139],
 	[1, 224], [5, 241], [2, 254], [3, 262], [4, 280], [2, 318],
-	[1, 378], [4, 387], [3, 396],
+	[1, 378], [4, 387], [3, 396], [4, TOP_HOUSE],
 ]
 const CANAL_HOUSES := [
 	[1, 156], [2, 164], [3, 172], [4, 181], [1, 190], [5, 206], [1, 213],
@@ -150,13 +156,13 @@ func _paint() -> void:
 	for y in range(-24, BOTTOM_ROW + 3):
 		mid.set_cell(Vector2i(END + 1, y), 0, FILL[0])
 	# Arbustos entre las casas.
-	var busy := CHECKPOINTS + LAMPS + HAY + [2, 6, 12, 23, 82, 103, 232, EXIT, TOWER]
+	var busy := CHECKPOINTS + LAMPS + HAY + [2, 6, 12, 23, 82, 103, 232, GATE, TOWER]
 	var x := FIRST + 1
 	while x < END - 1:
 		x += rng.randi_range(4, 8)
 		if not (ground.has(x) and ground.has(x - 1) and ground.has(x + 1)):
 			continue
-		if x >= ARENA - 2 and x <= ARENA_END:
+		if x >= ARENA - 2 and x <= ARENA_END or x >= STAIRS - 2:
 			continue
 		if busy.any(func(b): return absi(b - x) < 3) or STALLS.any(func(b): return absi(b - x) < 4) or ATTACKED.any(func(b): return absi(b - x) < 7):
 			continue
@@ -222,8 +228,8 @@ func _place() -> void:
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
 	exit.set_script(load("res://scripts/props/level_exit.gd"))
-	exit.position = Vector2(cx(EXIT), 0)
-	exit.set("size", Vector2(24, 400))
+	exit.position = Vector2(cx(EXIT), -roofs[TOP_HOUSE])
+	exit.set("size", Vector2(24, 300))
 	exit.set("locked", true)
 	_add(root, exit)
 	_arena()
@@ -272,7 +278,12 @@ func _arena() -> void:
 func _houses() -> void:
 	var holder := _holder("Pueblo")
 	var i := 0
-	for x in [6, EXIT]:
+	var stairs := StaticBody2D.new()
+	stairs.name = "Escaleras"
+	stairs.set_script(load("res://scripts/props/stairs.gd"))
+	stairs.position = Vector2(STAIRS * 16.0 + 11.0, 0)
+	_add(root, stairs)
+	for x in [6, GATE]:
 		_town(holder, "Arco%d" % x, "gate", Vector2(cx(x), 1))
 	for h in STREET_HOUSES + CANAL_HOUSES:
 		i += 1
@@ -356,7 +367,7 @@ func _coins() -> void:
 			pts.append(Vector2(cx(x), -12.0))
 	# Tres sobre cada tejado, siguiendo la cumbre.
 	for h in STREET_HOUSES + CANAL_HOUSES:
-		if h[1] == ROOF_CHECKPOINT:
+		if h[1] in [ROOF_CHECKPOINT, TOP_HOUSE]:
 			continue
 		var x: float = cx(h[1]) if HOUSES[h[0]][2] < 80.0 else h[1] * 16.0
 		for k in [-1, 0, 1]:
@@ -367,6 +378,9 @@ func _coins() -> void:
 			pts.append(Vector2(cx(x), -56.0 - k * 20.0))
 	for d in DOCKS:
 		pts.append(Vector2(cx(d), -14.0))
+	# Subiendo las escaleras.
+	for k in 5:
+		pts.append(Vector2(STAIRS * 16.0 + 30.0 + k * 24.0, -34.0 - k * 16.0))
 	# Premio por subir a la torre del reloj.
 	for k in [-2, -1, 1, 2]:
 		pts.append(Vector2(cx(TOWER) + k * 13.0, -182.0))

@@ -19,7 +19,7 @@ func _ready() -> void:
 	get_tree().current_scene = null
 	for l in GameManager.LEVELS:
 		var has: bool = Array(ResourceLoader.get_dependencies(l.scene)).any(func(d): return d.ends_with(ROBOT))
-		_check(has == (l.scene == LEVEL), "%s: %s" % [l.name, "tiene robots peleadores" if has else "sin robots peleadores"])
+		_check(has == (l.scene in [LEVEL, "res://scenes/levels/level_07.tscn"]), "%s: %s" % [l.name, "tiene robots peleadores" if has else "sin robots peleadores"])
 	await _attack()
 	await _interrupt()
 	await _roof()
