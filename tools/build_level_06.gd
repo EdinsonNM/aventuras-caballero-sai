@@ -1,5 +1,6 @@
 extends Node
-## Construye el nivel 6, el Pueblo de los Tejados, en el otro reino:
+## Construye el nivel 6, el Pueblo de los Tejados, atacado y en
+## llamas, en el otro reino:
 ##   arco de entrada -> mercado -> primer canal -> casa atacada -> canal grande
 ##   (se cruza de tejado en tejado) -> plaza del reloj -> otra casa atacada ->
 ##   segundo canal, ya de noche -> última calle -> arco de salida.
@@ -62,7 +63,6 @@ const DOCKS := [79.0, 196.5, 200.5, 367.0]
 const STALLS := [52, 105, 146, 246, 312, 326]
 const TOWER := 271
 const LAMPS := [9, 57, 86, 125, 149, 220, 236, 288, 309, 329, 375, 404]
-const BUNTING := [[50, 66], [142, 62], [247, 66], [315, 62]]
 const CHECKPOINTS := [86, 148, 220, 327, 375]
 ## Punto de control a mitad del canal grande, sobre un tejado.
 const ROOF_CHECKPOINT := 181
@@ -192,7 +192,7 @@ func _place() -> void:
 	var man := Node2D.new()
 	man.name = "Mensajero"
 	man.set_script(load("res://scripts/props/messenger.gd"))
-	man.set("lines", PackedStringArray(["¡Este es mi pueblo, Sai!", "Los esqueletos atacan nuestras casas.", "¡Sube a los tejados para cruzar los canales!"]))
+	man.set("lines", PackedStringArray(["¡Mi pueblo está en llamas, Sai!", "Los esqueletos destruyeron nuestras casas.", "¡Sube a los tejados para cruzar los canales!"]))
 	man.position = Vector2(cx(12), 0)
 	_add(root, man)
 	var traps := _holder("Paja")
@@ -241,6 +241,7 @@ func _houses() -> void:
 		var n := _town(holder, "Casa%d" % i, kind[0], Vector2(x, 1))
 		n.set("top", kind[1] + 1.0)
 		n.set("width", kind[2])
+		n.set("frames", 8)  # FRAMES en tools/art/draw_town.py
 	for x in STALLS:
 		var n := _town(holder, "Puesto%d" % x, "stall", Vector2(cx(x), 1))
 		n.set("top", 37.0)
@@ -254,8 +255,6 @@ func _houses() -> void:
 		n.set("width", 46.0)
 	for x in LAMPS:
 		_town(holder, "Farola%d" % x, "lamp", Vector2(cx(x) + 12.0, 1)).set("glow_height", 38.0)
-	for b in BUNTING:
-		_town(holder, "Banderines%d" % b[0], "bunting", Vector2(cx(b[0]), -b[1]))
 	# El agua llena cada hueco entre dos tramos de calle.
 	for k in GROUND.size() - 1:
 		var from: int = GROUND[k][1] + 1

@@ -4,6 +4,8 @@ extends Node2D
 ## altura; se atraviesa desde abajo y por delante se pasa caminando.
 
 @export var texture: Texture2D
+## Cuadros de animación del dibujo, uno debajo de otro (las casas que arden).
+@export var frames := 1
 ## Altura donde se pisa, en píxeles sobre los pies (0 = solo adorno).
 @export var top := 0.0
 ## Ancho de la parte que se pisa.
@@ -14,11 +16,21 @@ extends Node2D
 @export var glow_height := 0.0
 
 
+const FPS := 9.0
+
+var sprite: Sprite2D
+var _t := 0.0
+
+
 func _ready() -> void:
-	var s := Sprite2D.new()
-	s.texture = texture
-	s.position = Vector2(0, sink - texture.get_height() / 2.0)
-	add_child(s)
+	sprite = Sprite2D.new()
+	sprite.texture = texture
+	sprite.vframes = frames
+	sprite.position = Vector2(0, sink - texture.get_height() / frames / 2.0)
+	add_child(sprite)
+	# Cada casa empieza en un momento distinto: el fuego no va a la vez.
+	_t = fposmod(position.x * 0.013, 1.0) * frames / FPS
+	set_process(frames > 1)
 	if top > 0.0 or sink > 0.0:
 		var body := StaticBody2D.new()
 		body.name = "Tejado"
@@ -36,3 +48,8 @@ func _ready() -> void:
 		var l := preload("res://scripts/props/cave_util.gd").light(Color(1.0, 0.8, 0.45), 2.0, 0.55)
 		l.position = Vector2(0, -glow_height)
 		add_child(l)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	sprite.frame = int(_t * FPS) % frames

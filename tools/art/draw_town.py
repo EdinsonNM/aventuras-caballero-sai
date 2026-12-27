@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Dibuja el pueblo del nivel 6 (pixel art propio): calle de adoquines, casas
-con tejado donde se pisa, puesto del mercado, torre del reloj, farola, arco de
-entrada, muelle y las tres vistas del pueblo que van en el fondo.
+destruidas y en llamas cuyo tejado se pisa, puesto del mercado, torre del reloj, farola, arco de
+entrada, muelle y las tres vistas del pueblo ardiendo que van en el fondo.
+
+Las casas y las vistas llevan FRAMES cuadros, uno debajo de otro, con el fuego
+y el humo en movimiento; la animación encaja al repetirse.
 
     python3 tools/art/draw_town.py
 
 Crea assets/sprites/town/*.png. El tileset sale del de la Pradera de Lumen.
 """
+import math
 import os
 import random
 
@@ -27,6 +31,49 @@ PURPLE = [(178, 122, 204, 255), (134, 82, 166, 255), (92, 54, 124, 255)]
 GLASS = [(255, 238, 140, 255), (255, 200, 70, 255)]
 WHITE = (255, 248, 232, 255)
 BG_W = 384
+FRAMES = 8
+SOOT = (40, 26, 32, 255)
+FIRE = [(255, 240, 150, 255), (255, 188, 60, 255), (248, 118, 36, 255), (206, 58, 34, 255)]
+SMOKE = [(96, 82, 92), (70, 58, 70)]
+
+
+def flame(im, cx, base, w, h, frame, seed, tint=lambda c: c):
+    """Llama de w x h px con la base en (cx, base): lenguas que suben y bajan."""
+    px = im.load()
+    for x in range(-(w // 2), w - w // 2):
+        edge = 1 - abs(x + 0.5) / (w / 2 + 0.5)
+        a = 2 * math.pi * frame / FRAMES
+        tall = h * edge ** 0.7 * (0.72 + 0.28 * math.sin(a + x * 1.3 + seed))
+        lean = math.sin(a + seed) * 1.5
+        for k in range(int(tall)):
+            q = (int(cx + x + lean * k / h), base - k)
+            if not (0 <= q[0] < im.width and 0 <= q[1] < im.height):
+                continue
+            t = k / max(1.0, tall) + (1 - edge) * 0.5
+            px[q] = tint(FIRE[0 if t < 0.3 else 1 if t < 0.6 else 2 if t < 0.9 else 3])
+
+
+def smoke(im, cx, base, height, frame, seed, size, alpha):
+    """Columna de humo que sube: cada bocanada avanza hasta la siguiente."""
+    layer = new(im.width, im.height)
+    d = ImageDraw.Draw(layer)
+    gap = 16
+    for i in range(height // gap):
+        rise = (i + frame / FRAMES) * gap
+        t = rise / height
+        r = size * (0.5 + t)
+        x = cx + t * t * 16 + math.sin(rise * 0.12 + seed) * 2
+        y = base - rise
+        c = SMOKE[1 if t < 0.4 else 0]
+        d.ellipse((round(x - r), round(y - r), round(x + r), round(y + r)), fill=c + (int(alpha * (1 - t) * 255),))
+    im.alpha_composite(layer)
+
+
+def stack(frames):
+    out = new(frames[0].width, frames[0].height * len(frames))
+    for i, f in enumerate(frames):
+        out.paste(f, (0, i * f.height))
+    return out
 
 
 def new(w, h):
@@ -87,14 +134,6 @@ def window(d, x, y, w=12, h=13, shutters=None):
     d.line((x - 1, y + h, x + w, y + h), fill=WOOD[0])
 
 
-def flowers(d, x, y, rng):
-    d.rectangle((x - 1, y, x + 12, y + 2), fill=WOOD[1])
-    for k in range(x - 1, x + 13):
-        d.point((k, y - 1), fill=GREEN[1])
-        if rng.random() < 0.5:
-            d.point((k, y - 2), fill=rng.choice((RED[0], WHITE, GLASS[1])))
-
-
 def roof(d, w, y0, h, pal, rng):
     """Tejado plano por arriba (la cumbre, donde se pisa) y con aleros."""
     for k in range(h):
@@ -115,6 +154,58 @@ def roof(d, w, y0, h, pal, rng):
     d.rectangle((1, y0 + h - 2, w - 2, y0 + h - 1), fill=WOOD[2])
 
 
+def broken_window(im, x, y, w, h, burning, rng):
+    """Ventana sin cristales, con hollín encima; burning = arde por dentro."""
+    px = im.load()
+    for k in range(9):  # hollín
+        for sx in range(x - 1, x + w + 1):
+            q = (sx, y - 1 - k)
+            if q[1] >= 0 and px[q][3] and rng.random() > k / 9:
+                px[q] = mix(px[q], SOOT[:3], 0.6)
+    d = ImageDraw.Draw(im)
+    d.rectangle((x + 1, y + 1, x + w - 2, y + h - 2), fill=FIRE[3] if burning else SOOT)
+    if burning:
+        d.rectangle((x + 2, y + 5, x + w - 3, y + h - 2), fill=FIRE[2])
+    d.line((x + 1, y + 2, x + 4, y + 5), fill=WOOD[1])  # marco partido
+    d.line((x + w - 3, y + h - 6, x + w - 5, y + h - 2), fill=WOOD[1])
+
+
+def ruin(im, w, top, rh, h, windows, rng):
+    """Agujeros en el tejado (nunca en la cumbre, que se pisa), esquinas
+    caídas, grietas y ventanas rotas. Devuelve dónde salen las llamas."""
+    px = im.load()
+    fires = []
+    side = rng.choice((0, 1))
+    for k in range(9, rh + 5):  # esquina del tejado caída
+        for x in range(4 + (k - 9) * 3 // 5 + rng.randint(0, 2)):
+            px[(w - 1 - x) if side else x, top + k] = (0, 0, 0, 0)
+    for i in range(w // 40):
+        cx = int(w * (i + 0.5) / (w // 40)) + rng.randint(-6, 6)
+        r = rng.randint(9, 12)
+        for y in range(top + 6, top + rh - 2):
+            e = 1 - abs(y - (top + 15)) / 11
+            half = int(r * max(0, e) ** 0.6 + rng.randint(-1, 1))
+            for x in range(cx - half, cx + half):
+                if 4 < x < w - 5 and px[x, y][3]:
+                    # Vigas quemadas que asoman por el agujero.
+                    px[x, y] = WOOD[2] if (x - cx) % 7 == 0 or y == top + 13 else SOOT
+        fires.append((cx, top + rh - 3, r + 3, 17))
+    order = list(windows)
+    rng.shuffle(order)
+    burning = order[:max(1, len(order) // 2)]
+    for win in windows:
+        broken_window(im, *win, win in burning, rng)
+        if win in burning:
+            fires.append((win[0] + win[2] // 2, win[1] + win[3] - 2, win[2] - 1, 15))
+    for _ in range(w // 24):  # grietas
+        x, y = rng.randint(14, w - 15), rng.randint(top + rh + 6, h - 18)
+        for _ in range(9):
+            if px[x, y][3]:
+                px[x, y] = SOOT
+            x, y = min(w - 9, max(8, x + rng.choice((-1, 0, 1)))), y + 1
+    return fires
+
+
 def house(name, w, floors, pal, wall, seed, chimney=True):
     """Pies en la base del dibujo. La cumbre queda a floors * 32 + 26."""
     rng = random.Random(seed)
@@ -123,6 +214,7 @@ def house(name, w, floors, pal, wall, seed, chimney=True):
     h = top + rh + floors * fh
     im = new(w, h)
     d = ImageDraw.Draw(im)
+    windows = []
     l, r = 6, w - 7
     d.rectangle((l, top + rh - 1, r, h - 2), fill=wall[0])
     d.rectangle((r - 7, top + rh, r, h - 2), fill=wall[1])
@@ -156,8 +248,7 @@ def house(name, w, floors, pal, wall, seed, chimney=True):
                 d.rectangle((cx + 3, y1 - 11, cx + 4, y1 - 10), fill=GLASS[1])
             else:
                 window(d, cx - 6, y0 + 8, shutters=pal if step > 25 else None)
-                if f and rng.random() < 0.7:
-                    flowers(d, cx - 6, y0 + 23, rng)
+                windows.append((cx - 6, y0 + 8, 12, 13))
         if f == 0:
             for x in range(l, r, 8):  # zócalo de piedra
                 if door >= 0 and abs(x + 4 - int(l + step * (door + 0.5))) < 12:
@@ -171,7 +262,15 @@ def house(name, w, floors, pal, wall, seed, chimney=True):
         d.rectangle((x + 6, 3, x + 9, top + 3), fill=STONE[2])
         d.rectangle((x - 1, 1, x + 10, 3), fill=STONE[0])
     roof(d, w, top, rh, pal, rng)
-    outline(im).save(os.path.join(OUT, name + ".png"))
+    fires = ruin(im, w, top, rh, h, windows, rng)
+    outline(im)
+    frames = []
+    for f in range(FRAMES):
+        fr = im.copy()
+        for i, (x, y, fw, fh) in enumerate(fires):
+            flame(fr, x, y, fw, fh, f, i * 2.1)
+        frames.append(fr)
+    stack(frames).save(os.path.join(OUT, name + ".png"))
 
 
 def stall():
@@ -281,25 +380,15 @@ def small_things():
         d.line((x, 33, x, 42), fill=WOOD[2])
     outline(im).save(os.path.join(OUT, "gate.png"))
 
-    im = new(96, 22)  # banderines entre casas
-    d = ImageDraw.Draw(im)
-    cols = (RED[1], GLASS[1], BLUE[1], WHITE, GREEN[1])
-    for x in range(96):
-        y = round(10 * (1 - ((x - 47.5) / 47.5) ** 2)) + 1
-        d.point((x, y), fill=WOOD[2])
-        if x % 10 == 4:
-            for k in range(6):
-                d.line((x - 3 + k // 2, y + 1 + k, x + 3 - k // 2, y + 1 + k), fill=cols[x // 10 % 5])
-    im.save(os.path.join(OUT, "bunting.png"))
-
 
 def mix(c, haze, t):
     return tuple(round(a + (b - a) * t) for a, b in zip(c[:3], haze)) + (255,)
 
 
-def background(name, h, seed, sizes, haze, t, extra=None, win=0.6):
-    """Tira de BG_W px que se repite: casas sin borde y desteñidas por la
-    distancia. Las casas que se salen por un lado entran por el otro."""
+def background(name, h, seed, sizes, haze, t, extra=None, burn=0.5):
+    """Tira de BG_W px que se repite: casas en ruinas, sin borde y desteñidas
+    por la distancia. burn = parte de las casas que arde. Lo que se sale por un
+    lado entra por el otro."""
     rng = random.Random(seed)
     im = new(BG_W, h)
     d = ImageDraw.Draw(im)
@@ -314,13 +403,15 @@ def background(name, h, seed, sizes, haze, t, extra=None, win=0.6):
     rng.shuffle(order)
     if extra:
         extra(d, h, lambda c: mix(c, haze, t))
+    fires, smokes = [], []
+    soot = mix(SOOT, haze, t * 0.7)
     for x0, w, hh, pal, wall, kind in order:
-        r2 = random.Random(int(kind * 1e6))
-        lights = [r2.random() for _ in range(60)]
         for ox in (0, -BG_W):
             x = x0 + ox
             if x + w < 0:
                 continue
+            r2 = random.Random(int(kind * 1e6))
+            burning = r2.random() < burn
             y = h - hh
             rh = max(6, w * 2 // 5)
             d.rectangle((x, y, x + w - 1, h), fill=mix(wall[1], haze, t))
@@ -329,16 +420,41 @@ def background(name, h, seed, sizes, haze, t, extra=None, win=0.6):
                 ins = (rh - 1 - k) * (w // 2) // rh if kind < 0.45 else max(0, (rh - 1 - k) // 2)
                 c = pal[0] if k < 1 else (pal[2] if k % 4 == 3 else pal[1])
                 d.line((x - 2 + ins, y - rh + k, x + w + 1 - ins, y - rh + k), fill=mix(c, haze, t))
-            if kind > 0.6:
-                d.rectangle((x + 4, y - rh - 4, x + 7, y - rh + 2), fill=mix(STONE[2], haze, t))
+            # Mordisco dentado en el tejado: se ven las vigas quemadas.
+            cx = x + r2.randint(w // 4, w * 3 // 4)
+            half = r2.randint(w // 5, w // 3)
+            for bx in range(cx - half, cx + half + 1):
+                deep = int((1 - abs(bx - cx) / (half + 1)) * rh * 1.5) + r2.randint(0, 2)
+                for by in range(y - rh, min(h, y - rh + deep)):
+                    if 0 <= bx < BG_W and by >= 0:
+                        if by < y - rh // 3 and by < y - rh + deep - 3:
+                            im.putpixel((bx, by), (0, 0, 0, 0))
+                        else:
+                            im.putpixel((bx, by), soot)
+            for bx in range(cx - half + 2, cx + half, 5):
+                d.line((bx, y - rh // 2, bx, y + 1), fill=soot)
             ww = 2 if w < 24 else 4
-            i = 0
             for wy in range(y + 4, h - 4, ww * 3 + 2):
                 for wx in range(x + 4, x + w - ww - 2, ww * 2 + 3):
-                    lit = lights[i % 60] < win
-                    d.rectangle((wx, wy, wx + ww - 1, wy + ww + 1), fill=mix(GLASS[1], haze, t * 0.45) if lit else mix(WOOD[2], haze, t))
-                    i += 1
-    im.save(os.path.join(OUT, name + ".png"))
+                    lit = burning and r2.random() < 0.5
+                    d.rectangle((wx, wy, wx + ww - 1, wy + ww + 1), fill=mix(FIRE[2], haze, t * 0.3) if lit else soot)
+                    if lit and ww > 2 and r2.random() < 0.5:
+                        fires.append((wx + 2, wy + ww + 1, 5, 9, r2.random() * 6))
+            if burning:
+                fires.append((cx, y + 2, half * 2, rh + w // 5, r2.random() * 6))
+                smokes.append((cx, y - rh // 2, r2.random() * 6, max(3, w // 6)))
+    frames = []
+    for f in range(FRAMES):
+        fr = new(BG_W, h)
+        for x, y, s, size in smokes[::2]:
+            for ox in (-BG_W, 0, BG_W):
+                smoke(fr, x + ox, y, max(32, min(96, y // 16 * 16)), f, s, size, 0.55)
+        fr.alpha_composite(im)
+        for x, y, fw, fh, s in fires:
+            for ox in (-BG_W, 0, BG_W):
+                flame(fr, x + ox, y, fw, fh, f, s, lambda c: mix(c, haze, t * 0.35))
+        frames.append(fr)
+    stack(frames).save(os.path.join(OUT, name + ".png"))
 
 
 def far_extra(d, h, c):
@@ -381,6 +497,6 @@ if __name__ == "__main__":
     stall()
     clock_tower()
     small_things()
-    background("bg_far", 120, 5, (9, 16, 10, 24), (196, 178, 206), 0.62, far_extra, 0.35)
-    background("bg_mid", 110, 14, (18, 30, 24, 46), (186, 160, 188), 0.46, mid_extra, 0.55)
-    background("bg_near", 190, 25, (32, 50, 120, 146), (150, 122, 158), 0.36, None, 0.6)
+    background("bg_far", 130, 5, (9, 16, 10, 24), (196, 160, 176), 0.6, far_extra, 0.3)
+    background("bg_mid", 130, 14, (18, 30, 24, 46), (180, 134, 150), 0.46, mid_extra, 0.4)
+    background("bg_near", 230, 25, (32, 50, 120, 146), (138, 100, 122), 0.4, None, 0.6)
