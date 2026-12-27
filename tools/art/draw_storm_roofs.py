@@ -222,6 +222,23 @@ def props():
         d.line((x, 3, x, 9), fill=WOOD[2])
     outline(im).save(os.path.join(OUT, "pergola.png"))
 
+    im = new(46, 58)  # globo del que cuelga una cuerda (pelea en el aire)
+    d = ImageDraw.Draw(im)
+    d.ellipse((2, 1, 43, 42), fill=RED[1])
+    d.polygon([(6, 32), (39, 32), (27, 47), (18, 47)], fill=RED[1])
+    for x0, x1, k in ((10, 35, CREAM), (17, 28, RED)):
+        d.ellipse((x0, 1, x1, 42), fill=k[1])
+        d.polygon([(x0 + 1, 32), (x1 - 1, 32), (25 if x1 > 30 else 24, 47), (20 if x1 > 30 else 21, 47)], fill=k[1])
+    d.arc((2, 1, 43, 42), 180, 280, fill=CREAM[0])
+    d.arc((3, 2, 42, 41), 0, 80, fill=RED[2])
+    d.rectangle((4, 23, 41, 25), fill=BRASS[1])
+    d.line((4, 23, 41, 23), fill=BRASS[0])
+    d.line((18, 47, 18, 52), fill=WOOD[2])
+    d.line((27, 47, 27, 52), fill=WOOD[2])
+    d.rectangle((15, 51, 30, 56), fill=WOOD[1])
+    d.rectangle((15, 51, 30, 52), fill=WOOD[0])
+    outline(im).save(os.path.join(OUT, "balloon.png"))
+
     im = new(48, 14)  # tablones sueltos entre dos techos
     d = ImageDraw.Draw(im)
     for k in range(3):

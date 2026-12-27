@@ -384,6 +384,11 @@ func _state_swing(delta: float) -> void:
 	sprite.rotation = -swing_angle * 0.5
 	if Input.is_action_just_pressed("jump"):
 		release_vine(true)
+	elif vine.is_in_group("globos") and Input.is_action_just_pressed("attack"):
+		# De las cuerdas de los globos se suelta dando un espadazo.
+		release_vine()
+		velocity.y = -130.0
+		_start_attack(3)
 
 
 func release_vine(jump := false) -> void:

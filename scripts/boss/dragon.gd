@@ -11,6 +11,11 @@ extends CharacterBody2D
 ## Segunda forma: al vaciar la barra pierde las alas y aparece otra. A pie,
 ##   muerde (y se le clavan los dientes), salta de lado a lado con ondas de
 ##   choque, echa fuego y sigue llamando a los rayos.
+## Tercera forma: al vaciar la segunda enciende los propulsores y rompe la
+##   azotea (dragon_sky.gd). La pelea sigue en el aire: Sai se cuelga de las
+##   cuerdas de unos globos y salta de ahí a pegarle en la cabeza. El dragón
+##   lanza bolas, quema la cuerda donde está Sai y embiste por abajo o por
+##   arriba; tras quemar o embestir se recalienta y deja la cabeza a mano.
 ## Suelta una poción en cada cambio. Las posiciones son locales a la arena.
 
 signal hp_changed(hp: int, max_hp: int)
@@ -31,6 +36,7 @@ const BALL := preload("res://scripts/props/dragon_fireball.gd")
 const STRIKE := preload("res://scripts/castle/lightning_strike.gd")
 const WAVE := preload("res://scripts/props/shockwave.gd")
 const POTION := preload("res://scenes/health_potion.tscn")
+const SKY := preload("res://scripts/boss/dragon_sky.gd")
 const V := preload("res://scripts/boss/boss_voice.gd")
 const WHO := "Dragón Mecánico"
 const COLOR := Color(1.0, 0.6, 0.45)
@@ -58,19 +64,25 @@ const EDGE := 52.0
 const FIRE_TOP := -40.0
 const DIVE_LOW := -42.0
 const DIVE_HIGH := -114.0
+## En el aire: embestida por abajo o por arriba, y altura a la que descansa.
+const SKY_LOW := -26.0
+const SKY_HIGH := -128.0
+const SKY_REST_Y := -88.0
 ## Mareado se recupera antes si ya ha recibido este daño.
 const STUN_LIMIT := 11
 
 @export var max_hp := 26
 @export var rage_hp := 32
+@export var sky_hp := 18
 ## Límites de la arena (x local); los pone el nivel.
 @export var arena_left := 8.0
 @export var arena_right := 376.0
 
 enum { SLEEP, ENTER, HOVER, BALLS, FIRE_GO, FIRE_WARN, FIRE, REST, DIVE_GO, DIVE_WARN, DIVE,
-	STORM_GO, STORM, FALL, STUN, ROAR_UP, BREAK, STAND, WALK, BITE_WARN, BITE, STUCK, LEAP_WARN, LEAP, DEAD }
+	STORM_GO, STORM, FALL, STUN, ROAR_UP, BREAK, STAND, WALK, BITE_WARN, BITE, STUCK, LEAP_WARN, LEAP,
+	RISE, SMASH, AIM, SCORCH, TIRED, DEAD }
 ## Quieto en el suelo y sin peligro: el momento de pegarle.
-const OPEN := [REST, STUN, STUCK, BREAK, DEAD, SLEEP]
+const OPEN := [REST, STUN, STUCK, BREAK, RISE, SMASH, DEAD, SLEEP]
 
 var mode := SLEEP
 var hp := 26
@@ -112,6 +124,9 @@ var part: CharacterBody2D
 var warning: Polygon2D
 var fire: Node2D
 var barrier: StaticBody2D
+## Solo en la tercera forma: los globos, y la cuerda que va a quemar.
+var sky: Node2D
+var rope: Node2D
 
 
 func _ready() -> void:
@@ -211,6 +226,8 @@ func awaken() -> void:
 # ====== CADA CUADRO ======
 
 func _rate() -> float:
+	if form == 3:
+		return 1.15
 	return 1.3 if phase == 2 or form == 2 else 1.0
 
 
@@ -232,7 +249,7 @@ func _physics_process(delta: float) -> void:
 				_ready_up(2.0)
 		HOVER:
 			_look()
-			_go(Vector2(_side_x(_side()), HOVER_Y + sin(life_t * 2.6) * 6.0), 90.0, delta)
+			_go(Vector2(_side_x(_side()), HOVER_Y + sin(life_t * 2.6) * 6.0), 90.0 if form == 1 else 170.0, delta)
 			if timer <= 0.0:
 				_choose()
 		STAND:
@@ -296,6 +313,21 @@ func _physics_process(delta: float) -> void:
 				_ready_up(0.5)
 		BREAK:
 			position.y = move_toward(position.y, STAND_Y, 260.0 * delta)
+		RISE:
+			velocity.y = move_toward(velocity.y, -420.0, 700.0 * delta)
+			position += velocity * delta
+		SMASH:
+			_smash(delta)
+		AIM:
+			_aim(delta)
+		SCORCH:
+			_scorch(delta)
+		TIRED:
+			_look()
+			if _go(Vector2(_side_x(_side()), SKY_REST_Y), 240.0, delta):
+				mode = REST
+				timer = 3.0
+				V.sfx(self, "robot_vapor", -4.0)
 		WALK:
 			_walk(delta)
 		BITE_WARN:
@@ -370,7 +402,7 @@ func mouth() -> Vector2:
 
 ## Vuelve a su postura y espera antes del siguiente ataque.
 func _ready_up(wait: float) -> void:
-	mode = HOVER if form == 1 else STAND
+	mode = STAND if form == 2 else HOVER
 	timer = wait / _rate()
 	head_goal = HEAD_UP
 	head_speed = 7.0
@@ -382,7 +414,10 @@ func _ready_up(wait: float) -> void:
 func _choose() -> void:
 	# Al azar, pero usa todos sus ataques antes de repetir.
 	if bag.is_empty():
-		bag = ["balls", "fire", "dive", "storm"] if form == 1 else ["bite", "leap", "fire", "storm", "bite", "leap"]
+		match form:
+			1: bag = ["balls", "fire", "dive", "storm"]
+			2: bag = ["bite", "leap", "fire", "storm", "bite", "leap"]
+			3: bag = ["scorch", "dive", "balls"]
 		bag.shuffle()
 		if bag[0] == last_attack:
 			bag.reverse()
@@ -394,7 +429,7 @@ func start_attack(what: String) -> void:
 	match what:
 		"balls":
 			mode = BALLS
-			shots_left = 3 if phase == 1 else 5
+			shots_left = 3 if phase == 1 or form == 3 else 5
 			timer = 0.7
 			V.sfx(self, "robot_apunta", -5.0, 0.7)
 		"fire":
@@ -403,8 +438,13 @@ func start_attack(what: String) -> void:
 				_fire_warn()
 		"dive":
 			mode = DIVE_GO
-			dives = phase
+			dives = 2 if form == 3 else phase
 			V.sfx(self, ROAR, -4.0, 1.2)
+		"scorch":
+			mode = AIM
+			timer = 1.2
+			rope = sky.near(_prey())
+			V.sfx(self, "res://assets/sounds/robot_carga.wav", -4.0, 0.7)
 		"storm":
 			mode = STORM_GO
 		"bite":
@@ -464,16 +504,16 @@ func _burn() -> void:
 func _dive_warn() -> void:
 	mode = DIVE_WARN
 	timer = 1.0 / _rate()
-	dive_y = [DIVE_LOW, DIVE_HIGH].pick_random()
+	dive_y = ([DIVE_LOW, DIVE_HIGH] if form == 1 else [SKY_LOW, SKY_HIGH]).pick_random()
 	_strip(arena_left, arena_right, dive_y - 32.0, dive_y + 34.0)
 	head_goal = Vector2(82, -4)
 	V.sfx(self, "robot_alarma", -7.0, 1.2)
 
 
 func _dive(delta: float) -> void:
-	velocity = Vector2(face * 400.0 * _rate(), 0)
+	velocity = Vector2(face * (400.0 * _rate() if form == 1 else 380.0), 0)
 	position += velocity * delta
-	if dive_y == DIVE_LOW and position.x > arena_left and position.x < arena_right:
+	if form == 1 and dive_y == DIVE_LOW and position.x > arena_left and position.x < arena_right:
 		Fx.dust(get_parent(), Vector2(position.x, 0), 3)
 	var out := arena_right + 150.0 if face > 0 else arena_left - 150.0
 	if (position.x - out) * face < 0.0:
@@ -482,6 +522,8 @@ func _dive(delta: float) -> void:
 	face = -face
 	if dives > 0:
 		_dive_warn()
+	elif form == 3:
+		_tire()
 	else:
 		position.y = HOVER_Y
 		_ready_up(1.6)
@@ -552,6 +594,53 @@ func _recover() -> void:
 	V.sfx(self, ROAR, -3.0, 1.1)
 
 
+# ------ en el aire ------
+
+## Recalentado: vuelve a su lado con la cabeza a la altura de las cuerdas.
+func _tire() -> void:
+	mode = TIRED
+	flame = 0.0
+	warning.visible = false
+	head_goal = HEAD_LOW + Vector2(0, 8)
+	head_speed = 5.0
+
+
+## Franja roja en la cuerda donde está Sai: hay que saltar a otra.
+func _aim(delta: float) -> void:
+	_look()
+	_go(Vector2(_side_x(_side()), HOVER_Y), 90.0, delta)
+	if not is_instance_valid(rope):
+		_ready_up(0.5)
+		return
+	var x := rope.position.x
+	_strip(x - 15.0, x + 15.0, rope.position.y - 4.0, rope.position.y + rope.length + 16.0)
+	_head_to(rope.position + Vector2(0, 40))
+	if timer <= 0.0:
+		mode = SCORCH
+		timer = 0.8
+		warning.visible = false
+		rope.burn()
+		Fx.shake(3.0, 0.7)
+		V.sfx(self, FLAME, 0.0, 0.75)
+
+
+func _scorch(delta: float) -> void:
+	flame = move_toward(flame, 1.0, delta * 6.0)
+	var at := rope.position
+	_head_to(at + Vector2(0, 40))
+	var p := _prey()
+	if flame > 0.6 and absf(p.x - at.x) < 17.0 and p.y > at.y and p.y < at.y + rope.length + 20.0:
+		_player().take_hit(1, position + get_parent().global_position)
+	if timer <= 0.0:
+		_tire()
+
+
+## Estira el cuello hacia un punto de la arena sin llegar a tocarlo.
+func _head_to(at: Vector2) -> void:
+	var d := (at - position) * Vector2(face, 1)
+	head_goal = Vector2(clampf(d.x - 70.0, 60.0, 88.0), clampf(d.y - 12.0, -40.0, 34.0))
+
+
 # ------ a pie ------
 
 func _walk(delta: float) -> void:
@@ -617,7 +706,7 @@ func _land() -> void:
 func _contact() -> void:
 	if mode in OPEN or mode in [ENTER, HOVER, BALLS, DIVE_GO, DIVE_WARN, STORM_GO, FALL, ROAR_UP]:
 		return
-	if form == 1 and mode == STORM:
+	if mode in [AIM, SCORCH, TIRED] or form == 1 and mode == STORM:
 		return
 	var half := Vector2(86, 37) if mode == DIVE else Vector2(38, 26)
 	var d := _prey() - position
@@ -640,7 +729,7 @@ func take_damage(_amount: int, from_pos: Vector2) -> void:
 
 
 func hit_head(amount: int, _from_pos: Vector2) -> void:
-	if dead or mode in [SLEEP, ENTER, BREAK]:
+	if dead or mode in [SLEEP, ENTER, BREAK, RISE, SMASH]:
 		return
 	hp = maxi(0, hp - amount)
 	hp_changed.emit(hp, max_hp)
@@ -652,6 +741,8 @@ func hit_head(amount: int, _from_pos: Vector2) -> void:
 	if hp <= 0:
 		if form == 1:
 			_lose_wings()
+		elif form == 2:
+			_take_off()
 		else:
 			_die()
 		return
@@ -665,7 +756,7 @@ func hit_head(amount: int, _from_pos: Vector2) -> void:
 		bag.clear()
 		V.say(self, WHO, "¡MÁS FUEGO! ¡MÁS RAYOS!", COLOR, 1.4)
 		_drop_potion()
-	elif form == 2 and not calmed and hp <= max_hp / 2:
+	elif form > 1 and not calmed and hp <= max_hp / 2:
 		calmed = true
 		_drop_potion()
 
@@ -717,9 +808,64 @@ func _lose_wings() -> void:
 	create_tween().tween_property(self, "position:x", leap_to.x, 0.9)
 
 
-func _drop_potion() -> void:
+## Tercera barra: enciende los propulsores, sube y se deja caer contra la
+## azotea, que se rompe. Mientras tanto llegan los globos.
+func _take_off() -> void:
+	_clear_shots()
+	_ready_up(0.0)
+	form = 3
+	mode = BREAK
+	calmed = false
+	bag.clear()
+	head_goal = HEAD_LOW
+	Fx.shake(6.0, 1.0)
+	V.sfx(self, "robot_apagado", -3.0, 1.1)
+	V.say(self, WHO, "¡SI YO CAIGO... TÚ CAES CONMIGO!", COLOR, 1.7)
+	sky = SKY.new()
+	sky.name = "Cielo"
+	sky.arena_left = arena_left
+	sky.arena_right = arena_right
+	get_parent().add_child(sky)
+	await get_tree().create_timer(1.3, false).timeout
+	mode = RISE
+	velocity = Vector2.ZERO
+	head_goal = HEAD_UP
+	V.sfx(self, ROAR, 0.0, 0.9)
+	V.sfx(self, "robot_misil", 0.0, 0.6)
+	Fx.shake(4.0, 0.8)
+	V.say(self, "Sai", "¡Vienen los globos del pueblo! ¡A las cuerdas!", SAI_COLOR, 2.0)
+	await get_tree().create_timer(1.9, false).timeout
+	mode = SMASH
+	position = Vector2((arena_left + arena_right) / 2.0 - face * 20.0, -330.0)
+	velocity = Vector2(0, 500)
+	head_goal = Vector2(82, 20)
+
+
+func _smash(delta: float) -> void:
+	var was := position.y
+	position += velocity * delta
+	if was < STAND_Y and position.y >= STAND_Y:
+		sky.break_roof()
+		Fx.shake(8.0, 0.9)
+		V.sfx(self, "golpe_suelo", 2.0, 0.6)
+		V.sfx(self, "res://assets/sounds/castle/derrumbe.wav", 0.0)
+	if position.y < 330.0:
+		return
+	# Sale otra vez por un lado, volando con los propulsores.
+	hp = sky_hp
+	max_hp = sky_hp
+	form_changed.emit(WHO + ": ¡a propulsión!")
+	hp_changed.emit(hp, max_hp)
+	position = Vector2(arena_right + 150.0, 40.0)
+	V.sfx(self, ROAR, 1.0, 0.8)
+	_drop_potion(-88.0)
+	_drop_potion(88.0)
+	_ready_up(2.4)
+
+
+func _drop_potion(dx := 0.0) -> void:
 	var potion: Node2D = POTION.instantiate()
-	potion.position = Vector2((arena_left + arena_right) / 2.0, -2.0)
+	potion.position = Vector2((arena_left + arena_right) / 2.0 + dx, -2.0 if form < 3 else -66.0)
 	get_parent().add_child.call_deferred(potion)
 	Fx.puff(get_parent(), potion.position, Color(1.0, 0.6, 0.7))
 
@@ -740,11 +886,15 @@ func _die() -> void:
 			Fx.explosion(get_parent(), position + Vector2(randf_range(-60, 60), randf_range(-40, 35)), randf_range(16.0, 32.0), false)
 			V.sfx(self, "res://assets/sounds/explosion.wav", -7.0, randf_range(0.6, 1.0)))
 	var t := create_tween()
-	t.tween_property(self, "position:y", STAND_Y + 12.0, 1.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(self, "head_at", Vector2(86, 18), 1.0).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	# El último rayo de la tormenta lo derriba y se pierde en la niebla.
+	_strike(position + Vector2(0, -20), 0.05)
+	t.tween_property(self, "head_at", Vector2(84, 34), 0.5)
+	t.parallel().tween_property(body, "modulate", Color(0.46, 0.44, 0.52), 0.9)
 	t.tween_interval(0.5)
-	t.tween_property(body, "modulate", Color(0.46, 0.44, 0.52), 0.6)
+	t.tween_property(self, "position:y", 340.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await t.finished
+	body.visible = false
+	sky.calm = true
 	barrier.queue_free()
 	V.say(self, "Sai", "¡Lo logré! ¡Y la tormenta se va!", SAI_COLOR, 2.2)
 	defeated.emit()
@@ -754,7 +904,7 @@ func _die() -> void:
 
 func _draw_body(delta: float) -> void:
 	body.scale.x = face
-	var ground := position.y > STAND_Y - 6.0
+	var ground := position.y > STAND_Y - 6.0 and form < 3
 	var walk := mode == WALK
 	torso.frame = 1 if phase == 2 or form == 2 else 0
 	torso.position.y = 0.0 if not ground else sin(life_t * (12.0 if walk else 3.0)) * 1.2
@@ -786,7 +936,7 @@ func _draw_body(delta: float) -> void:
 	head.rotation = clampf((head_at.y - 10.0) * 0.004, -0.3, 0.12)
 	if mode in [STUN, DEAD, BREAK]:
 		head.frame = 3
-	elif mode in [FIRE_WARN, FIRE] or mode == BALLS and timer < 0.35:
+	elif mode in [FIRE_WARN, FIRE, AIM, SCORCH] or mode == BALLS and timer < 0.35:
 		head.frame = 2
 	elif mode in [STORM, BITE_WARN, BITE, DIVE, ROAR_UP, ENTER]:
 		head.frame = 1
@@ -813,9 +963,14 @@ func _draw_body(delta: float) -> void:
 
 ## La llamarada: círculos que crecen desde la boca hasta el otro lado.
 func _draw_fire() -> void:
+	if form == 3 and mode != BREAK and not dead:
+		_draw_jets()
 	if flame <= 0.02:
 		return
 	var from := mouth() - position
+	if mode == SCORCH:
+		_draw_scorch(from)
+		return
 	var far := (arena_right if face > 0 else arena_left) - position.x
 	var reach := absf(far - from.x) * flame
 	for layer in [[1.0, Color("d63e24")], [0.72, Color("ff862a")], [0.45, Color("ffcc54")], [0.2, Color("fffac8")]]:
@@ -828,3 +983,28 @@ func _draw_fire() -> void:
 			fire.draw_circle(Vector2(from.x + face * x, y).round(), r, Color(layer[1], 0.9 if layer[0] < 1.0 else 0.75))
 			x += 9.0
 			i += 1
+
+
+## Propulsores de los pies y del lomo.
+func _draw_jets() -> void:
+	var push := 1.5 if mode in [RISE, DIVE] else 1.0
+	for at: Vector2 in [HIPS[0] + Vector2(2, 28), HIPS[1] + Vector2(2, 28), Vector2(-48, 4)]:
+		var dir := Vector2(0, 1) if at.x > -40.0 else Vector2(-face, 0.2)
+		for k in 6:
+			var r := (6.5 - k) * (0.85 + 0.25 * sin(life_t * 40.0 + k * 2.0 + at.x))
+			var c: Color = [Color("fffac8"), Color("ffcc54"), Color("ff862a"), Color("ff862a"), Color("d63e24"), Color("d63e24")][k]
+			fire.draw_circle((Vector2(at.x * face, at.y) + dir * k * 5.0 * push).round(), maxf(r, 1.0), Color(c, 0.9 - k * 0.1))
+
+
+## Chorro de fuego desde la boca hasta la cuerda, que arde de arriba abajo.
+func _draw_scorch(from: Vector2) -> void:
+	var at := rope.position - position
+	var goal := at + Vector2(0, 40)
+	for layer in [[1.0, Color("d63e24")], [0.7, Color("ff862a")], [0.4, Color("ffcc54")]]:
+		for i in 14:
+			var k := i / 13.0
+			if k <= flame:
+				fire.draw_circle(from.lerp(goal, k).round() + Vector2(0, sin(life_t * 25.0 - i) * 2.0), (5.0 + k * 7.0) * layer[0], Color(layer[1], 0.85))
+		if flame > 0.6:
+			for i in 9:
+				fire.draw_circle((at + Vector2(sin(life_t * 21.0 + i * 1.7) * 4.0, i * 9.0)).round(), 11.0 * layer[0], Color(layer[1], 0.8))

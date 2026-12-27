@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/play_dragon_air.gd" id="1"]
+
+[node name="PlayDragonAir" type="Node"]
+script = ExtResource("1")

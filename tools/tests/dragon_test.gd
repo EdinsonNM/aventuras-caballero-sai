@@ -2,7 +2,8 @@ extends Node
 ## Dragón Mecánico, jefe del nivel 7. Primera forma, volando: bolas que la
 ## espada apaga, fuego a ras del suelo, vuelos rasantes y rayos, con el último
 ## le cae a él. Solo recibe daño en la cabeza. Segunda forma: pierde las alas,
-## sale otra barra, muerde, salta con ondas de choque y echa fuego. Al final un
+## sale otra barra, muerde, salta con ondas de choque y echa fuego. Tercera:
+## rompe la azotea y se pelea en el aire, colgado de globos. Al final un
 ## bot lo vence entero.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/dragon_test.tscn
 ## Con CAPTURAS=<carpeta> (y sin --headless) guarda imágenes.
@@ -35,6 +36,7 @@ func _ready() -> void:
 	await _storm()
 	await _phase()
 	await _second_form()
+	await _air()
 	await _defeat()
 	level.free()
 	if shots == "":
@@ -253,14 +255,140 @@ func _second_form() -> void:
 	_check(r[0] >= 1 and r[1] == 0, "a pie también echa fuego")
 
 
+## Cuelga a Sai de la cuerda i, casi abajo del todo.
+func _hang(i: int) -> void:
+	for k in 600:
+		if boss.sky.ropes[i].ready_to_grab:
+			break
+		await _frames(1)
+	if sai.vine:
+		sai.release_vine()
+	sai.velocity = Vector2.ZERO
+	sai.vine_cooldown = 0.0
+	sai.state = sai.State.NORMAL
+	sai.global_position = boss.sky.ropes[i].global_position + Vector2(0, 58)
+	await _frames(4)
+
+
+func _air() -> void:
+	await _calm()
+	_no_potions()
+	await _place(120)
+	_fresh()
+	boss.hit_head(99, sai.global_position)
+	_check(not boss.dead and boss.form == 3, "vencido a pie tampoco muere: tercera forma")
+	await _frames(170)
+	await _shot("10_llegan_los_globos")
+	for i in 200:
+		if boss.sky.broken:
+			break
+		await _frames(1)
+	await _frames(14)
+	await _shot("11_rompe_el_techo")
+	_check(boss.sky.broken and not arena.has_node("Pergola") or arena.get_node("Pergola").position.y > 0.0, "rompe la azotea")
+	for i in 240:
+		if sai.vine:
+			break
+		await _frames(1)
+	_check(sai.vine != null and GameManager.health == GameManager.MAX_HEALTH, "el viento lo levanta hasta una cuerda, sin daño")
+	await _frames(150)
+	_check(boss.hp == boss.sky_hp and boss.mode == boss.HOVER and _potions() == 2, "tercera barra llena, con dos pociones")
+	# De cuerda en cuerda.
+	await _calm()
+	await _hang(1)
+	sai.swing_vel = 0.0
+	Input.action_press("move_right")
+	await _frames(20)
+	Input.action_press("jump")
+	await _frames(16)
+	Input.action_release("jump")
+	await _frames(1)
+	Input.action_press("jump")
+	for i in 60:
+		if sai.vine == boss.sky.ropes[2]:
+			break
+		await _frames(1)
+	_release()
+	_check(sai.vine == boss.sky.ropes[2], "salta de una cuerda a la siguiente")
+	# Caerse.
+	_fresh()
+	sai.release_vine()
+	sai.vine_cooldown = 0.0
+	sai.global_position = arena.global_position + Vector2(100, 20)
+	sai.velocity = Vector2(0, 200)
+	for i in 120:
+		await _frames(1)
+		if sai.vine:
+			break
+	_check(GameManager.health == GameManager.MAX_HEALTH - 1 and sai.vine != null, "caerse cuesta un corazón y el viento lo devuelve a una cuerda")
+	await _air_attack("balls", 260, 1, -1, 60, "12_bolas_en_el_aire")
+	await _air_attack("scorch", 110, 1, 2, 88, "13_quema_la_cuerda")
+	for i in 500:
+		if boss.sky.ropes[1].ready_to_grab:
+			break
+		await _frames(1)
+	_check(boss.sky.ropes[1].ready_to_grab, "sube otro globo en lugar del quemado")
+	# Embestidas: por abajo pega al que cuelga; por arriba, no.
+	for d in [[boss.SKY_LOW, 1, "abajo"], [boss.SKY_HIGH, 0, "arriba"]]:
+		await _calm()
+		await _hang(1)
+		_fresh()
+		boss.start_attack("dive")
+		for i in 190:
+			if boss.mode == boss.DIVE_WARN:
+				boss.dive_y = d[0]
+				boss.dives = 1
+			await _frames(1)
+			if boss.mode == boss.DIVE and absf(boss.position.x - 210.0) < 4.0:
+				await _shot("14_embiste_" + d[2])
+			if boss.mode == boss.TIRED:
+				break
+		_check(GameManager.MAX_HEALTH - GameManager.health == d[1], "embestida por %s: %d de daño colgado quieto" % [d[2], GameManager.MAX_HEALTH - GameManager.health])
+	for i in 200:
+		if boss.mode == boss.REST:
+			break
+		await _frames(1)
+	# Cansado: se salta desde la cuerda y se le pega.
+	await _hang(2 if boss.face < 0 else 1)
+	_fresh()
+	await _shot("15_cansado")
+	var hp: int = boss.hp
+	sai.facing = -boss.face
+	for i in 5:
+		await _press("attack")
+		if i == 0:
+			await _shot("16_golpe_en_el_aire")
+	_check(boss.hp < hp and GameManager.health == GameManager.MAX_HEALTH, "cansado se le pega soltándose de la cuerda con un espadazo (%d de daño)" % (hp - boss.hp))
+
+
+## Un ataque con Sai quieto en una cuerda y, si `safe` no es -1, en otra.
+func _air_attack(what: String, frames: int, bad: int, safe: int, at: int, shot: String) -> void:
+	for spot in [bad, safe]:
+		if spot < 0:
+			continue
+		await _calm()
+		await _hang(bad)
+		_fresh()
+		boss.start_attack(what)
+		for i in frames:
+			await _frames(1)
+			if spot == safe and i == 30:
+				await _hang(safe)
+			if spot == bad and i == at:
+				await _shot(shot)
+		var lost := GameManager.MAX_HEALTH - GameManager.health
+		_check(lost >= 1 if spot == bad else lost == 0, "%s: %d de daño %s" % [what, lost, "quieto" if spot == bad else "cambiando de cuerda"])
+
+
 func _defeat() -> void:
 	await _calm()
+	await _hang(3)
 	sai.invuln = 99.0
 	var done := {"v": false}
 	boss.defeated.connect(func(): done.v = true)
 	boss.hit_head(99, sai.global_position)
 	await _frames(50)
-	await _shot("10_explota")
+	await _shot("17_lo_derriba_un_rayo")
 	for i in 300:
 		if done.v:
 			break
@@ -269,14 +397,30 @@ func _defeat() -> void:
 	await _frames(100)
 	var exit: Node2D = level.get_node("FinDelNivel")
 	_check(not exit.locked and not is_instance_valid(boss.barrier), "se abre la puerta")
-	await _place(300)
+	# Caerse ya no cuesta nada.
+	_fresh()
+	if sai.vine:
+		sai.release_vine()
+	sai.global_position = arena.global_position + Vector2(260, 30)
+	for i in 120:
+		await _frames(1)
+		if sai.vine:
+			break
+	_check(sai.vine != null and GameManager.health == GameManager.MAX_HEALTH, "tras ganar, caerse no hace daño")
+	await _hang(3)
 	Input.action_press("move_right")
+	await _frames(16)
+	Input.action_press("jump")
+	await _frames(20)
+	Input.action_release("jump")
+	await _frames(1)
+	Input.action_press("jump")
 	for i in 60 * 12:
 		if exit.reached:
 			break
 		await _frames(1)
-	Input.action_release("move_right")
-	_check(exit.reached, "Sai camina hasta la puerta y termina el nivel")
+	_release()
+	_check(exit.reached, "Sai salta de la última cuerda a la puerta y termina el nivel")
 
 
 ## Un bot pelea entero solo con la espada: comprueba que se puede ganar así y
@@ -289,7 +433,10 @@ func _duel() -> void:
 	var lost := 0
 	var secs := 0.0
 	var prev := GameManager.health
-	while not boss.dead and secs < 300.0:
+	var marks := {}
+	while not boss.dead and secs < 420.0:
+		if not marks.has(boss.form):
+			marks[boss.form] = [int(secs), lost]
 		_bot()
 		await _frames(1)
 		secs += 1.0 / 60.0
@@ -299,12 +446,15 @@ func _duel() -> void:
 			GameManager.reset_health()
 		prev = GameManager.health
 	_release()
-	_check(boss.dead, "un bot lo vence en %d s (pierde %d corazones)" % [secs, lost])
+	_check(boss.dead, "un bot lo vence en %d s (pierde %d corazones) %s, %d caídas" % [secs, lost, marks, boss.sky.falls])
 
 
 func _bot() -> void:
 	_release()
 	var at := sai.global_position - arena.global_position
+	if boss.form == 3:
+		_bot_air(at)
+		return
 	if _swing_at_shots():
 		return
 	# Cabeza abajo y quieto: a pegarle.
@@ -341,6 +491,42 @@ func _bot() -> void:
 			Input.action_press("move_right" if d > 0.0 else "move_left")
 
 
+## En el aire: cuelga lejos del fuego y, con el dragón cansado, salta a pegarle.
+func _bot_air(at: Vector2) -> void:
+	if not boss.sky.broken:
+		return
+	var f := Engine.get_physics_frames()
+	var head: Vector2 = boss.position + boss.part.position
+	var open: bool = boss.mode == boss.REST and boss.timer > 0.15
+	var i_now: int = boss.sky.ropes.find(sai.vine)
+	var goal := 2 if boss.face < 0 else 1
+	if boss.mode in [boss.AIM, boss.SCORCH] and boss.rope == boss.sky.ropes[goal] or not boss.sky.ropes[goal].ready_to_grab:
+		goal = 3 - goal
+	if sai.vine:
+		if i_now != goal or boss.mode == boss.AIM and boss.rope == sai.vine:
+			var way: float = signf(boss.sky.ropes[goal].position.x - at.x)
+			Input.action_press("move_right" if way > 0.0 else "move_left")
+			if sai.swing_angle * way > -0.05 and f % 6 < 3:
+				Input.action_press("jump")
+		elif open and f % 6 < 3:
+			sai.facing = 1 if head.x > at.x else -1
+			Input.action_press("attack")
+		elif boss.mode == boss.DIVE and boss.dive_y == boss.SKY_LOW and (at.x - boss.position.x) * boss.face < 150.0 and (at.x - boss.position.x) * boss.face > 60.0 and f % 6 < 3:
+			Input.action_press("jump")
+		return
+	# Si ya va por debajo de la cabeza, vuelve a la cuerda.
+	open = open and at.y < head.y + 14.0
+	var x: float = head.x + boss.face * 14.0 if open else boss.sky.ropes[goal].position.x
+	if absf(x - at.x) > 5.0:
+		Input.action_press("move_right" if x > at.x else "move_left")
+	if open and absf(head.x - at.x) < 42.0 and absf(head.y - at.y) < 34.0:
+		sai.facing = 1 if head.x > at.x else -1
+		if f % 10 < 3:
+			Input.action_press("attack")
+	elif sai.velocity.y > 60.0 and at.y > -50.0 and not sai.used_double_jump and f % 4 < 2:
+		Input.action_press("jump")
+
+
 func _climb_up(at: Vector2) -> void:
 	var up := at.y < -100.0
 	var d := 192.0 - at.x
@@ -371,7 +557,7 @@ func _calm() -> void:
 	_release()
 	boss._clear_shots()
 	boss._ready_up(99.0)
-	boss.position = Vector2(boss._side_x(1), boss.HOVER_Y if boss.form == 1 else boss.STAND_Y)
+	boss.position = Vector2(boss._side_x(1), boss.STAND_Y if boss.form == 2 else boss.HOVER_Y)
 	await _frames(30)
 
 
