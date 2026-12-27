@@ -169,7 +169,31 @@ const PUEBLO := [
 		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 1.0, "crystal": 1.0,
 		"fly": Color(1, 0.55, 0.2), "fog_color": Color(0.55, 0.26, 0.24)},
 ]
-const ZONE_SETS := {"pueblo": PUEBLO, "pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
+## Techos de la ciudad: lluvia al anochecer -> tormenta cerrada -> la azotea
+## del dragón -> y al vencerlo, junto a la puerta, amanece.
+const TECHOS := [
+	{"from": -INF, "name": "lluvia",
+		"sky_top": Color("1c1e44"), "sky_bottom": Color("7a5a86"), "world": Color(0.8, 0.8, 0.96),
+		"bg": Color(0.95, 0.92, 1.0), "clouds": Color(0.4, 0.38, 0.55, 1), "sun": Color(0.9, 0.9, 1.0, 0.7), "sun_y": 26.0,
+		"leaves": 0.0, "rain": 0.6, "fog": 0.2, "storm": 0.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.6, 0.25), "fog_color": Color(0.35, 0.36, 0.58)},
+	{"from": 2500.0, "name": "tormenta",
+		"sky_top": Color("10122c"), "sky_bottom": Color("3f4a78"), "world": Color(0.7, 0.74, 0.94),
+		"bg": Color(0.74, 0.78, 0.95), "clouds": Color(0.28, 0.29, 0.44, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 1.0, "fog": 0.35, "storm": 1.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.6, 0.25), "fog_color": Color(0.3, 0.34, 0.56)},
+	{"from": 5484.0, "name": "dragon",
+		"sky_top": Color("180e28"), "sky_bottom": Color("7c3448"), "world": Color(0.84, 0.76, 0.9),
+		"bg": Color(0.72, 0.6, 0.76), "clouds": Color(0.34, 0.22, 0.34, 1), "sun": Color(1, 1, 1, 0), "sun_y": 40.0,
+		"leaves": 0.0, "rain": 0.8, "fog": 0.3, "storm": 0.6, "fireflies": 0.5, "crystal": 1.0,
+		"fly": Color(1, 0.55, 0.2), "fog_color": Color(0.5, 0.28, 0.36)},
+	{"from": 5900.0, "name": "amanecer",
+		"sky_top": Color("5a7ec4"), "sky_bottom": Color("ffd29a"), "world": Color(1.0, 0.95, 0.9),
+		"bg": Color(1.0, 0.94, 0.9), "clouds": Color(1.0, 0.86, 0.8, 1), "sun": Color(1.0, 0.85, 0.55, 1), "sun_y": 46.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.1, "storm": 0.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.95, 0.6), "fog_color": Color(1.0, 0.85, 0.7)},
+]
+const ZONE_SETS := {"techos": TECHOS, "pueblo": PUEBLO, "pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
 const BLEND_TIME := 3.0
 const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 

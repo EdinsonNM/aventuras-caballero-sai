@@ -11,7 +11,8 @@ const W := 384  # ancho de un tramo repetible, en píxeles del juego
 ## "pradera" (colinas y árboles redondos), "bosque" (árboles muertos) o
 ## "cueva" (paredes de roca, cristales y estalactitas) o "pradera_dorada"
 ## (trigales, molinos y el castillo del otro reino) o "pueblo" (el
-## pueblo del otro reino, destruido y en llamas).
+## pueblo del otro reino, destruido y en llamas) o "techos" (la ciudad bajo la
+## tormenta, vista desde arriba).
 @export var style := "pradera"
 @export var sky_top := Color("4a8fd4")
 @export var sky_bottom := Color("bfe6f5")
@@ -94,6 +95,13 @@ func _ready() -> void:
 		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_far.png")), 0.1, 0.05, 84.0)
 		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_mid.png")), 0.2, 0.09, 98.0)
 		_add_layer(_make_strip(preload("res://assets/sprites/town/bg_near.png")), 0.36, 0.15, 208.0)
+		return
+	if style == "techos":
+		# Montañas negras y la ciudad en tres distancias.
+		_add_layer(_make_ridge(Color("3a3a62"), Color("565a8a"), 34.0, 16.0, [2, 5, 9], 19, false), 0.05, 0.03, 70.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/roofs/bg_far.png")), 0.1, 0.06, 92.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/roofs/bg_mid.png")), 0.2, 0.12, 126.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/roofs/bg_near.png")), 0.36, 0.2, 206.0)
 		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)

@@ -1,7 +1,7 @@
 extends Node
 ## Nivel 6, Pueblo de los Tejados: un bot lo recorre entero (sin enemigos)
-## saltando de tejado en tejado sobre los canales, y al llegar al final vienen
-## los créditos. También prueba que los tejados se pisan y se atraviesan desde
+## saltando de tejado en tejado sobre los canales, y al final sube las
+## escaleras al tejado, donde sigue el nivel 7. También prueba que los tejados se pisan y se atraviesan desde
 ## abajo, que caer al canal cuesta una vida, que a la torre se puede subir y
 ## que cada enemigo se queda en su sitio.
 ##   godot --headless --fixed-fps 60 --path . res://tools/tests/town_test.tscn
@@ -170,10 +170,13 @@ func _walk() -> void:
 	_check(GameManager.fragments == 0, "el pueblo no da fragmento")
 	await _frames(20)
 	var scene := get_tree().current_scene
-	_check(scene != null and scene.scene_file_path == GameManager.CREDITS_SCENE, "después vienen los créditos")
+	_check(scene != null and scene.scene_file_path == "res://scenes/levels/level_07.tscn", "después viene el nivel de los techos")
 
 
 func _drown() -> void:
+	# El nivel 7 recién abierto estorba: comparte sitio con este.
+	if get_tree().current_scene:
+		get_tree().current_scene.free()
 	_open()
 	await _frames(2)
 	var lives := GameManager.lives

@@ -7,6 +7,9 @@ const CU := preload("res://scripts/castle/castle_util.gd")
 @export var tiles := 3
 @export var delay := 0.55
 @export var respawn := 3.0
+## Dibujo propio (los tablones de los techos); sin él, bloques de piedra.
+@export var texture: Texture2D
+@export var debris_color := Color("5c5866")
 
 var shape: CollisionShape2D
 var body: Node2D
@@ -27,7 +30,12 @@ func _ready() -> void:
 	add_child(shape)
 	body = Node2D.new()
 	add_child(body)
-	for i in tiles:
+	if texture:
+		var spr := Sprite2D.new()
+		spr.texture = texture
+		spr.position = Vector2(0, texture.get_height() / 2.0 - 1.0)
+		body.add_child(spr)
+	for i in (0 if texture else tiles):
 		var x := -w / 2.0 + i * 16.0
 		var p := Polygon2D.new()
 		p.polygon = PackedVector2Array([Vector2(x, 0), Vector2(x + 16, 0), Vector2(x + 15, 10), Vector2(x + 1, 10)])
@@ -74,7 +82,7 @@ func _physics_process(delta: float) -> void:
 		gone = respawn
 		shape.set_deferred("disabled", true)
 		CU.sfx(self, "res://assets/sounds/castle/derrumbe.wav", -6.0)
-		Fx.debris(get_parent(), global_position + Vector2(0, 4), Color("5c5866"))
+		Fx.debris(get_parent(), global_position + Vector2(0, 4), debris_color)
 		var tw := create_tween().set_parallel()
 		tw.tween_property(body, "position:y", 60.0, 0.5).set_ease(Tween.EASE_IN)
 		tw.tween_property(body, "modulate:a", 0.0, 0.5)

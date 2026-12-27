@@ -85,6 +85,13 @@ const LEVELS := [
 		"boss_music": "res://assets/music/robot_gigante.ogg",
 		"no_fragment": true,
 	},
+	{
+		"scene": "res://scenes/levels/level_07.tscn",
+		"name": "Techos de la Tormenta",
+		"music": "res://assets/music/techos_tormenta.ogg",
+		"boss_music": "res://assets/music/dragon_mecanico.ogg",
+		"no_fragment": true,
+	},
 ]
 const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
 

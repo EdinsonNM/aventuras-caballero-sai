@@ -212,9 +212,18 @@ def robot_missile():
     tr.save("robot_misil", 0.75)
 
 
+def dragon_roar():
+    tr = C.Track(1.8)
+    tr.tone(0, 1.5, 95, "square", 0.25, duty=0.3, decay=1.0, attack=0.08, vib=0.09, slide=-0.35)
+    tr.tone(0, 1.5, 238, "square", 0.12, duty=0.2, decay=1.6, attack=0.05, vib=0.05, slide=-0.6)
+    tr.tone(0.05, 1.2, 1430, "square", 0.04, duty=0.4, decay=2.2, attack=0.1, vib=0.02, slide=-0.9)
+    tr.noise(0, 1.5, 0.28, decay=1.8, period=9)
+    tr.save("dragon_rugido", 1.7)
+
+
 if __name__ == "__main__":
     for f in (roar_ent, creak, slam, roots, crystal_hum, crystal_fall, shatter, charge,
               wall_crash, quake, wave_whoosh, hurt, phase_roar, death, voice,
               robot_servo, robot_wake, robot_alarm, robot_aim, robot_laser, robot_steam,
-              robot_clang, robot_off, robot_missile):
+              robot_clang, robot_off, robot_missile, dragon_roar):
         f()

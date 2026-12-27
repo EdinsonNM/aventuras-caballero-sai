@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Sonidos de objetos (propios): poción de escudo, golpe al escudo, escudo roto,
-disparo del arco, flecha que se clava, compra en la tienda y
-golpe de mangual.
+disparo del arco, flecha que se clava, compra en la tienda,
+golpe de mangual y viento.
 
     python3 tools/music/compose_item_sfx.py   # crea assets/sounds/*.wav
 """
+import math
 import os
 import random
 import sys
@@ -113,6 +114,21 @@ def drone_claw():
     tr.save("dron_pinza", 0.35)
 
 
+def wind():
+    """Ráfaga: ruido grave que sube y baja, con un silbido."""
+    tr = C.Track(3.0)
+    n = int(2.8 * C.SR)
+    v = 0.0
+    for k in range(n):
+        x = k / n
+        swell = math.sin(math.pi * x) ** 1.5
+        v += (random.uniform(-1, 1) - v) * (0.05 + 0.12 * swell)
+        tr.buf[k] += v * swell * 1.4
+    for f in (520, 660):
+        tr.tone(0.3, 2.0, f, "sine", 0.05, decay=0.6, attack=0.8, release=0.4, vib=0.06, slide=0.15)
+    tr.save("viento", 2.9)
+
+
 if __name__ == "__main__":
     shield_up()
     shield_hit()
@@ -126,3 +142,4 @@ if __name__ == "__main__":
     robot_spring()
     robot_stretch()
     drone_claw()
+    wind()

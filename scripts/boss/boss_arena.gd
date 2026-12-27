@@ -30,6 +30,8 @@ const TILESET := preload("res://assets/sprites/forest/forest_tileset.png")
 var boss: Node2D
 var wall: StaticBody2D
 var started := false
+## Barras de vida de más que ha sacado el jefe.
+var forms := 0
 var _old_camera := {}
 var bar_layer: CanvasLayer
 var bar: ProgressBar
@@ -204,11 +206,13 @@ func _on_phase(phase: int) -> void:
 	bar_label.text = boss_name + (" ¡furioso!" if phase == 2 else " ¡desatado!")
 
 
-## Segunda barra de vida: se llena de golpe, en naranja, con su nombre.
+## Otra barra de vida: se llena de golpe, con su nombre; la segunda en naranja
+## y la tercera en rojo.
 func _on_form(title: String) -> void:
+	forms += 1
 	bar_label.text = title
 	var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
-	fill.bg_color = Color(1.0, 0.55, 0.2)
+	fill.bg_color = Color(1.0, 0.55, 0.2) if forms == 1 else Color(0.95, 0.25, 0.3)
 	Fx.flash(bar, Color(3, 3, 3), 0.3)
 
 
