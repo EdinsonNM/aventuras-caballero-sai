@@ -11,6 +11,7 @@
 | `assets/music/victoria.ogg` | Al vencer a un jefe | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/cabalgata.ogg` | Camino al Castillo (a caballo) | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/pradera_dorada.ogg` | Nivel 5, Pradera Dorada | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
+| `assets/music/pueblo_tejados.ogg` | Nivel 6, Pueblo de los Tejados | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/robot_gigante.ogg` | Jefe del nivel 5, Robot Gigante | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/castillo_morgrath.ogg` | Nivel 4, Castillo de Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
 | `assets/music/jefe_final.ogg` | Pelea con Morgrath | Compuesta para este juego con `tools/music/compose_chiptunes.py` | Propia, del proyecto |
@@ -20,7 +21,7 @@ Para regenerar las pistas propias:
 
 ```bash
 python3 tools/music/compose_chiptunes.py
-for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata pradera_dorada robot_gigante; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
+for n in bosque_marchito cuevas_purpura jefe victoria castillo_morgrath jefe_final final cabalgata pradera_dorada robot_gigante pueblo_tejados; do ffmpeg -y -i tools/music/build/$n.wav -ac 2 -c:a vorbis -strict -2 -b:a 96k assets/music/$n.ogg; done
 ```
 
 ## Sonidos de los jefes
@@ -50,3 +51,7 @@ Se dibuja con `tools/art/draw_shield_guard.py`, a partir del esqueleto y del cas
 ## Pradera Dorada
 
 El tileset, los rollos de paja, los molinos y el caballero mensajero se dibujan con `tools/art/draw_meadow.py` (a partir de los de la Pradera de Lumen y de las hojas de Sai). Propios, del proyecto. Los robots se dibujan con `tools/art/draw_robot.py`, `tools/art/draw_wheel_robot.py` y `tools/art/draw_drone.py` y sus sonidos salen de `tools/music/compose_item_sfx.py`. El Robot Gigante es un diseño propio, dibujado por piezas con `tools/art/draw_giant_robot.py`; sus sonidos salen de `tools/music/compose_boss_sfx.py`.
+
+## Pueblo de los Tejados
+
+Las casas, el puesto, la torre del reloj, las farolas, la calle y el pueblo del fondo (nivel 6) se dibujan con `tools/art/draw_town.py`; el tanque y su piloto, con `tools/art/draw_tank.py`; los robots peleador y espadachín, con `tools/art/draw_boxer_robot.py` y `draw_sword_robot.py`; el Tanque Gigante, con `tools/art/draw_giant_tank.py`. Propios, del proyecto.

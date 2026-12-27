@@ -1,5 +1,5 @@
 extends EnemyBase
-## Dron con brazo robótico (solo en la Pradera Dorada). Vuela cerca de Sai,
+## Dron con brazo robótico (Pradera Dorada y Pueblo de los Tejados). Vuela cerca de Sai,
 ## enciende el ojo, apunta el brazo hacia él (aviso) y lanza la garra: hacia
 ## abajo, a la izquierda o a la derecha, adelantándose a donde va a estar. Se
 ## esquiva cambiando de dirección, saltando o con el dash. Si lo atrapa lo

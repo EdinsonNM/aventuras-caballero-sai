@@ -20,6 +20,7 @@ const SPOTS := {
 		Vector2(2256, -2), Vector2(2968, -2), Vector2(6136, 30), Vector2(6840, 32)],
 	"res://scenes/levels/level_05.tscn": [
 		Vector2(872, -64), Vector2(3992, -32), Vector2(5000, -144)],
+	"res://scenes/levels/level_06.tscn": [Vector2(1080, 0), Vector2(6328, 0)],
 }
 
 

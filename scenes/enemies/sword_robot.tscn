@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sword_robot.gd" id="1_sword"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sword_robot.png" id="2_sword"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("2_sword")
+region = Rect2(0, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("2_sword")
+region = Rect2(64, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("2_sword")
+region = Rect2(128, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_3"]
+atlas = ExtResource("2_sword")
+region = Rect2(192, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_4"]
+atlas = ExtResource("2_sword")
+region = Rect2(256, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_5"]
+atlas = ExtResource("2_sword")
+region = Rect2(320, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_6"]
+atlas = ExtResource("2_sword")
+region = Rect2(384, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_7"]
+atlas = ExtResource("2_sword")
+region = Rect2(448, 0, 64, 40)
+
+[sub_resource type="SpriteFrames" id="Frames_sword"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_7")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_6")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_5")
+}],
+"loop": 0,
+"name": &"punch_a",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_3")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_4")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(12, 26)
+
+[sub_resource type="RectangleShape2D" id="Shape_hit"]
+size = Vector2(14, 26)
+
+[node name="sword_robot" type="CharacterBody2D"]
+floor_snap_length = 4.0
+script = ExtResource("1_sword")
+max_hp = 2
+speed = 30.0
+windup_time = 0.4
+punch_time = 0.25
+combo = 1
+reach = 28.0
+reach_up = 24.0
+stand_off = 44.0
+lunge = 170.0
+sight = 140.0
+chase_speed = 64.0
+rest_time = 0.8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("Shape_body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -19)
+sprite_frames = SubResource("Frames_sword")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="WallRay" type="RayCast2D" parent="."]
+position = Vector2(0, -12)
+target_position = Vector2(12, 0)
+
+[node name="FloorRay" type="RayCast2D" parent="."]
+position = Vector2(9, -2)
+target_position = Vector2(0, 10)
+
+[node name="Hitbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(0, -12)
+shape = SubResource("Shape_hit")

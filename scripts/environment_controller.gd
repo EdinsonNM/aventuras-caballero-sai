@@ -150,7 +150,26 @@ const PRADERA_DORADA := [
 		"leaves": 0.8, "rain": 0.0, "fog": 0.3, "storm": 0.7, "fireflies": 0.0, "crystal": 1.0,
 		"fly": Color(1, 0.7, 0.4), "fog_color": Color(0.6, 0.48, 0.55)},
 ]
-const ZONE_SETS := {"pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
+## Pueblo del otro reino, en pleno ataque: cielo de humo -> atardecer rojo ->
+## noche iluminada por los incendios. Las luciérnagas hacen de chispas.
+const PUEBLO := [
+	{"from": -INF, "name": "humo",
+		"sky_top": Color("6a7690"), "sky_bottom": Color("f0b088"), "world": Color(1.0, 0.94, 0.9),
+		"bg": Color(1, 1, 1), "clouds": Color(0.5, 0.44, 0.5, 1), "sun": Color(1.0, 0.76, 0.55, 0.9), "sun_y": 30.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.25, "storm": 0.0, "fireflies": 0.9, "crystal": 1.0,
+		"fly": Color(1, 0.6, 0.25), "fog_color": Color(0.62, 0.45, 0.42)},
+	{"from": 2350.0, "name": "atardecer",
+		"sky_top": Color("4a3a62"), "sky_bottom": Color("f0703e"), "world": Color(1.0, 0.86, 0.78),
+		"bg": Color(1.0, 0.82, 0.76), "clouds": Color(0.5, 0.32, 0.38, 1), "sun": Color(1.0, 0.55, 0.32, 1), "sun_y": 56.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 1.0, "crystal": 1.0,
+		"fly": Color(1, 0.55, 0.2), "fog_color": Color(0.66, 0.36, 0.28)},
+	{"from": 4900.0, "name": "noche",
+		"sky_top": Color("14132e"), "sky_bottom": Color("8a3c3c"), "world": Color(0.8, 0.72, 0.84),
+		"bg": Color(0.72, 0.62, 0.76), "clouds": Color(0.3, 0.24, 0.34, 0.9), "sun": Color(0.95, 0.85, 0.8, 1), "sun_y": 24.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 1.0, "crystal": 1.0,
+		"fly": Color(1, 0.55, 0.2), "fog_color": Color(0.55, 0.26, 0.24)},
+]
+const ZONE_SETS := {"pueblo": PUEBLO, "pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
 const BLEND_TIME := 3.0
 const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 

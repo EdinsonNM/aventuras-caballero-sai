@@ -33,7 +33,7 @@ func _ready() -> void:
 
 
 func _open() -> void:
-	GameManager.current_level = GameManager.LEVELS.size() - 1
+	GameManager.current_level = GameManager.LEVELS.find_custom(func(l): return l.scene == LEVEL)
 	GameManager.checkpoint_position = null
 	GameManager.level_flags.clear()
 	GameManager.reset_health()
