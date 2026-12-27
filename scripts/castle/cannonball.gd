@@ -21,7 +21,8 @@ func _ready() -> void:
 	z_index = 3
 	body_entered.connect(func(b):
 		if b.is_in_group("jugador") and b.has_method("take_hit"):
-			b.take_hit(1, global_position))
+			# Diferido: el golpe apaga la espada y eso no se puede en plena señal.
+			b.take_hit.call_deferred(1, global_position))
 
 
 func _physics_process(delta: float) -> void:
