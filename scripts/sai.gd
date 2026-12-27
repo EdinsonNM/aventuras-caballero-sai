@@ -820,7 +820,8 @@ func _end_attack() -> void:
 	if state != State.RIDE:
 		state = State.NORMAL
 	attack_step = 0
-	attack_shape.disabled = true
+	# Diferido: un golpe puede llegar en plena señal de colisión.
+	attack_shape.set_deferred("disabled", true)
 	if flail:
 		flail.queue_free()
 		flail = null
