@@ -54,7 +54,8 @@ func _enemies_stay() -> void:
 			start[e] = e.global_position
 			names[e] = str(e.name)
 	# Todos los colocados siguen ahí: ninguna casa atacada quitó a uno.
-	_check(start.size() == 25, "hay 25 enemigos sueltos (%d)" % start.size())
+	_check(start.size() == 28, "hay 28 enemigos sueltos (%d)" % start.size())
+	_check(not start.keys().any(func(e): return "mage" in e.scene_file_path), "no hay magos")
 	await _frames(300)
 	var lost := []
 	for e in start:

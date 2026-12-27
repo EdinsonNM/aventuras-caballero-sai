@@ -54,4 +54,4 @@ El tileset, los rollos de paja, los molinos y el caballero mensajero se dibujan 
 
 ## Pueblo de los Tejados
 
-Las casas, el puesto, la torre del reloj, las farolas, la calle y el pueblo del fondo (nivel 6) se dibujan con `tools/art/draw_town.py`; el tanque y su piloto, con `tools/art/draw_tank.py`. Propios, del proyecto.
+Las casas, el puesto, la torre del reloj, las farolas, la calle y el pueblo del fondo (nivel 6) se dibujan con `tools/art/draw_town.py`; el tanque y su piloto, con `tools/art/draw_tank.py`; el robot peleador, con `tools/art/draw_boxer_robot.py`. Propios, del proyecto.
