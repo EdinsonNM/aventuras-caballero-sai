@@ -22,11 +22,10 @@ const S := {
 	"slime": preload("res://scenes/enemies/slime_purple.tscn"),
 	"zombie": preload("res://scenes/enemies/zombie.tscn"),
 	"zombie_female": preload("res://scenes/enemies/zombie_female.tscn"),
-	"skeleton": preload("res://scenes/enemies/skeleton.tscn"),
+	"sword": preload("res://scenes/enemies/sword_robot.tscn"),
 	"boxer": preload("res://scenes/enemies/boxer_robot.tscn"),
 	"knight": preload("res://scenes/enemies/dark_knight.tscn"),
-	"gargoyle": preload("res://scenes/enemies/gargoyle.tscn"),
-	"bat": preload("res://scenes/enemies/bat.tscn"),
+	"drone": preload("res://scenes/enemies/drone.tscn"),
 	"tank": preload("res://scenes/enemies/tank.tscn"),
 }
 const STREET := Vector2i(4, 0)
@@ -193,7 +192,7 @@ func _place() -> void:
 	var man := Node2D.new()
 	man.name = "Mensajero"
 	man.set_script(load("res://scripts/props/messenger.gd"))
-	man.set("lines", PackedStringArray(["¡Mi pueblo está en llamas, Sai!", "Los esqueletos destruyeron nuestras casas.", "¡Sube a los tejados para cruzar los canales!"]))
+	man.set("lines", PackedStringArray(["¡Mi pueblo está en llamas, Sai!", "Los robots destruyeron nuestras casas.", "¡Sube a los tejados para cruzar los canales!"]))
 	man.position = Vector2(cx(12), 0)
 	_add(root, man)
 	var traps := _holder("Paja")
@@ -213,7 +212,7 @@ func _place() -> void:
 		spots.append(Vector2(cx(x), 0))
 	houses.set("spots", spots)
 	houses.set("count", spots.size())
-	var kinds: Array[String] = ["skeleton", "zombie", "skeleton", "zombie_female"]
+	var kinds: Array[String] = ["sword_robot", "zombie", "sword_robot", "zombie_female"]
 	houses.set("enemy_kinds", kinds)
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
@@ -295,11 +294,11 @@ func _enemies() -> void:
 	var holder := _holder("enemigos")
 	var i := 0
 	# Ninguno a menos de 23 columnas de una casa atacada: la casa los quitaría.
-	for e in [["slime", 25, 0], ["zombie", 38, 0], ["boxer", 45, 0], ["tank", 61, 0], ["bat", 53, 92], ["zombie_female", 74, 0],
-			["skeleton", 143, 0], ["bat", 160, 120], ["gargoyle", 173, roofs[172]], ["skeleton", 190, roofs[190]], ["bat", 199, 60], ["boxer", 213, roofs[213]],
-			["skeleton", 241, roofs[241]], ["boxer", 254, 0], ["tank", 263, 0], ["knight", 274, 0], ["gargoyle", 254, roofs[254]],
-			["bat", 339, 120], ["gargoyle", 352, roofs[351]], ["skeleton", 360, roofs[360]],
-			["knight", 383, 0], ["bat", 391, 120], ["boxer", 391, 0], ["tank", 402, 0]]:
+	for e in [["slime", 25, 0], ["zombie", 38, 0], ["boxer", 45, 0], ["tank", 61, 0], ["drone", 53, 66], ["zombie_female", 74, 0],
+			["sword", 143, 0], ["drone", 152, 66], ["drone", 173, roofs[172] + 66], ["sword", 190, roofs[190]], ["boxer", 213, roofs[213]],
+			["sword", 241, roofs[241]], ["boxer", 254, 0], ["tank", 263, 0], ["knight", 274, 0], ["drone", 254, roofs[254] + 66],
+			["drone", 352, roofs[351] + 66], ["sword", 360, roofs[360]],
+			["knight", 383, 0], ["drone", 391, 66], ["boxer", 391, 0], ["tank", 402, 0]]:
 		i += 1
 		var node: Node2D = _inst(e[0], "%s_%d" % [e[0], i], holder, Vector2(cx(e[1]), -e[2]))
 		if "start_direction" in node:

@@ -9,13 +9,19 @@ const SND_PUNCH := "res://assets/sounds/mangual.wav"
 const SND_BOOM := "res://assets/sounds/explosion.wav"
 
 enum { PATROL, CHASE, WINDUP, PUNCH_A, PUNCH_B, REST }
-const WINDUP_TIME := 0.45
-const PUNCH_TIME := 0.2
-## Hasta dónde llega el puño, desde el centro del robot.
-const REACH := 30.0
-## Se planta a esta distancia, donde la espada de Sai también lo alcanza.
-const STAND_OFF := 19.0
 
+@export var windup_time := 0.45
+@export var punch_time := 0.2
+## Cuántos golpes seguidos da (1 o 2).
+@export var combo := 2
+## Hasta dónde llega el golpe, desde el centro del robot.
+@export var reach := 30.0
+## Hasta qué altura llega el golpe: más arriba, Sai lo salta.
+@export var reach_up := 34.0
+## Se planta a esta distancia, donde la espada de Sai también lo alcanza.
+@export var stand_off := 19.0
+## Impulso hacia delante con cada golpe.
+@export var lunge := 70.0
 @export var sight := 130.0
 @export var chase_speed := 52.0
 @export var rest_time := 0.9
@@ -53,7 +59,7 @@ func ai(delta: float) -> void:
 				return
 			if absf(to.x) > 6.0:
 				face_towards(p.global_position.x)
-			if absf(to.x) < STAND_OFF:
+			if absf(to.x) < stand_off:
 				velocity.x = 0.0
 				if absf(to.y) < 28.0:
 					_go(WINDUP)
@@ -70,13 +76,13 @@ func ai(delta: float) -> void:
 		WINDUP:
 			_brake(delta)
 			play_anim("windup")
-			if t >= WINDUP_TIME:
+			if t >= windup_time:
 				_punch(PUNCH_A)
 		PUNCH_A, PUNCH_B:
 			_brake(delta)
 			_hit_sai(p)
-			if t >= PUNCH_TIME:
-				if mode == PUNCH_A:
+			if t >= punch_time:
+				if mode == PUNCH_A and combo > 1:
 					_punch(PUNCH_B)
 				else:
 					_go(REST)
@@ -97,7 +103,7 @@ func _punch(m: int) -> void:
 	_landed = false
 	play_anim("punch_a" if m == PUNCH_A else "punch_b")
 	# Un paso adelante con cada golpe, sin salirse del borde.
-	velocity.x = 0.0 if should_turn() else direction * 70.0
+	velocity.x = 0.0 if should_turn() else direction * lunge
 	CU.sfx(self, SND_PUNCH, -8.0, 1.2)
 
 
@@ -105,7 +111,7 @@ func _hit_sai(p: Node2D) -> void:
 	if _landed or p == null:
 		return
 	var d := p.global_position - global_position
-	if d.x * direction > -4.0 and d.x * direction < REACH + 6.0 and d.y < 4.0 and d.y > -34.0:
+	if d.x * direction > -4.0 and d.x * direction < reach + 6.0 and d.y < 4.0 and d.y > -reach_up:
 		_landed = true
 		p.take_hit(1, global_position)
 
