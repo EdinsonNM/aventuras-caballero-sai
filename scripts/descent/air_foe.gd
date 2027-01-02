@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		if descent == null:
 			return
 	if leaving:
-		position.y += (descent.fall - 150.0) * delta
+		position += (descent.drift() + Vector2(0, -150)) * delta
 		if position.y < descent.seat_y - 220.0:
 			queue_free()
 		return

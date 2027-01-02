@@ -1,7 +1,7 @@
 extends "res://scripts/descent/air_foe.gd"
 ## Dron de choque: asoma por un lado a la altura de Sai, avisa con el ojo
 ## encendido y una raya roja y se lanza en línea recta. Un golpe a tiempo lo
-## derriba; frenar con el quemador también lo hace pasar por debajo.
+## derriba; frenar también lo hace pasar por debajo.
 
 const TEX := preload("res://assets/sprites/enemies/drone.png")
 const SND_AIM := preload("res://assets/sounds/robot_resorte.wav")
@@ -22,6 +22,8 @@ var mode := ENTER
 var mode_t := 0.0
 ## Altura respecto a Sai; con ella se mueve a la par de la pantalla.
 var rel := 0.0
+## Lo que le falta para llegar a su borde.
+var rel_x := 0.0
 var frozen_y := 0.0
 var spr: Sprite2D
 var ray: Line2D
@@ -41,14 +43,15 @@ func build() -> void:
 func act(delta: float) -> void:
 	mode_t += delta
 	show()
-	var edge: float = EDGE if side < 0 else descent.width - EDGE
+	var edge: float = descent.left() + (EDGE if side < 0 else descent.width - EDGE)
 	match mode:
 		ENTER:
 			if mode_t <= delta:
 				rel = 30.0
-				position.x = edge + side * 50.0
+				rel_x = side * 50.0
 			rel = move_toward(rel, 0.0, 60.0 * delta)
-			position = Vector2(move_toward(position.x, edge, 90.0 * delta), descent.seat_y + rel)
+			rel_x = move_toward(rel_x, 0.0, 90.0 * delta)
+			position = Vector2(edge + rel_x, descent.seat_y + rel)
 			spr.frame = int(t * 16.0) % 2
 			if mode_t >= IN_TIME:
 				_go(AIM)
@@ -68,11 +71,11 @@ func act(delta: float) -> void:
 				ray.visible = false
 				CU.sfx(self, "res://assets/sounds/castle/picado.wav", -6.0, 1.2)
 		RUSH:
-			position += Vector2(-side * SPEED, descent.FALL_SPEED) * delta
+			position += (Vector2(-side * SPEED, 0) + descent.drift(descent.FALL_SPEED)) * delta
 			spr.rotation = -side * 0.25
 			if Engine.get_physics_frames() % 4 == 0:
 				Fx.dust(get_parent(), position + Vector2(side * 16, 0), 1)
-			if position.x * -side > (descent.width if side < 0 else 0.0) + 40.0:
+			if (position.x - descent.left()) * -side > (descent.width if side < 0 else 0.0) + 40.0:
 				passes -= 1
 				if passes <= 0:
 					queue_free()

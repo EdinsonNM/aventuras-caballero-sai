@@ -39,9 +39,9 @@ const RIDE_JUMP := -345.0
 ## Un toque corto también basta para pasar un obstáculo.
 const RIDE_JUMP_CUT := 0.7
 const RIDE_ATTACK := {"time": 0.3, "from": 0.02, "to": 0.2, "pos": Vector2(18, -20), "size": Vector2(38, 44), "damage": 2}
-## En el globo: llega un poco más allá de la cesta, por los dos lados.
+## Colgado del globo: llega por los dos lados.
 const FLOAT_ATTACK := {"time": 0.3, "from": 0.02, "to": 0.2, "pos": Vector2(22, -4), "size": Vector2(44, 44), "damage": 2}
-## Lo rápido que salta a la cesta (después va siempre pegado a ella).
+## Lo rápido que se agarra al globo (después va siempre pegado a él).
 const BOARD_SPEED := 600.0
 const LIGHT_WAVE := preload("res://scripts/light_wave.gd")
 
@@ -639,14 +639,20 @@ func leave_balloon(push: Vector2) -> void:
 func _state_float(delta: float) -> void:
 	global_position = global_position.move_toward(horse.global_position, BOARD_SPEED * delta)
 	if not horse.steerable:
-		sprite.play("default")
+		_hang()
 		return
 	var dir := Input.get_axis("move_left", "move_right")
 	if dir != 0.0 and attack_step == 0:
 		facing = 1 if dir > 0.0 else -1
 	if attack_step == 0:
-		sprite.play("default")
+		_hang()
 	_mounted_attack(delta)
+
+
+## Colgado de la cuerda, con las piernas recogidas.
+func _hang() -> void:
+	sprite.play("saltando")
+	sprite.frame = 0
 
 
 # ====== ATAQUE CARGADO ======

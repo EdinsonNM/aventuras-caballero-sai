@@ -366,7 +366,7 @@ func _arena() -> void:
 	var balloon := Node2D.new()
 	balloon.name = "Globo"
 	balloon.set_script(load("res://scripts/descent/balloon.gd"))
-	balloon.position = on("puerta", 108, 20)
+	balloon.position = on("puerta", 108, 22)
 	_add(root, balloon)
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"

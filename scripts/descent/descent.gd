@@ -1,12 +1,13 @@
 extends Node2D
-## Bajada en globo a la fábrica. El globo cae solo y la cámara baja con él; Sai
-## lo lleva a los lados (izquierda/derecha), lo frena con el quemador (mantener
-## saltar), da un empujón con el dash y ataca a los dos lados. Lo que toca el
+## Bajada en globo a la fábrica. El globo baja solo en diagonal, hacia la
+## derecha, y la cámara va con él; Sai lo lleva a los lados (izquierda/derecha),
+## lo frena (mantener saltar), da un empujón con el dash y ataca a los dos
+## lados. Lo que toca el
 ## globo quita un corazón. Justo encima del primer techo un misil lo revienta y
 ## Sai cae a la fábrica. Si reaparece ya en los techos, no hay globo.
 ##
-## Los enemigos (grupo "aire") usan `seat_y` y `fall` para moverse con la
-## pantalla.
+## El borde izquierdo de la pantalla depende de la altura: left(y). Los enemigos
+## (grupo "aire") usan left(), `seat_y` y drift() para moverse con la pantalla.
 
 const CU := preload("res://scripts/castle/castle_util.gd")
 const BALLOON := preload("res://scripts/descent/balloon.gd")
@@ -14,8 +15,8 @@ const HINT := preload("res://scripts/ride/ride_hint.gd")
 const MISSILE := preload("res://assets/sprites/boss/giant_robot/missile.png")
 const CLOUD := preload("res://assets/sprites/factory/cloud.png")
 const FALL_SPEED := 52.0
-## Con el quemador encendido sube un poco.
-const BURN_SPEED := -12.0
+## Frenando casi se para.
+const BRAKE_SPEED := 4.0
 const FALL_ACCEL := 110.0
 const SIDE_SPEED := 105.0
 const SIDE_ACCEL := 300.0
@@ -24,7 +25,7 @@ const GUST_SPEED := 230.0
 const GUST_DRAG := 420.0
 const GUST_WAIT := 0.8
 ## La cámara enseña más de lo que hay debajo.
-const LOOK_DOWN := 24.0
+const LOOK_DOWN := 16.0
 const ZOOM := Vector2(3, 3)
 const ZOOM_ROOF := Vector2(4, 4)
 ## Invencible tras un golpe: da tiempo a pasar una grúa entera.
@@ -32,6 +33,8 @@ const SAFE_TIME := 1.8
 const MARGIN := 34.0
 
 @export var width := 384.0
+## Lo que avanza a la derecha por cada píxel que baja.
+@export var slope := 0.0
 ## Alturas de Sai: donde empieza, donde revienta el globo y donde se guarda la
 ## partida a medio camino.
 @export var start_y := 0.0
@@ -49,6 +52,8 @@ var balloon: Node2D
 var seat_y := 0.0
 var fall := FALL_SPEED
 var vx := 0.0
+## Sitio de Sai en la pantalla, desde su borde izquierdo.
+var sx := 0.0
 var gust_cd := 0.0
 var saved := false
 var _hints_shown := 0
@@ -62,10 +67,12 @@ func _ready() -> void:
 	sai = get_node("../sai")
 	cam = sai.get_node("Camera2D")
 	seat_y = start_y
+	sx = width / 2.0
 	var saved_at = GameManager.checkpoint_position
 	if saved_at != null:
 		if saved_at.y > halfway_y + 300.0:
 			mode = DONE
+			cam.limit_left = int(left(pop_y))
 			set_physics_process(false)
 			get_tree().call_group("aire", "queue_free")
 			return
@@ -73,11 +80,11 @@ func _ready() -> void:
 		saved = true
 		_hints_shown = hints.size()
 	for i in 9:
-		_clouds.append(Vector3(randf() * width, randf(), [0.5, 0.75, 1.0].pick_random()))
+		_clouds.append(Vector3(randf() * (width + 80.0), randf(), [0.5, 0.75, 1.0].pick_random()))
 	balloon = BALLOON.new()
 	balloon.name = "Globo"
 	balloon.steerable = true
-	balloon.position = Vector2(width / 2.0, seat_y)
+	balloon.position = Vector2(left() + sx, seat_y)
 	add_sibling.call_deferred(balloon)
 	_start.call_deferred()
 
@@ -92,25 +99,35 @@ func _start() -> void:
 	cam.reset_smoothing()
 
 
+## Borde izquierdo de la pantalla cuando Sai está a esa altura.
+func left(y := seat_y) -> float:
+	return slope * y
+
+
+## Lo que se mueve la pantalla por segundo.
+func drift(speed := fall) -> Vector2:
+	return Vector2(slope * speed, speed)
+
+
 func _aim_camera() -> void:
-	cam.global_position = Vector2(width / 2.0, seat_y + LOOK_DOWN)
+	cam.global_position = Vector2(left() + width / 2.0, seat_y + LOOK_DOWN)
 
 
 func _physics_process(delta: float) -> void:
 	if mode != FLY or not balloon.is_inside_tree() or sai.state != sai.State.FLOAT:
 		return
 	var dir := Input.get_axis("move_left", "move_right")
-	var burn := Input.is_action_pressed("jump")
-	if burn and not balloon.burning:
-		CU.sfx(balloon, "res://assets/sounds/castle/llamarada.wav", -14.0, 0.8)
-	balloon.burning = burn
-	fall = move_toward(fall, BURN_SPEED if burn else FALL_SPEED, FALL_ACCEL * delta)
+	var brake := Input.is_action_pressed("jump")
+	if brake and not balloon.braking:
+		CU.sfx(balloon, "res://assets/sounds/viento.wav", -12.0, 1.5)
+	balloon.braking = brake
+	fall = move_toward(fall, BRAKE_SPEED if brake else FALL_SPEED, FALL_ACCEL * delta)
 	gust_cd -= delta
 	if Input.is_action_just_pressed("dash") and gust_cd <= 0.0:
 		gust_cd = GUST_WAIT
 		vx = GUST_SPEED * sai.facing
 		sai._play("dash", 1.3)
-		Fx.dust(get_parent(), balloon.position + Vector2(-sai.facing * 20, 8), 8)
+		Fx.dust(get_parent(), balloon.position + Vector2(-sai.facing * 12, 4), 8)
 	if absf(vx) > SIDE_SPEED:
 		vx = move_toward(vx, signf(vx) * SIDE_SPEED, GUST_DRAG * delta)
 	elif dir != 0.0:
@@ -118,11 +135,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		vx = move_toward(vx, 0.0, SIDE_DRAG * delta)
 	seat_y += fall * delta
-	var x := balloon.position.x + vx * delta
-	if x < MARGIN or x > width - MARGIN:
+	sx += vx * delta
+	if sx < MARGIN or sx > width - MARGIN:
 		vx = 0.0
-	balloon.position = Vector2(clampf(x, MARGIN, width - MARGIN), seat_y)
-	balloon.tilt = vx / SIDE_SPEED * 0.1
+		sx = clampf(sx, MARGIN, width - MARGIN)
+	balloon.position = Vector2(left() + sx, seat_y)
+	# El globo va por delante y Sai se queda un poco atrás.
+	balloon.tilt = (vx + slope * fall) / SIDE_SPEED * 0.14
 	_aim_camera()
 	_check_hits()
 	_milestones()
@@ -153,7 +172,7 @@ func _milestones() -> void:
 		_hints_shown += 1
 	if not saved and seat_y >= halfway_y:
 		saved = true
-		GameManager.set_checkpoint(Vector2(width / 2.0, seat_y))
+		GameManager.set_checkpoint(Vector2(left() + width / 2.0, seat_y))
 		sai._notice("¡Punto de control!")
 		CU.sfx(balloon, "res://assets/sounds/power_up.wav", -8.0)
 	if seat_y >= pop_y:
@@ -165,7 +184,7 @@ func _ambush() -> void:
 	mode = AMBUSH
 	fall = 0.0
 	balloon.steerable = false
-	balloon.burning = false
+	balloon.braking = false
 	balloon.tilt = 0.0
 	sai._end_attack()
 	get_tree().call_group("aire", "leave")
@@ -180,11 +199,11 @@ func _ambush() -> void:
 	m.position = balloon.position + Vector2(0, 190)
 	get_parent().add_child(m)
 	CU.sfx(m, "res://assets/sounds/boss/robot_misil.wav", -5.0)
-	# Sube por un lado de la cesta y se mete en la tela.
+	# Sube por un lado de la cuerda y se mete en la tela.
 	m.position.x += 34.0
 	var t := m.create_tween()
 	t.tween_property(m, "position", balloon.position + Vector2(30, -20), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_property(m, "position", balloon.position + Vector2(6, -52), 0.1)
+	t.tween_property(m, "position", balloon.position + balloon.BAG, 0.1)
 	await t.finished
 	m.queue_free()
 	balloon.pop()
@@ -192,13 +211,14 @@ func _ambush() -> void:
 	sai.invuln = 1.5
 	mode = DONE
 	cam.top_level = false
+	cam.limit_left = int(left())
 	cam.position = Vector2.ZERO
 	cam.position_smoothing_enabled = true
 	var z := cam.create_tween().set_trans(Tween.TRANS_SINE)
 	z.tween_property(cam, "zoom", ZOOM_ROOF, 1.4)
 
 
-## Nubes que pasan hacia arriba: se nota que el globo baja.
+## Nubes que pasan hacia arriba y hacia atrás: se nota que el globo avanza.
 func _process(_delta: float) -> void:
 	if not _clouds.is_empty():
 		queue_redraw()
@@ -213,4 +233,5 @@ func _draw() -> void:
 	for c in _clouds:
 		var size := CLOUD.get_size() * c.z
 		var y := seat_y - 150.0 + fposmod(c.y * 320.0 - seat_y * (0.4 + c.z * 0.5), 320.0)
-		draw_texture_rect(CLOUD, Rect2((Vector2(c.x, y) - size / 2.0).floor(), size), false, Color(tone, a * (0.35 + 0.45 * c.z)))
+		var x := left() - 40.0 + fposmod(c.x - left() * (0.4 + c.z * 0.5), width + 80.0)
+		draw_texture_rect(CLOUD, Rect2((Vector2(x, y) - size / 2.0).floor(), size), false, Color(tone, a * (0.35 + 0.45 * c.z)))

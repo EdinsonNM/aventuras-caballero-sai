@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Dibuja la bajada en globo y los techos de la fábrica (pixel art propio): el
-globo en el que viaja Sai, los enemigos del aire, las grúas, las naves de
+"""Dibuja la bajada en globo y los techos de la fábrica (pixel art propio): los
+enemigos del aire, las grúas con su pilar, las naves de
 ladrillo cuyo techo se pisa, la caldera, la chimenea grande y la fábrica que
 va en el fondo.
 
@@ -51,36 +51,6 @@ def envelope(d, x0, y0, w, h, pal, alt, neck):
         d.line((round(x0 + w / 2 - r), y0 + k, round(x0 + w / 2 + r) - 1, y0 + k), fill=c)
 
 
-def balloon():
-    """El globo de Sai: 76x104, con la cesta aparte para ponerla por delante."""
-    im = new(76, 104)
-    d = ImageDraw.Draw(im)
-    envelope(d, 3, 1, 70, 62, RED, CREAM, 18)
-    d.rectangle((29, 62, 46, 64), fill=BRASS[1])
-    for a, b in ((30, 22), (45, 53)):
-        d.line((a, 65, b, 86), fill=WOOD[2])
-    d.rectangle((35, 65, 40, 67), fill=METAL[1])  # quemador
-    d.rectangle((23, 86, 52, 88), fill=WOOD[2])
-    save(outline(im), "ride_balloon")
-
-    im = new(38, 20)
-    d = ImageDraw.Draw(im)
-    d.polygon(((2, 2), (35, 2), (33, 18), (4, 18)), fill=WOOD[1])
-    for y in range(4, 18, 3):
-        for x in range(4 + (y // 3 % 2) * 3, 33, 6):
-            d.line((x, y, x + 2, y), fill=WOOD[0])
-            d.line((x + 3, y + 1, x + 5, y + 1), fill=WOOD[2])
-    d.rectangle((1, 1, 36, 3), fill=WOOD[0])
-    d.rectangle((15, 5, 22, 13), fill=RED[1])  # escudo del otro reino
-    d.rectangle((17, 7, 20, 10), fill=BRASS[0])
-    save(outline(im), "basket")
-
-    im = new(24, 16)  # llama del quemador, 2 cuadros
-    for f in range(2):
-        T.flame(im, 6 + f * 12, 15, 8, 14, f * 3, f * 2.0)
-    save(im, "burner")
-
-
 def clouds():
     """Nubes que pasan hacia arriba mientras baja el globo; se tiñen al usarlas."""
     im = new(56, 26)
@@ -127,7 +97,8 @@ def girder(d, x0, y0, x1, h):
 
 
 def cranes():
-    """Brazo de grúa que sale de la izquierda; la punta a rayas avisa."""
+    """Brazo de grúa que apunta a la derecha; la punta a rayas avisa. El
+    contrapeso va al otro extremo."""
     im = new(200, 24)
     d = ImageDraw.Draw(im)
     girder(d, 0, 2, 180, 20)
@@ -139,6 +110,47 @@ def cranes():
                 if 172 <= x + w <= 197:
                     d.point((x + w, 1 + j), fill=IRON[3])
     save(outline(im), "crane")
+
+    im = new(30, 24)  # un tramo del pilar: se repite hacia abajo
+    d = ImageDraw.Draw(im)
+    d.line((5, 0, 24, 12), fill=IRON[2], width=2)
+    d.line((24, 12, 5, 24), fill=IRON[2], width=2)
+    d.rectangle((3, 11, 26, 13), fill=IRON[1])
+    for x in (1, 23):
+        d.rectangle((x, 0, x + 5, 23), fill=IRON[1])
+        d.line((x + 1, 0, x + 1, 23), fill=IRON[0])
+        d.line((x + 5, 0, x + 5, 23), fill=IRON[2])
+        d.line((x - 1 if x > 1 else 0, 0, x - 1 if x > 1 else 0, 23), fill=INK)
+    d.line((7, 0, 7, 23), fill=INK)
+    d.line((29, 0, 29, 23), fill=INK)
+    save(im, "crane_mast")
+
+    im = new(44, 52)  # cabina y pico, encima del pilar
+    d = ImageDraw.Draw(im)
+    d.line((22, 2, 9, 30), fill=IRON[1], width=3)
+    d.line((22, 2, 35, 30), fill=IRON[1], width=3)
+    d.line((15, 18, 29, 18), fill=IRON[2], width=2)
+    d.rectangle((20, 1, 24, 4), fill=RED[1])
+    d.rectangle((5, 30, 39, 50), fill=YELLOW)
+    d.rectangle((5, 46, 39, 50), fill=(206, 146, 44, 255))
+    d.rectangle((22, 33, 36, 42), fill=IRON[3])
+    d.rectangle((23, 34, 29, 38), fill=HOT[0])
+    save(outline(im), "crane_cab")
+
+    im = new(26, 32)  # contrapeso
+    d = ImageDraw.Draw(im)
+    d.rectangle((1, 1, 24, 30), fill=STONE[1])
+    d.line((1, 1, 24, 1), fill=STONE[0])
+    d.rectangle((1, 25, 24, 30), fill=STONE[2])
+    save(outline(im), "crane_weight")
+
+    im = new(50, 14)  # zapata atornillada al techo
+    d = ImageDraw.Draw(im)
+    d.polygon(((9, 1), (40, 1), (48, 8), (1, 8)), fill=IRON[1])
+    d.rectangle((1, 8, 48, 12), fill=IRON[2])
+    for x in (5, 42):
+        d.rectangle((x, 6, x + 2, 9), fill=YELLOW)
+    save(outline(im), "crane_base")
 
     im = new(22, 26)  # gancho
     d = ImageDraw.Draw(im)
@@ -397,7 +409,6 @@ def background(name, h, seed, sizes, haze, t, gears):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    balloon()
     clouds()
     sky_enemies()
     cranes()

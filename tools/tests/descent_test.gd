@@ -88,7 +88,7 @@ func _takeoff() -> void:
 			break
 	_release()
 	await _frames(60)
-	_check(sai.state == sai.State.FLOAT, "Sai sube a la cesta")
+	_check(sai.state == sai.State.FLOAT, "Sai se agarra al globo")
 	var y := sai.global_position.y
 	for i in 300:
 		if get_tree().current_scene:
@@ -113,24 +113,27 @@ func _steering() -> void:
 	await _frames(60)
 	_check(absf(sai.global_position.y - y - 52.0) < 4.0, "el globo baja solo (%d px en un segundo)" % (sai.global_position.y - y))
 	var x := sai.global_position.x
+	await _frames(60)
+	_check(absf(sai.global_position.x - x - 52.0 * down.slope) < 4.0 and down.slope > 0.4, "y avanza a la derecha (%d px en un segundo)" % (sai.global_position.x - x))
+	x = down.sx
 	Input.action_press("move_right")
 	await _frames(60)
-	_check(sai.global_position.x > x + 50.0 and sai.facing == 1, "se lleva a la derecha")
+	_check(down.sx > x + 50.0 and sai.facing == 1, "se lleva a la derecha")
 	await _frames(240)
-	_check(sai.global_position.x <= 384.0 - down.MARGIN and sai.global_position.x > 340.0, "sin salirse de la pantalla")
+	_check(down.sx <= 384.0 - down.MARGIN and down.sx > 340.0, "sin salirse de la pantalla")
 	_release()
 	Input.action_press("move_left")
 	await _frames(20)
-	x = sai.global_position.x
+	x = down.sx
 	Input.action_press("dash")
 	await _frames(20)
-	_check(sai.global_position.x < x - 45.0, "el dash da un empujón")
+	_check(down.sx < x - 45.0, "el dash da un empujón")
 	_release()
 	Input.action_press("jump")
 	await _frames(45)
 	y = sai.global_position.y
 	await _frames(60)
-	_check(sai.global_position.y < y, "con el quemador deja de bajar")
+	_check(sai.global_position.y - y < 8.0, "frenando casi deja de bajar")
 	_release()
 	GameManager.has_bow = true
 	GameManager.arrows = 2
@@ -146,11 +149,11 @@ func _steering() -> void:
 func _mines() -> void:
 	var m := await _fly(250.0, "Mina1")
 	var id := m.get_instance_id()
-	_put_x(m.position.x)
+	_put_x(_screen(m))
 	await _until(func(): return not is_instance_id_valid(id), 200)
 	_check(not is_instance_valid(m) and GameManager.health == 2, "la mina explota contra el globo y quita un corazón")
 	m = await _fly(250.0, "Mina1")
-	_put_x(m.position.x + 48.0)
+	_put_x(_screen(m) + 48.0)
 	sai.facing = -1
 	await _until(func(): return sai.global_position.y > m.global_position.y - 18.0, 200)
 	await _tap("attack")
@@ -200,7 +203,7 @@ func _cranes() -> void:
 	var c := await _fly(700.0, "Grua15")
 	_put_x(100.0)
 	await _until(func(): return sai.global_position.y > c.global_position.y + 130.0, 400)
-	_check(GameManager.health == 2 and sai.global_position.x > 130.0, "la grúa golpea una sola vez y aparta el globo (%d corazones)" % GameManager.health)
+	_check(GameManager.health == 2 and down.sx > 130.0, "la grúa golpea una sola vez y aparta el globo (%d corazones)" % GameManager.health)
 	c = await _fly(700.0, "Grua15")
 	_put_x(300.0)
 	await _until(func(): return sai.global_position.y > c.global_position.y + 130.0, 400)
@@ -262,22 +265,23 @@ func _whole_way() -> void:
 ## Busca la x con menos peligro cerca y por debajo; ataca lo que tiene al lado.
 func _pilot(t: int) -> void:
 	var me := sai.global_position
-	var best := me.x
+	var best: float = down.sx
 	var cost := INF
 	var brake := false
 	var hit := 0
 	for k in 25:
 		var x := 40.0 + k * 12.6
-		var c := absf(x - me.x) * 0.12 + absf(x - 192.0) * 0.02
+		var c := absf(x - down.sx) * 0.12 + absf(x - 192.0) * 0.02
 		for n in get_tree().get_nodes_in_group("peligro_globo"):
 			var dy: float = n.global_position.y - me.y
-			if dy < -85.0 or dy > 150.0:
+			if dy < -100.0 or dy > 150.0:
 				continue
 			if n.is_in_group("gruas"):
-				var tip: float = n.global_position.x + n.side * (n.length + n.swing)
-				if (tip - x) * n.side > -34.0:
+				# La tela va más alta que Sai: al brazo de la derecha llega antes.
+				var tip: float = _screen(n) + n.side * (n.length + n.swing)
+				if (tip - x) * n.side > (-34.0 if n.side > 0 else -84.0):
 					c += 100.0
-			elif absf(n.global_position.x - x) < 48.0:
+			elif absf(_screen(n) - x) < 48.0:
 				c += 60.0
 		if c < cost:
 			cost = c
@@ -294,7 +298,7 @@ func _pilot(t: int) -> void:
 		var d: Vector2 = o.global_position - me
 		if d.length() < 50.0:
 			hit = 1 if d.x > 0.0 else -1
-	_go_to(best)
+	_go_to(down.left() + best)
 	_hold("jump", brake)
 	if hit != 0 and t % 22 == 0:
 		sai.facing = hit
@@ -437,10 +441,17 @@ func _roof(who: String) -> Vector2:
 	return level.get_node("Edificios/" + who.to_pascal_case()).global_position
 
 
+## Pone a Sai en esa x de la pantalla.
 func _put_x(x: float) -> void:
-	down.balloon.position.x = x
+	down.sx = x
+	down.balloon.position.x = down.left() + x
 	down.vx = 0.0
-	sai.global_position.x = x
+	sai.global_position.x = down.balloon.position.x
+
+
+## En qué x de la pantalla estará algo quieto cuando Sai llegue a su altura.
+func _screen(n: Node2D) -> float:
+	return n.global_position.x - down.left(n.global_position.y)
 
 
 func _go_to(x: float) -> void:
@@ -488,7 +499,7 @@ func _photos() -> void:
 	_open()
 	RenderingServer.render_loop_enabled = false
 	var t := 0
-	for s in [["1_bajada", 130], ["2_minas", 395], ["3_dron", 672], ["4_gruas", 830], ["5_robot_en_globo", 1250], ["6_grua_movil", 1500], ["7_llega_la_fabrica", 2290], ["8_cerca", 2610]]:
+	for s in [["1_bajada", 130], ["2_minas", 395], ["4_gruas", 830], ["5_robot_en_globo", 1250], ["6_grua_movil", 1500], ["7_llega_la_fabrica", 2290], ["8_cerca", 2610]]:
 		while sai.global_position.y < s[1] and t < 9000:
 			t += 1
 			_pilot(t)
@@ -519,6 +530,11 @@ func _photos() -> void:
 			sai.sprite.play("saltando")
 		await _skip(80)
 		await _shot(s[0])
+		if s[0] == "12_gancho":
+			# De más lejos, para ver la grúa entera con su pilar.
+			level.get_node("sai/Camera2D").zoom = Vector2(2.6, 2.6)
+			await _skip(5)
+			await _shot("12_grua_entera")
 
 
 func _skip(n: int) -> void:

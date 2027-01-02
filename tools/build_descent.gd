@@ -1,7 +1,7 @@
 extends Node
 ## Construye la Bajada a la Fábrica, el tramo entre los niveles 7 y 8:
 ##   globo (minas, drones de choque, robots en globo y grúas) -> un misil lo
-##   revienta -> techo de la fábrica -> gancho -> chorros de fuego -> rejillas
+##   revienta (baja en diagonal, hacia la derecha) -> techo de la fábrica -> gancho -> chorros de fuego -> rejillas
 ##   que se caen -> de pared en pared junto a la caldera -> aire caliente ->
 ##   chimenea grande.
 ##   godot --headless --path . res://tools/build_descent.tscn
@@ -22,8 +22,12 @@ const WIDTH := 384.0
 ## Altura del primer techo.
 const ROOF := 3000.0
 const BOTTOM := ROOF + 122.0
+## Donde el misil revienta el globo, y lo que avanza por píxel que baja.
+const POP := ROOF - 110.0
+const SLOPE := 0.7
 
-## La bajada. Minas: x, y, vaivén, lo que tarda.
+## La bajada. Las x son de la pantalla (0 a WIDTH) cuando Sai está a esa altura:
+## sky() las pasa a las del nivel. Minas: x, y, vaivén, lo que tarda.
 const MINES := [[96, 330, 0, 4.0], [290, 420, 0, 4.0], [192, 550, 40, 4.5], [110, 1230, 0, 4.0], [130, 1870, 50, 5.0], [260, 1990, -50, 5.0],
 	[80, 2700, 0, 4.0], [304, 2770, 0, 4.0]]
 ## Drones de choque: y, lado por el que entran y pasadas.
@@ -31,7 +35,7 @@ const RAMMERS := [[680, 1, 1], [1120, -1, 1], [2100, 1, 1], [2590, -1, 1]]
 ## Robots en globo: y, lado.
 const GUNNERS := [[1270, 1], [2190, -1]]
 ## Grúas: y, hacia dónde apuntan (1 sale de la izquierda), largo y vaivén.
-const CRANES := [[840, 1, 185, 0], [1030, -1, 185, 0], [1560, 1, 130, 40], [1720, -1, 130, 40], [2370, 1, 190, 0], [2550, -1, 190, 0]]
+const CRANES := [[840, 1, 185, 0], [1030, -1, 160, 0], [1560, 1, 130, 40], [1720, -1, 130, 40], [2370, 1, 190, 0], [2550, -1, 165, 0]]
 const HINTS := [[30.0, "Izquierda y derecha: mover el globo"], [190.0, "Mantén SALTAR: frenar la caída"], [560.0, "¡Ataca a los que se acerquen!"]]
 
 ## Los techos, como en tools/build_level_07.gd: nombre, dibujo, hueco, altura.
@@ -81,6 +85,16 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## Punto del aire: x en la pantalla cuando Sai está a la altura y.
+func sky(x: float, y: float) -> Vector2:
+	return Vector2(x + SLOPE * y, y)
+
+
+## Los techos empiezan donde acaba la bajada.
+func roof_x() -> float:
+	return roundf(SLOPE * POP)
+
+
 ## Punto sobre un techo: a dx de su borde izquierdo y up por encima.
 func on(who: String, dx: float, up := 0.0) -> Vector2:
 	return Vector2(at[who].x + dx, at[who].y - up)
@@ -88,7 +102,7 @@ func on(who: String, dx: float, up := 0.0) -> Vector2:
 
 func _buildings() -> void:
 	var holder := _holder("Edificios")
-	var x := 0.0
+	var x := roof_x()
 	for r in ROW:
 		var w := float((r[1] as String).get_slice("_", 1))
 		x += r[2]
@@ -108,7 +122,7 @@ func _buildings() -> void:
 	chimney.position = Vector2(x - 3.0, at.torre.y - CHIMNEY_UP - 10.0)
 	_add(root, chimney)
 	var right := x + 89.0
-	for side in [["LimiteIzquierdo", -4.0], ["LimiteDerecho", right]]:
+	for side in [["LimiteIzquierdo", roof_x() - 4.0], ["LimiteDerecho", right]]:
 		var wall := StaticBody2D.new()
 		wall.name = side[0]
 		wall.collision_mask = 0
@@ -123,9 +137,9 @@ func _buildings() -> void:
 	var mist := Polygon2D.new()
 	mist.name = "Niebla"
 	mist.set_script(load("res://scripts/props/mist.gd"))
-	mist.set("size", Vector2(right + 700.0, 190))
+	mist.set("size", Vector2(right - roof_x() + 1100.0, 190))
 	mist.set("tone", Color(0.24, 0.13, 0.17))
-	mist.position = Vector2(-300.0, ROOF + 14)
+	mist.position = Vector2(roof_x() - 700.0, ROOF + 14)
 	_add(root, mist)
 	var sai: Node2D = _inst("sai", "sai", root, Vector2(WIDTH / 2.0, 0))
 	var cam := Camera2D.new()
@@ -155,31 +169,32 @@ func _buildings() -> void:
 func _air() -> void:
 	var holder := _holder("Aire")
 	for m in MINES:
-		var n := _foe(holder, "Mina", "mine", Vector2(m[0], m[1]))
+		var n := _foe(holder, "Mina", "mine", sky(m[0], m[1]))
 		n.set("travel", float(m[2]))
 		n.set("period", m[3])
 	for r in RAMMERS:
-		var n := _foe(holder, "Dron", "rammer", Vector2(WIDTH / 2.0, r[0]))
+		var n := _foe(holder, "Dron", "rammer", sky(WIDTH / 2.0, r[0]))
 		n.set("side", r[1])
 		n.set("passes", r[2])
 	for g in GUNNERS:
-		_foe(holder, "RobotGlobo", "gunner", Vector2(WIDTH / 2.0, g[0])).set("side", g[1])
+		_foe(holder, "RobotGlobo", "gunner", sky(WIDTH / 2.0, g[0])).set("side", g[1])
 	for c in CRANES:
 		var n := Area2D.new()
 		n.name = "Grua%d" % (holder.get_child_count() + 1)
 		n.set_script(load("res://scripts/descent/crane.gd"))
-		n.position = Vector2(0.0 if c[1] > 0 else WIDTH, c[0])
+		n.position = sky(0.0 if c[1] > 0 else WIDTH, c[0])
 		n.set("side", c[1])
 		n.set("length", float(c[2]))
 		n.set("swing", float(c[3]))
 		_add(holder, n)
-	_inst("potion", "PocionAire", holder, Vector2(290, 1860))
-	_inst("shield", "EscudoAire", holder, Vector2(330, 2460))
+	_inst("potion", "PocionAire", holder, sky(290, 1860))
+	_inst("shield", "EscudoAire", holder, sky(330, 2460))
 	var d := Node2D.new()
 	d.name = "Bajada"
 	d.set_script(load("res://scripts/descent/descent.gd"))
 	d.set("width", WIDTH)
-	d.set("pop_y", ROOF - 110.0)
+	d.set("slope", SLOPE)
+	d.set("pop_y", POP)
 	d.set("halfway_y", 1770.0)
 	var ys: Array[float] = []
 	var texts: Array[String] = []
@@ -276,7 +291,7 @@ func _coins() -> void:
 	for w in [[192, 150, 250, 230], [192, 340, 110, 460], [250, 780, 300, 850], [84, 960, 84, 1030], [310, 1510, 290, 1570], [84, 1670, 84, 1730],
 			[330, 2320, 330, 2390], [60, 2500, 60, 2560], [192, 2690, 192, 2790]]:
 		for k in 4:
-			pts.append(Vector2(w[0], w[1]).lerp(Vector2(w[2], w[3]), k / 3.0))
+			pts.append(sky(w[0], w[1]).lerp(sky(w[2], w[3]), k / 3.0))
 	for r in [["inicio", 220, 3], ["paso", 24, 3], ["fuegos", 86, 1], ["rejillas", 50, 3], ["torre", 12, 1]]:
 		for k in r[2]:
 			pts.append(on(r[0], r[1] + k * 20.0, 12))

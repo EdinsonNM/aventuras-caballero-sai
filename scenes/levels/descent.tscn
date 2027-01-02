@@ -46,475 +46,476 @@ size = Vector2(8, 1400)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wilto"]
 size = Vector2(56, 108)
 
-[node name="descent" type="Node2D" unique_id=1808589584]
+[node name="descent" type="Node2D" unique_id=1182809846]
 script = ExtResource("1_blrjc")
 grant_abilities = Array[String](["dash", "high_jump", "charged_attack", "double_jump", "wall_jump"])
 
-[node name="Fondo" type="CanvasLayer" parent="." unique_id=554743991]
+[node name="Fondo" type="CanvasLayer" parent="." unique_id=1310860875]
 script = ExtResource("2_ja52f")
 style = "fabrica"
 horizon_world_y = 2910.0
 
-[node name="Edificios" type="Node2D" parent="." unique_id=1722598631]
+[node name="Edificios" type="Node2D" parent="." unique_id=81980686]
 
-[node name="Inicio" type="StaticBody2D" parent="Edificios" unique_id=1863816654]
-position = Vector2(0, 3000)
+[node name="Inicio" type="StaticBody2D" parent="Edificios" unique_id=2101031355]
+position = Vector2(2023, 3000)
 script = ExtResource("3_lpaw1")
 texture = ExtResource("4_gwrbp")
 width = 384.0
 
-[node name="Paso" type="StaticBody2D" parent="Edificios" unique_id=874035919]
-position = Vector2(434, 2974)
+[node name="Paso" type="StaticBody2D" parent="Edificios" unique_id=1554922756]
+position = Vector2(2457, 2974)
 script = ExtResource("3_lpaw1")
 texture = ExtResource("5_c3tv3")
 
-[node name="Fuegos" type="StaticBody2D" parent="Edificios" unique_id=603444405]
-position = Vector2(670, 2976)
+[node name="Fuegos" type="StaticBody2D" parent="Edificios" unique_id=1984587629]
+position = Vector2(2693, 2976)
 script = ExtResource("3_lpaw1")
 texture = ExtResource("6_m6tto")
 width = 160.0
 
-[node name="Rejillas" type="StaticBody2D" parent="Edificios" unique_id=1615629564]
-position = Vector2(1020, 2960)
+[node name="Rejillas" type="StaticBody2D" parent="Edificios" unique_id=766044789]
+position = Vector2(3043, 2960)
 script = ExtResource("3_lpaw1")
 texture = ExtResource("7_ua2b0")
 width = 128.0
 
-[node name="Caldera" type="StaticBody2D" parent="Edificios" unique_id=1111712588]
-position = Vector2(1204, 2948)
+[node name="Caldera" type="StaticBody2D" parent="Edificios" unique_id=1551693560]
+position = Vector2(3227, 2948)
 script = ExtResource("3_lpaw1")
 texture = ExtResource("6_m6tto")
 width = 160.0
 
-[node name="Torre" type="StaticBody2D" parent="Edificios" unique_id=1464842393]
-position = Vector2(1364, 2782)
+[node name="Torre" type="StaticBody2D" parent="Edificios" unique_id=2088277405]
+position = Vector2(3387, 2782)
 script = ExtResource("3_lpaw1")
 texture = ExtResource("8_lqn7b")
 width = 64.0
 
-[node name="Adornos" type="Node2D" parent="." unique_id=32575467]
+[node name="Adornos" type="Node2D" parent="." unique_id=540996402]
 
-[node name="Skylight1" type="Node2D" parent="Adornos" unique_id=1356179635]
-position = Vector2(80, 3001)
+[node name="Skylight1" type="Node2D" parent="Adornos" unique_id=340021239]
+position = Vector2(2103, 3001)
 script = ExtResource("9_nuieg")
 texture = ExtResource("10_g0n8y")
 
-[node name="Stack2" type="Node2D" parent="Adornos" unique_id=1155499738]
-position = Vector2(176, 3001)
+[node name="Stack2" type="Node2D" parent="Adornos" unique_id=1997479515]
+position = Vector2(2199, 3001)
 script = ExtResource("9_nuieg")
 texture = ExtResource("11_lkd6j")
 
-[node name="Sign3" type="Node2D" parent="Adornos" unique_id=1700111909]
-position = Vector2(350, 3001)
+[node name="Sign3" type="Node2D" parent="Adornos" unique_id=1204819269]
+position = Vector2(2373, 3001)
 script = ExtResource("9_nuieg")
 texture = ExtResource("12_jtdp5")
 
-[node name="Stack4" type="Node2D" parent="Adornos" unique_id=1623610965]
-position = Vector2(510, 2975)
+[node name="Stack4" type="Node2D" parent="Adornos" unique_id=2000766761]
+position = Vector2(2533, 2975)
 script = ExtResource("9_nuieg")
 texture = ExtResource("11_lkd6j")
 
-[node name="Stack5" type="Node2D" parent="Adornos" unique_id=689669600]
-position = Vector2(1038, 2961)
+[node name="Stack5" type="Node2D" parent="Adornos" unique_id=1388282978]
+position = Vector2(3061, 2961)
 script = ExtResource("9_nuieg")
 texture = ExtResource("11_lkd6j")
 
-[node name="Sign6" type="Node2D" parent="Adornos" unique_id=509719247]
-position = Vector2(1242, 2949)
+[node name="Sign6" type="Node2D" parent="Adornos" unique_id=509100142]
+position = Vector2(3265, 2949)
 script = ExtResource("9_nuieg")
 texture = ExtResource("12_jtdp5")
 
-[node name="Chimenea" type="StaticBody2D" parent="." unique_id=1059999642]
-position = Vector2(1425, 2644)
+[node name="Chimenea" type="StaticBody2D" parent="." unique_id=1644397538]
+position = Vector2(3448, 2644)
 script = ExtResource("13_rk50s")
 
-[node name="LimiteIzquierdo" type="StaticBody2D" parent="." unique_id=1131184521]
-position = Vector2(-4, 2800)
+[node name="LimiteIzquierdo" type="StaticBody2D" parent="." unique_id=708425201]
+position = Vector2(2019, 2800)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteIzquierdo" unique_id=1321570656]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteIzquierdo" unique_id=1087988815]
 shape = SubResource("RectangleShape2D_eewxp")
 
-[node name="LimiteDerecho" type="StaticBody2D" parent="." unique_id=1579231841]
-position = Vector2(1517, 2800)
+[node name="LimiteDerecho" type="StaticBody2D" parent="." unique_id=1945056074]
+position = Vector2(3540, 2800)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteDerecho" unique_id=1178403307]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteDerecho" unique_id=1814380181]
 shape = SubResource("RectangleShape2D_cg4aa")
 
-[node name="Niebla" type="Polygon2D" parent="." unique_id=309109246]
-position = Vector2(-300, 3014)
+[node name="Niebla" type="Polygon2D" parent="." unique_id=1338418322]
+position = Vector2(1323, 3014)
 script = ExtResource("14_myxql")
-size = Vector2(2217, 190)
+size = Vector2(2617, 190)
 tone = Color(0.24, 0.13, 0.17, 1)
 
-[node name="sai" parent="." unique_id=2084304584 instance=ExtResource("15_be26a")]
+[node name="sai" parent="." unique_id=190019876 instance=ExtResource("15_be26a")]
 position = Vector2(192, 0)
 
-[node name="Camera2D" type="Camera2D" parent="sai" unique_id=2093657627]
+[node name="Camera2D" type="Camera2D" parent="sai" unique_id=1000526896]
 zoom = Vector2(4, 4)
 limit_left = 0
 limit_top = -600
-limit_right = 1597
+limit_right = 3620
 limit_bottom = 3122
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 
-[node name="killZone" parent="." unique_id=196492441 instance=ExtResource("16_1kj6x")]
+[node name="killZone" parent="." unique_id=411234021 instance=ExtResource("16_1kj6x")]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="killZone" unique_id=1647251090]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="killZone" unique_id=49871209]
 position = Vector2(0, 3142)
 shape = SubResource("WorldBoundaryShape2D_ni740")
 
-[node name="HUD" parent="." unique_id=1388504392 instance=ExtResource("17_aghoj")]
+[node name="HUD" parent="." unique_id=144535120 instance=ExtResource("17_aghoj")]
 
-[node name="Checkpoint1" parent="." unique_id=912947089 instance=ExtResource("18_wqf80")]
-position = Vector2(300, 3000)
+[node name="Checkpoint1" parent="." unique_id=1914186594 instance=ExtResource("18_wqf80")]
+position = Vector2(2323, 3000)
 
-[node name="Checkpoint2" parent="." unique_id=1525552048 instance=ExtResource("18_wqf80")]
-position = Vector2(684, 2976)
+[node name="Checkpoint2" parent="." unique_id=988388725 instance=ExtResource("18_wqf80")]
+position = Vector2(2707, 2976)
 
-[node name="Checkpoint3" parent="." unique_id=1943642251 instance=ExtResource("18_wqf80")]
-position = Vector2(1220, 2948)
+[node name="Checkpoint3" parent="." unique_id=1393540569 instance=ExtResource("18_wqf80")]
+position = Vector2(3243, 2948)
 
-[node name="Aire" type="Node2D" parent="." unique_id=321302373]
+[node name="Aire" type="Node2D" parent="." unique_id=1588729942]
 
-[node name="Mina1" type="CharacterBody2D" parent="Aire" unique_id=483367242]
-position = Vector2(96, 330)
+[node name="Mina1" type="CharacterBody2D" parent="Aire" unique_id=800915641]
+position = Vector2(327, 330)
 script = ExtResource("19_wdq4g")
 
-[node name="Mina2" type="CharacterBody2D" parent="Aire" unique_id=96347200]
-position = Vector2(290, 420)
+[node name="Mina2" type="CharacterBody2D" parent="Aire" unique_id=57901633]
+position = Vector2(584, 420)
 script = ExtResource("19_wdq4g")
 
-[node name="Mina3" type="CharacterBody2D" parent="Aire" unique_id=869369716]
-position = Vector2(192, 550)
+[node name="Mina3" type="CharacterBody2D" parent="Aire" unique_id=1737726985]
+position = Vector2(577, 550)
 script = ExtResource("19_wdq4g")
 travel = 40.0
 period = 4.5
 
-[node name="Mina4" type="CharacterBody2D" parent="Aire" unique_id=1458397810]
-position = Vector2(110, 1230)
+[node name="Mina4" type="CharacterBody2D" parent="Aire" unique_id=150925995]
+position = Vector2(971, 1230)
 script = ExtResource("19_wdq4g")
 
-[node name="Mina5" type="CharacterBody2D" parent="Aire" unique_id=1090500563]
-position = Vector2(130, 1870)
+[node name="Mina5" type="CharacterBody2D" parent="Aire" unique_id=339312285]
+position = Vector2(1439, 1870)
 script = ExtResource("19_wdq4g")
 travel = 50.0
 period = 5.0
 
-[node name="Mina6" type="CharacterBody2D" parent="Aire" unique_id=1856800100]
-position = Vector2(260, 1990)
+[node name="Mina6" type="CharacterBody2D" parent="Aire" unique_id=523584801]
+position = Vector2(1653, 1990)
 script = ExtResource("19_wdq4g")
 travel = -50.0
 period = 5.0
 
-[node name="Mina7" type="CharacterBody2D" parent="Aire" unique_id=132073692]
-position = Vector2(80, 2700)
+[node name="Mina7" type="CharacterBody2D" parent="Aire" unique_id=781635438]
+position = Vector2(1970, 2700)
 script = ExtResource("19_wdq4g")
 
-[node name="Mina8" type="CharacterBody2D" parent="Aire" unique_id=1341519958]
-position = Vector2(304, 2770)
+[node name="Mina8" type="CharacterBody2D" parent="Aire" unique_id=146223849]
+position = Vector2(2243, 2770)
 script = ExtResource("19_wdq4g")
 
-[node name="Dron9" type="CharacterBody2D" parent="Aire" unique_id=1096648138]
-position = Vector2(192, 680)
+[node name="Dron9" type="CharacterBody2D" parent="Aire" unique_id=839023976]
+position = Vector2(668, 680)
 script = ExtResource("20_y54ua")
 
-[node name="Dron10" type="CharacterBody2D" parent="Aire" unique_id=31203423]
-position = Vector2(192, 1120)
-script = ExtResource("20_y54ua")
-side = -1
-
-[node name="Dron11" type="CharacterBody2D" parent="Aire" unique_id=1612821039]
-position = Vector2(192, 2100)
-script = ExtResource("20_y54ua")
-
-[node name="Dron12" type="CharacterBody2D" parent="Aire" unique_id=860026317]
-position = Vector2(192, 2590)
+[node name="Dron10" type="CharacterBody2D" parent="Aire" unique_id=1926231652]
+position = Vector2(976, 1120)
 script = ExtResource("20_y54ua")
 side = -1
 
-[node name="RobotGlobo13" type="CharacterBody2D" parent="Aire" unique_id=1148025140]
-position = Vector2(192, 1270)
+[node name="Dron11" type="CharacterBody2D" parent="Aire" unique_id=376404925]
+position = Vector2(1662, 2100)
+script = ExtResource("20_y54ua")
+
+[node name="Dron12" type="CharacterBody2D" parent="Aire" unique_id=868093284]
+position = Vector2(2005, 2590)
+script = ExtResource("20_y54ua")
+side = -1
+
+[node name="RobotGlobo13" type="CharacterBody2D" parent="Aire" unique_id=1239110908]
+position = Vector2(1081, 1270)
 script = ExtResource("21_6dk2s")
 
-[node name="RobotGlobo14" type="CharacterBody2D" parent="Aire" unique_id=709642795]
-position = Vector2(192, 2190)
+[node name="RobotGlobo14" type="CharacterBody2D" parent="Aire" unique_id=1045393358]
+position = Vector2(1725, 2190)
 script = ExtResource("21_6dk2s")
 side = -1
 
-[node name="Grua15" type="Area2D" parent="Aire" unique_id=1480600009]
-position = Vector2(0, 840)
+[node name="Grua15" type="Area2D" parent="Aire" unique_id=920197621]
+position = Vector2(588, 840)
 script = ExtResource("22_8gvfb")
 length = 185.0
 
-[node name="Grua16" type="Area2D" parent="Aire" unique_id=113698096]
-position = Vector2(384, 1030)
+[node name="Grua16" type="Area2D" parent="Aire" unique_id=395435174]
+position = Vector2(1105, 1030)
 script = ExtResource("22_8gvfb")
 side = -1
-length = 185.0
+length = 160.0
 
-[node name="Grua17" type="Area2D" parent="Aire" unique_id=1782403156]
-position = Vector2(0, 1560)
+[node name="Grua17" type="Area2D" parent="Aire" unique_id=1853569289]
+position = Vector2(1092, 1560)
 script = ExtResource("22_8gvfb")
 length = 130.0
 swing = 40.0
 
-[node name="Grua18" type="Area2D" parent="Aire" unique_id=1069248422]
-position = Vector2(384, 1720)
+[node name="Grua18" type="Area2D" parent="Aire" unique_id=1503166466]
+position = Vector2(1588, 1720)
 script = ExtResource("22_8gvfb")
 side = -1
 length = 130.0
 swing = 40.0
 
-[node name="Grua19" type="Area2D" parent="Aire" unique_id=1606842573]
-position = Vector2(0, 2370)
+[node name="Grua19" type="Area2D" parent="Aire" unique_id=212177551]
+position = Vector2(1659, 2370)
 script = ExtResource("22_8gvfb")
 length = 190.0
 
-[node name="Grua20" type="Area2D" parent="Aire" unique_id=1456648015]
-position = Vector2(384, 2550)
+[node name="Grua20" type="Area2D" parent="Aire" unique_id=1763370302]
+position = Vector2(2169, 2550)
 script = ExtResource("22_8gvfb")
 side = -1
-length = 190.0
+length = 165.0
 
-[node name="PocionAire" parent="Aire" unique_id=421408778 instance=ExtResource("23_iicl7")]
-position = Vector2(290, 1860)
+[node name="PocionAire" parent="Aire" unique_id=732554442 instance=ExtResource("23_iicl7")]
+position = Vector2(1592, 1860)
 
-[node name="EscudoAire" parent="Aire" unique_id=835142038 instance=ExtResource("24_c0ckp")]
-position = Vector2(330, 2460)
+[node name="EscudoAire" parent="Aire" unique_id=1541950685 instance=ExtResource("24_c0ckp")]
+position = Vector2(2052, 2460)
 
-[node name="Bajada" type="Node2D" parent="." unique_id=870133226]
+[node name="Bajada" type="Node2D" parent="." unique_id=1879518874]
 script = ExtResource("25_wri7m")
+slope = 0.7
 halfway_y = 1770.0
 hint_y = Array[float]([30.0, 190.0, 560.0])
 hints = Array[String](["Izquierda y derecha: mover el globo", "Mantén SALTAR: frenar la caída", "¡Ataca a los que se acerquen!"])
 
-[node name="Pasos" type="Node2D" parent="." unique_id=806567185]
+[node name="Pasos" type="Node2D" parent="." unique_id=739384924]
 
-[node name="Gancho" type="Node2D" parent="Pasos" unique_id=767053493]
-position = Vector2(586, 2870)
+[node name="Gancho" type="Node2D" parent="Pasos" unique_id=1061592364]
+position = Vector2(2609, 2870)
 script = ExtResource("26_kb62u")
 length = 74.0
 
-[node name="Fuego2" type="Area2D" parent="Pasos" unique_id=2097978441]
-position = Vector2(732, 2976)
+[node name="Fuego2" type="Area2D" parent="Pasos" unique_id=779902597]
+position = Vector2(2755, 2976)
 script = ExtResource("27_uxy6l")
 length = 54.0
 
-[node name="Fuego3" type="Area2D" parent="Pasos" unique_id=1931070715]
-position = Vector2(780, 2976)
+[node name="Fuego3" type="Area2D" parent="Pasos" unique_id=1178936034]
+position = Vector2(2803, 2976)
 script = ExtResource("27_uxy6l")
 length = 54.0
 offset = 1.4
 
-[node name="Rejilla4" type="StaticBody2D" parent="Pasos" unique_id=1189090911]
-position = Vector2(882, 2966)
+[node name="Rejilla4" type="StaticBody2D" parent="Pasos" unique_id=1075559083]
+position = Vector2(2905, 2966)
 script = ExtResource("28_h5wiu")
 texture = ExtResource("29_mvm7u")
 debris_color = Color(0.38431373, 0.40784314, 0.5411765, 1)
 
-[node name="Rejilla5" type="StaticBody2D" parent="Pasos" unique_id=496885962]
-position = Vector2(960, 2956)
+[node name="Rejilla5" type="StaticBody2D" parent="Pasos" unique_id=342967945]
+position = Vector2(2983, 2956)
 script = ExtResource("28_h5wiu")
 texture = ExtResource("29_mvm7u")
 debris_color = Color(0.38431373, 0.40784314, 0.5411765, 1)
 
-[node name="Caldera" type="Node2D" parent="Pasos" unique_id=288458996]
-position = Vector2(1290, 2949)
+[node name="Caldera" type="Node2D" parent="Pasos" unique_id=2098529666]
+position = Vector2(3313, 2949)
 script = ExtResource("9_nuieg")
 texture = ExtResource("30_x8jj8")
 
-[node name="Deposito" type="StaticBody2D" parent="Pasos/Caldera" unique_id=645201375]
+[node name="Deposito" type="StaticBody2D" parent="Pasos/Caldera" unique_id=1105421408]
 position = Vector2(0, -101)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Pasos/Caldera/Deposito" unique_id=1234414374]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pasos/Caldera/Deposito" unique_id=397650751]
 shape = SubResource("RectangleShape2D_wilto")
 
-[node name="Respiradero" type="Node2D" parent="Pasos" unique_id=1400622144]
-position = Vector2(1404, 2782)
+[node name="Respiradero" type="Node2D" parent="Pasos" unique_id=1534353915]
+position = Vector2(3427, 2782)
 script = ExtResource("31_elq6s")
 
-[node name="enemigos" type="Node2D" parent="." unique_id=1818532433]
+[node name="enemigos" type="Node2D" parent="." unique_id=1535383914]
 
-[node name="Espadachin" parent="enemigos" unique_id=1226129511 instance=ExtResource("32_1spq5")]
-position = Vector2(1110, 2960)
+[node name="Espadachin" parent="enemigos" unique_id=1165134385 instance=ExtResource("32_1spq5")]
+position = Vector2(3133, 2960)
 
-[node name="Pociones" type="Node2D" parent="." unique_id=1806649896]
+[node name="Pociones" type="Node2D" parent="." unique_id=1583697838]
 
-[node name="PocionTorre" parent="Pociones" unique_id=648604569 instance=ExtResource("23_iicl7")]
-position = Vector2(1376, 2780)
+[node name="PocionTorre" parent="Pociones" unique_id=2108006556 instance=ExtResource("23_iicl7")]
+position = Vector2(3399, 2780)
 
-[node name="coins" type="Node2D" parent="." unique_id=2116205655]
+[node name="coins" type="Node2D" parent="." unique_id=1194960251]
 
-[node name="Coin1" parent="coins" unique_id=1350188122 instance=ExtResource("33_w2dpk")]
-position = Vector2(192, 150)
+[node name="Coin1" parent="coins" unique_id=712574458 instance=ExtResource("33_w2dpk")]
+position = Vector2(297, 150)
 
-[node name="Coin2" parent="coins" unique_id=2053683611 instance=ExtResource("33_w2dpk")]
-position = Vector2(211.33333, 176.66667)
+[node name="Coin2" parent="coins" unique_id=379701206 instance=ExtResource("33_w2dpk")]
+position = Vector2(335, 176.66667)
 
-[node name="Coin3" parent="coins" unique_id=1179470066 instance=ExtResource("33_w2dpk")]
-position = Vector2(230.66667, 203.33334)
+[node name="Coin3" parent="coins" unique_id=1278955811 instance=ExtResource("33_w2dpk")]
+position = Vector2(373, 203.33334)
 
-[node name="Coin4" parent="coins" unique_id=1535619691 instance=ExtResource("33_w2dpk")]
-position = Vector2(250, 230)
+[node name="Coin4" parent="coins" unique_id=620127701 instance=ExtResource("33_w2dpk")]
+position = Vector2(411, 230)
 
-[node name="Coin5" parent="coins" unique_id=28386568 instance=ExtResource("33_w2dpk")]
-position = Vector2(192, 340)
+[node name="Coin5" parent="coins" unique_id=626370358 instance=ExtResource("33_w2dpk")]
+position = Vector2(430, 340)
 
-[node name="Coin6" parent="coins" unique_id=888594690 instance=ExtResource("33_w2dpk")]
-position = Vector2(164.66667, 380)
+[node name="Coin6" parent="coins" unique_id=2082576070 instance=ExtResource("33_w2dpk")]
+position = Vector2(430.66666, 380)
 
-[node name="Coin7" parent="coins" unique_id=1909820395 instance=ExtResource("33_w2dpk")]
-position = Vector2(137.33333, 420)
+[node name="Coin7" parent="coins" unique_id=401480708 instance=ExtResource("33_w2dpk")]
+position = Vector2(431.33334, 420)
 
-[node name="Coin8" parent="coins" unique_id=867013669 instance=ExtResource("33_w2dpk")]
-position = Vector2(110, 460)
+[node name="Coin8" parent="coins" unique_id=1983847588 instance=ExtResource("33_w2dpk")]
+position = Vector2(432, 460)
 
-[node name="Coin9" parent="coins" unique_id=1901330682 instance=ExtResource("33_w2dpk")]
-position = Vector2(250, 780)
+[node name="Coin9" parent="coins" unique_id=1506135905 instance=ExtResource("33_w2dpk")]
+position = Vector2(796, 780)
 
-[node name="Coin10" parent="coins" unique_id=873159851 instance=ExtResource("33_w2dpk")]
-position = Vector2(266.66666, 803.3333)
+[node name="Coin10" parent="coins" unique_id=1612347558 instance=ExtResource("33_w2dpk")]
+position = Vector2(829, 803.3333)
 
-[node name="Coin11" parent="coins" unique_id=1826152567 instance=ExtResource("33_w2dpk")]
-position = Vector2(283.33334, 826.6667)
+[node name="Coin11" parent="coins" unique_id=1296228132 instance=ExtResource("33_w2dpk")]
+position = Vector2(862, 826.6667)
 
-[node name="Coin12" parent="coins" unique_id=665393127 instance=ExtResource("33_w2dpk")]
-position = Vector2(300, 850)
+[node name="Coin12" parent="coins" unique_id=1796767835 instance=ExtResource("33_w2dpk")]
+position = Vector2(895, 850)
 
-[node name="Coin13" parent="coins" unique_id=193022982 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 960)
+[node name="Coin13" parent="coins" unique_id=1178062826 instance=ExtResource("33_w2dpk")]
+position = Vector2(756, 960)
 
-[node name="Coin14" parent="coins" unique_id=885115368 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 983.3333)
+[node name="Coin14" parent="coins" unique_id=2107206355 instance=ExtResource("33_w2dpk")]
+position = Vector2(772.3333, 983.3333)
 
-[node name="Coin15" parent="coins" unique_id=314129610 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 1006.6667)
+[node name="Coin15" parent="coins" unique_id=650676167 instance=ExtResource("33_w2dpk")]
+position = Vector2(788.6667, 1006.6667)
 
-[node name="Coin16" parent="coins" unique_id=1580922427 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 1030)
+[node name="Coin16" parent="coins" unique_id=205978490 instance=ExtResource("33_w2dpk")]
+position = Vector2(805, 1030)
 
-[node name="Coin17" parent="coins" unique_id=780497893 instance=ExtResource("33_w2dpk")]
-position = Vector2(310, 1510)
+[node name="Coin17" parent="coins" unique_id=1060027713 instance=ExtResource("33_w2dpk")]
+position = Vector2(1367, 1510)
 
-[node name="Coin18" parent="coins" unique_id=1610338556 instance=ExtResource("33_w2dpk")]
-position = Vector2(303.33334, 1530)
+[node name="Coin18" parent="coins" unique_id=676111416 instance=ExtResource("33_w2dpk")]
+position = Vector2(1374.3334, 1530)
 
-[node name="Coin19" parent="coins" unique_id=319848669 instance=ExtResource("33_w2dpk")]
-position = Vector2(296.66666, 1550)
+[node name="Coin19" parent="coins" unique_id=1399327785 instance=ExtResource("33_w2dpk")]
+position = Vector2(1381.6666, 1550)
 
-[node name="Coin20" parent="coins" unique_id=1066532858 instance=ExtResource("33_w2dpk")]
-position = Vector2(290, 1570)
+[node name="Coin20" parent="coins" unique_id=2144500526 instance=ExtResource("33_w2dpk")]
+position = Vector2(1389, 1570)
 
-[node name="Coin21" parent="coins" unique_id=1295272713 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 1670)
+[node name="Coin21" parent="coins" unique_id=1330059201 instance=ExtResource("33_w2dpk")]
+position = Vector2(1253, 1670)
 
-[node name="Coin22" parent="coins" unique_id=181685553 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 1690)
+[node name="Coin22" parent="coins" unique_id=2139367739 instance=ExtResource("33_w2dpk")]
+position = Vector2(1267, 1690)
 
-[node name="Coin23" parent="coins" unique_id=112192191 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 1710)
+[node name="Coin23" parent="coins" unique_id=2095342817 instance=ExtResource("33_w2dpk")]
+position = Vector2(1281, 1710)
 
-[node name="Coin24" parent="coins" unique_id=2098830534 instance=ExtResource("33_w2dpk")]
-position = Vector2(84, 1730)
+[node name="Coin24" parent="coins" unique_id=15373611 instance=ExtResource("33_w2dpk")]
+position = Vector2(1295, 1730)
 
-[node name="Coin25" parent="coins" unique_id=2058788023 instance=ExtResource("33_w2dpk")]
-position = Vector2(330, 2320)
+[node name="Coin25" parent="coins" unique_id=1812096207 instance=ExtResource("33_w2dpk")]
+position = Vector2(1954, 2320)
 
-[node name="Coin26" parent="coins" unique_id=1193489024 instance=ExtResource("33_w2dpk")]
-position = Vector2(330, 2343.3333)
+[node name="Coin26" parent="coins" unique_id=471669041 instance=ExtResource("33_w2dpk")]
+position = Vector2(1970.3334, 2343.3333)
 
-[node name="Coin27" parent="coins" unique_id=1035547165 instance=ExtResource("33_w2dpk")]
-position = Vector2(330, 2366.6667)
+[node name="Coin27" parent="coins" unique_id=921770362 instance=ExtResource("33_w2dpk")]
+position = Vector2(1986.6666, 2366.6667)
 
-[node name="Coin28" parent="coins" unique_id=1406496771 instance=ExtResource("33_w2dpk")]
-position = Vector2(330, 2390)
+[node name="Coin28" parent="coins" unique_id=198025608 instance=ExtResource("33_w2dpk")]
+position = Vector2(2003, 2390)
 
-[node name="Coin29" parent="coins" unique_id=62822657 instance=ExtResource("33_w2dpk")]
-position = Vector2(60, 2500)
+[node name="Coin29" parent="coins" unique_id=1169492327 instance=ExtResource("33_w2dpk")]
+position = Vector2(1810, 2500)
 
-[node name="Coin30" parent="coins" unique_id=237485379 instance=ExtResource("33_w2dpk")]
-position = Vector2(60, 2520)
+[node name="Coin30" parent="coins" unique_id=2129790096 instance=ExtResource("33_w2dpk")]
+position = Vector2(1824, 2520)
 
-[node name="Coin31" parent="coins" unique_id=46211533 instance=ExtResource("33_w2dpk")]
-position = Vector2(60, 2540)
+[node name="Coin31" parent="coins" unique_id=199676330 instance=ExtResource("33_w2dpk")]
+position = Vector2(1838, 2540)
 
-[node name="Coin32" parent="coins" unique_id=809572654 instance=ExtResource("33_w2dpk")]
-position = Vector2(60, 2560)
+[node name="Coin32" parent="coins" unique_id=1254325930 instance=ExtResource("33_w2dpk")]
+position = Vector2(1852, 2560)
 
-[node name="Coin33" parent="coins" unique_id=1854996255 instance=ExtResource("33_w2dpk")]
-position = Vector2(192, 2690)
+[node name="Coin33" parent="coins" unique_id=1128721133 instance=ExtResource("33_w2dpk")]
+position = Vector2(2075, 2690)
 
-[node name="Coin34" parent="coins" unique_id=389388620 instance=ExtResource("33_w2dpk")]
-position = Vector2(192, 2723.3333)
+[node name="Coin34" parent="coins" unique_id=1285907417 instance=ExtResource("33_w2dpk")]
+position = Vector2(2098.3333, 2723.3333)
 
-[node name="Coin35" parent="coins" unique_id=1654891445 instance=ExtResource("33_w2dpk")]
-position = Vector2(192, 2756.6667)
+[node name="Coin35" parent="coins" unique_id=1064572582 instance=ExtResource("33_w2dpk")]
+position = Vector2(2121.6667, 2756.6667)
 
-[node name="Coin36" parent="coins" unique_id=1650276810 instance=ExtResource("33_w2dpk")]
-position = Vector2(192, 2790)
+[node name="Coin36" parent="coins" unique_id=431940877 instance=ExtResource("33_w2dpk")]
+position = Vector2(2145, 2790)
 
-[node name="Coin37" parent="coins" unique_id=800099104 instance=ExtResource("33_w2dpk")]
-position = Vector2(220, 2988)
+[node name="Coin37" parent="coins" unique_id=154914214 instance=ExtResource("33_w2dpk")]
+position = Vector2(2243, 2988)
 
-[node name="Coin38" parent="coins" unique_id=163987801 instance=ExtResource("33_w2dpk")]
-position = Vector2(240, 2988)
+[node name="Coin38" parent="coins" unique_id=70587150 instance=ExtResource("33_w2dpk")]
+position = Vector2(2263, 2988)
 
-[node name="Coin39" parent="coins" unique_id=374262218 instance=ExtResource("33_w2dpk")]
-position = Vector2(260, 2988)
+[node name="Coin39" parent="coins" unique_id=1007821298 instance=ExtResource("33_w2dpk")]
+position = Vector2(2283, 2988)
 
-[node name="Coin40" parent="coins" unique_id=1165315799 instance=ExtResource("33_w2dpk")]
-position = Vector2(458, 2962)
+[node name="Coin40" parent="coins" unique_id=1370476666 instance=ExtResource("33_w2dpk")]
+position = Vector2(2481, 2962)
 
-[node name="Coin41" parent="coins" unique_id=1892370901 instance=ExtResource("33_w2dpk")]
-position = Vector2(478, 2962)
+[node name="Coin41" parent="coins" unique_id=857437347 instance=ExtResource("33_w2dpk")]
+position = Vector2(2501, 2962)
 
-[node name="Coin42" parent="coins" unique_id=1139876689 instance=ExtResource("33_w2dpk")]
-position = Vector2(498, 2962)
+[node name="Coin42" parent="coins" unique_id=683417417 instance=ExtResource("33_w2dpk")]
+position = Vector2(2521, 2962)
 
-[node name="Coin43" parent="coins" unique_id=362359474 instance=ExtResource("33_w2dpk")]
-position = Vector2(756, 2964)
+[node name="Coin43" parent="coins" unique_id=922743374 instance=ExtResource("33_w2dpk")]
+position = Vector2(2779, 2964)
 
-[node name="Coin44" parent="coins" unique_id=1427917545 instance=ExtResource("33_w2dpk")]
-position = Vector2(1070, 2948)
+[node name="Coin44" parent="coins" unique_id=734159407 instance=ExtResource("33_w2dpk")]
+position = Vector2(3093, 2948)
 
-[node name="Coin45" parent="coins" unique_id=1244068704 instance=ExtResource("33_w2dpk")]
-position = Vector2(1090, 2948)
+[node name="Coin45" parent="coins" unique_id=438950521 instance=ExtResource("33_w2dpk")]
+position = Vector2(3113, 2948)
 
-[node name="Coin46" parent="coins" unique_id=35379352 instance=ExtResource("33_w2dpk")]
-position = Vector2(1110, 2948)
+[node name="Coin46" parent="coins" unique_id=1813446242 instance=ExtResource("33_w2dpk")]
+position = Vector2(3133, 2948)
 
-[node name="Coin47" parent="coins" unique_id=554637840 instance=ExtResource("33_w2dpk")]
-position = Vector2(1376, 2770)
+[node name="Coin47" parent="coins" unique_id=1584740305 instance=ExtResource("33_w2dpk")]
+position = Vector2(3399, 2770)
 
-[node name="Coin48" parent="coins" unique_id=1546628229 instance=ExtResource("33_w2dpk")]
-position = Vector2(1341, 2896)
+[node name="Coin48" parent="coins" unique_id=1598289326 instance=ExtResource("33_w2dpk")]
+position = Vector2(3364, 2896)
 
-[node name="Coin49" parent="coins" unique_id=1080777528 instance=ExtResource("33_w2dpk")]
-position = Vector2(1341, 2868)
+[node name="Coin49" parent="coins" unique_id=1310550474 instance=ExtResource("33_w2dpk")]
+position = Vector2(3364, 2868)
 
-[node name="Coin50" parent="coins" unique_id=1349858992 instance=ExtResource("33_w2dpk")]
-position = Vector2(1341, 2840)
+[node name="Coin50" parent="coins" unique_id=273525058 instance=ExtResource("33_w2dpk")]
+position = Vector2(3364, 2840)
 
-[node name="Coin51" parent="coins" unique_id=2100166491 instance=ExtResource("33_w2dpk")]
-position = Vector2(1341, 2812)
+[node name="Coin51" parent="coins" unique_id=1647335343 instance=ExtResource("33_w2dpk")]
+position = Vector2(3364, 2812)
 
-[node name="Coin52" parent="coins" unique_id=1793272207 instance=ExtResource("33_w2dpk")]
-position = Vector2(1404, 2732)
+[node name="Coin52" parent="coins" unique_id=1378688251 instance=ExtResource("33_w2dpk")]
+position = Vector2(3427, 2732)
 
-[node name="Coin53" parent="coins" unique_id=14159021 instance=ExtResource("33_w2dpk")]
-position = Vector2(1404, 2706)
+[node name="Coin53" parent="coins" unique_id=2139522902 instance=ExtResource("33_w2dpk")]
+position = Vector2(3427, 2706)
 
-[node name="Coin54" parent="coins" unique_id=267775104 instance=ExtResource("33_w2dpk")]
-position = Vector2(1404, 2680)
+[node name="Coin54" parent="coins" unique_id=1406846900 instance=ExtResource("33_w2dpk")]
+position = Vector2(3427, 2680)
 
-[node name="Coin55" parent="coins" unique_id=864564221 instance=ExtResource("33_w2dpk")]
-position = Vector2(1404, 2654)
+[node name="Coin55" parent="coins" unique_id=1753608396 instance=ExtResource("33_w2dpk")]
+position = Vector2(3427, 2654)
 
-[node name="Ambiente" type="Node" parent="." unique_id=2135499381]
+[node name="Ambiente" type="Node" parent="." unique_id=2049187560]
 script = ExtResource("34_d1lpj")
 preset = "fabrica"
 by_height = true

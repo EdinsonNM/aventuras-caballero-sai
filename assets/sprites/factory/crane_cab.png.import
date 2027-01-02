@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://owrpkkp7tmxi"
-path="res://.godot/imported/basket.png-8ad41b379682423ecd9d6b5cd2478990.ctex"
+uid="uid://dq3cihkx0xamh"
+path="res://.godot/imported/crane_cab.png-2df10e1752e177cb2a7f4c9656de600e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/factory/basket.png"
-dest_files=["res://.godot/imported/basket.png-8ad41b379682423ecd9d6b5cd2478990.ctex"]
+source_file="res://assets/sprites/factory/crane_cab.png"
+dest_files=["res://.godot/imported/crane_cab.png-2df10e1752e177cb2a7f4c9656de600e.ctex"]
 
 [params]
 

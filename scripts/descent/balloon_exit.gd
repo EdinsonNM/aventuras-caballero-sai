@@ -1,5 +1,5 @@
 extends "res://scripts/props/level_exit.gd"
-## Final de los techos: Sai salta a la cesta, el globo despega y la pantalla se
+## Final de los techos: Sai se agarra a la cuerda, el globo despega y la pantalla se
 ## oscurece. La bajada (descent.tscn) empieza con él ya en el aire.
 
 @export var balloon_path := NodePath()
@@ -17,8 +17,7 @@ func _on_body(body: Node2D) -> void:
 	# Diferido: se llega aquí en plena señal de colisión.
 	body.board.call_deferred(balloon)
 	await get_tree().create_timer(0.5, false).timeout
-	balloon.burning = true
-	balloon.CU.sfx(balloon, "res://assets/sounds/castle/llamarada.wav", -8.0, 0.7)
+	balloon.CU.sfx(balloon, "res://assets/sounds/viento.wav", -10.0, 1.3)
 	var t := balloon.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(balloon, "position", balloon.position + Vector2(36, -RISE), RISE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await get_tree().create_timer(RISE_TIME - FADE_TIME, false).timeout

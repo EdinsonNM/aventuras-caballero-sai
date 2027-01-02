@@ -15,6 +15,7 @@ const BALL_SPEED := 110.0
 
 @export var side := 1
 
+## Respecto al borde izquierdo de la pantalla y a la altura de Sai.
 var rel := Vector2(0, 150)
 var cd := 1.6
 var hurt_t := 0.0
@@ -33,17 +34,18 @@ func build() -> void:
 func act(delta: float) -> void:
 	var at: Vector2 = descent.balloon.position
 	if t <= delta:
-		position.x = at.x + side * KEEP
+		rel.x = at.x - descent.left() + side * KEEP
 		rel.y = position.y - descent.seat_y
 	hurt_t -= delta
+	position.x = descent.left() + rel.x
 	# Cambia de lado solo si Sai lo rebasa.
 	if (position.x - at.x) * side < -24.0:
 		side = -side
-	var want := clampf(at.x + side * KEEP, 30.0, descent.width - 30.0)
+	var want := clampf(at.x - descent.left() + side * KEEP, 30.0, descent.width - 30.0)
 	if hurt_t <= 0.0:
-		position.x = move_toward(position.x, want, SPEED * delta)
+		rel.x = move_toward(rel.x, want, SPEED * delta)
 	rel.y = move_toward(rel.y, sin(t * 1.6) * 12.0, 75.0 * delta)
-	position.y = descent.seat_y + rel.y
+	position = Vector2(descent.left() + rel.x, descent.seat_y + rel.y)
 	bot.flip_h = at.x < position.x
 	bag.rotation = sin(t * 2.0) * 0.06
 	cd -= delta
@@ -70,8 +72,8 @@ func _shoot(at: Vector2) -> void:
 	get_parent().add_child(o)
 	o.global_position = position + Vector2(way * 16, 2)
 	o.launch(at - o.global_position)
-	# La bola baja con la pantalla, para que vaya derecha hacia Sai.
-	o.vel.y += descent.fall
+	# La bola va con la pantalla, para que vaya derecha hacia Sai.
+	o.vel += descent.drift()
 	CU.sfx(self, "res://assets/sounds/robot_disparo.wav", -5.0)
 	Fx.puff(get_parent(), o.global_position, Color(1.0, 0.6, 0.4))
 
@@ -79,7 +81,7 @@ func _shoot(at: Vector2) -> void:
 func take_damage(amount: int, from_pos: Vector2) -> void:
 	hurt_t = 0.35
 	cd = maxf(cd, 1.0)
-	position.x += signf(position.x - from_pos.x) * 6.0
+	rel.x += signf(position.x - from_pos.x) * 6.0
 	super.take_damage(amount, from_pos)
 
 
