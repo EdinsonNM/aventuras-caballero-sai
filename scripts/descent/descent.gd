@@ -31,6 +31,9 @@ const ZOOM_ROOF := Vector2(4, 4)
 ## Invencible tras un golpe: da tiempo a pasar una grúa entera.
 const SAFE_TIME := 1.8
 const MARGIN := 34.0
+## Aviso del misil y lo que tarda en llegar: el globo sigue bajando mientras.
+const WARN_TIME := 0.7
+const MISSILE_TIME := 0.85
 
 @export var width := 384.0
 ## Lo que avanza a la derecha por cada píxel que baja.
@@ -114,10 +117,11 @@ func _aim_camera() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if mode != FLY or not balloon.is_inside_tree() or sai.state != sai.State.FLOAT:
+	if mode == DONE or not balloon.is_inside_tree() or sai.state != sai.State.FLOAT:
 		return
 	var dir := Input.get_axis("move_left", "move_right")
-	var brake := Input.is_action_pressed("jump")
+	# Con el misil en camino ya no se puede frenar.
+	var brake := mode == FLY and Input.is_action_pressed("jump")
 	if brake and not balloon.braking:
 		CU.sfx(balloon, "res://assets/sounds/viento.wav", -12.0, 1.5)
 	balloon.braking = brake
@@ -143,8 +147,9 @@ func _physics_process(delta: float) -> void:
 	# El globo va por delante y Sai se queda un poco atrás.
 	balloon.tilt = (vx + slope * fall) / SIDE_SPEED * 0.14
 	_aim_camera()
-	_check_hits()
-	_milestones()
+	if mode == FLY:
+		_check_hits()
+		_milestones()
 
 
 func _check_hits() -> void:
@@ -175,39 +180,36 @@ func _milestones() -> void:
 		GameManager.set_checkpoint(Vector2(left() + width / 2.0, seat_y))
 		sai._notice("¡Punto de control!")
 		CU.sfx(balloon, "res://assets/sounds/power_up.wav", -8.0)
-	if seat_y >= pop_y:
+	if seat_y >= pop_y - FALL_SPEED * (WARN_TIME + MISSILE_TIME):
 		_ambush()
 
 
-## La fábrica lo ve llegar: un misil revienta el globo.
+## La fábrica lo ve llegar: Sai avisa y un misil revienta el globo, que no deja
+## de bajar.
 func _ambush() -> void:
 	mode = AMBUSH
-	fall = 0.0
-	balloon.steerable = false
-	balloon.braking = false
-	balloon.tilt = 0.0
-	sai._end_attack()
 	get_tree().call_group("aire", "leave")
 	get_tree().call_group("orbes", "queue_free")
 	CU.sfx(balloon, "res://assets/sounds/boss/robot_alarma.wav", -6.0)
-	CU.speech(self, "¡Oh, no!", sai, Vector2(0, -30), 1.0)
-	await get_tree().create_timer(0.6, false).timeout
+	CU.speech(self, "¡Oh, no!", sai, Vector2(0, -30), 1.1)
+	await get_tree().create_timer(WARN_TIME, false).timeout
 	var m := Sprite2D.new()
 	m.texture = MISSILE
 	m.flip_v = true
 	m.z_index = 12
-	m.position = balloon.position + Vector2(0, 190)
-	get_parent().add_child(m)
+	m.position = Vector2(34, 190)
+	# Va con el globo: lo alcanza aunque se mueva.
+	balloon.add_child(m)
 	CU.sfx(m, "res://assets/sounds/boss/robot_misil.wav", -5.0)
 	# Sube por un lado de la cuerda y se mete en la tela.
-	m.position.x += 34.0
 	var t := m.create_tween()
-	t.tween_property(m, "position", balloon.position + Vector2(30, -20), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_property(m, "position", balloon.position + balloon.BAG, 0.1)
+	t.tween_property(m, "position", Vector2(30, -20), MISSILE_TIME - 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(m, "position", balloon.BAG, 0.1)
 	await t.finished
 	m.queue_free()
 	balloon.pop()
-	sai.leave_balloon(Vector2(20, -190))
+	# Sale despedido sin perder lo que avanzaba.
+	sai.leave_balloon(Vector2(20.0 + drift().x, -190))
 	sai.invuln = 1.5
 	mode = DONE
 	cam.top_level = false

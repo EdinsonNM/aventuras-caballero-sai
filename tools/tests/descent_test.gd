@@ -254,6 +254,17 @@ func _whole_way() -> void:
 	_release()
 	print("    bajada: %d s, %d golpes" % [t / 60.0, hearts])
 	_check(down.mode != down.FLY, "la bajada llega hasta la fábrica")
+	# Con el misil en camino sigue bajando, aunque se intente frenar.
+	Input.action_press("jump")
+	var slowest := INF
+	var from_y := sai.global_position.y
+	while down.mode == down.AMBUSH:
+		var y := sai.global_position.y
+		await _frames(1)
+		if down.mode == down.AMBUSH:
+			slowest = minf(slowest, (sai.global_position.y - y) * 60.0)
+	_release()
+	_check(slowest > 20.0, "el globo no se para hasta que el misil lo revienta (%d px/s lo más lento, %d px)" % [slowest, sai.global_position.y - from_y])
 	_check(hearts <= 5, "y esquivando se pierden pocos corazones (%d)" % hearts)
 	await _until(func(): return sai.state == sai.State.NORMAL and sai.is_on_floor(), 300)
 	_check(absf(sai.global_position.y - 2992.0) < 4.0, "el misil revienta el globo y Sai cae en el techo")
