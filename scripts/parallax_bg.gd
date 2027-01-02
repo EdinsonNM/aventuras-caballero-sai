@@ -12,7 +12,8 @@ const W := 384  # ancho de un tramo repetible, en píxeles del juego
 ## "cueva" (paredes de roca, cristales y estalactitas) o "pradera_dorada"
 ## (trigales, molinos y el castillo del otro reino) o "pueblo" (el
 ## pueblo del otro reino, destruido y en llamas) o "techos" (la ciudad bajo la
-## tormenta, vista desde arriba).
+## tormenta, vista desde arriba) o "fabrica" (las naves y chimeneas a las que
+## se baja en globo: suben por abajo al acercarse).
 @export var style := "pradera"
 @export var sky_top := Color("4a8fd4")
 @export var sky_bottom := Color("bfe6f5")
@@ -119,6 +120,12 @@ func _ready() -> void:
 		_add_layer(_make_strip(preload("res://assets/sprites/roofs/bg_far.png")), 0.1, 0.06, 92.0)
 		_add_layer(_make_strip(preload("res://assets/sprites/roofs/bg_mid.png")), 0.2, 0.12, 126.0)
 		_add_layer(_make_strip(preload("res://assets/sprites/roofs/bg_near.png")), 0.36, 0.2, 206.0)
+		return
+	if style == "fabrica":
+		_add_layer(_make_ridge(Color("5a4668"), Color("8a6078"), 34.0, 16.0, [2, 5, 9], 19, false), 0.05, 0.04, 74.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/factory/bg_far.png")), 0.1, 0.06, 100.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/factory/bg_mid.png")), 0.2, 0.09, 136.0)
+		_add_layer(_make_strip(preload("res://assets/sprites/factory/bg_near.png")), 0.36, 0.14, 196.0)
 		return
 	if style == "bosque":
 		_add_layer(_make_ridge(Color("4a3f5e"), Color("6b5a7e"), 30.0, 12.0, [2, 3, 7], 41, false), 0.08, 0.04, 78.0)

@@ -3,7 +3,7 @@ extends Node
 ##   escalera del nivel 6 -> primeros saltos -> viento a favor -> viento en
 ##   contra -> comerciante -> tablones -> respiradero y tirolina -> rayos ->
 ##   torre (salto de pared) -> ráfagas largas -> segunda tirolina -> tablones
-##   con viento -> azotea del Dragón Mecánico -> puerta, al amanecer.
+##   con viento -> azotea del Dragón Mecánico -> el globo, al amanecer.
 ##   godot --headless --path . res://tools/build_level_07.tscn
 
 const LEVEL := "res://scenes/levels/level_07.tscn"
@@ -362,11 +362,17 @@ func _arena() -> void:
 	boss.name = "Dragon"
 	boss.set_script(load("res://scripts/boss/dragon.gd"))
 	_add(arena, boss)
-	_roof_prop(root, "Puerta", "door", on("puerta", 110), 0.0).set("glow_height", 34.0)
+	# El globo que se lleva a Sai hacia la fábrica (descent.tscn).
+	var balloon := Node2D.new()
+	balloon.name = "Globo"
+	balloon.set_script(load("res://scripts/descent/balloon.gd"))
+	balloon.position = on("puerta", 108, 20)
+	_add(root, balloon)
 	var exit := Area2D.new()
 	exit.name = "FinDelNivel"
-	exit.set_script(load("res://scripts/props/level_exit.gd"))
-	exit.position = on("puerta", 112)
+	exit.set_script(load("res://scripts/descent/balloon_exit.gd"))
+	exit.set("balloon_path", NodePath("../Globo"))
+	exit.position = on("puerta", 108)
 	exit.set("size", Vector2(16, 300))
 	exit.set("locked", true)
 	_add(root, exit)
