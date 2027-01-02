@@ -59,7 +59,7 @@ func _open() -> void:
 
 
 func _intro() -> void:
-	_check(level.get_node("FinDelNivel").locked, "la puerta empieza cerrada")
+	_check(level.get_node("FinDelNivel").locked, "la salida empieza cerrada")
 	await _place(20)
 	level.get_node("sai/Camera2D").reset_smoothing()
 	level.get_node("Ambiente").snap_to(sai.global_position.x)
@@ -396,7 +396,7 @@ func _defeat() -> void:
 	_check(done.v and boss.dead, "el dragón cae")
 	await _frames(100)
 	var exit: Node2D = level.get_node("FinDelNivel")
-	_check(not exit.locked and not is_instance_valid(boss.barrier), "se abre la puerta")
+	_check(not exit.locked and not is_instance_valid(boss.barrier), "se abre la salida")
 	# Caerse ya no cuesta nada.
 	_fresh()
 	if sai.vine:
@@ -420,7 +420,7 @@ func _defeat() -> void:
 			break
 		await _frames(1)
 	_release()
-	_check(exit.reached, "Sai salta de la última cuerda a la puerta y termina el nivel")
+	_check(exit.reached, "Sai salta de la última cuerda al globo y termina el nivel")
 
 
 ## Un bot pelea entero solo con la espada: comprueba que se puede ganar así y

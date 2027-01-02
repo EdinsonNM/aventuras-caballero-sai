@@ -20,7 +20,7 @@ const HURT_TIME := 0.3
 ## Distancia del centro del sprite a los pies (para el squash & stretch).
 const FEET := 8.25
 
-enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE, HELD, ZIP }
+enum State { NORMAL, ATTACK, DASH, HURT, DEAD, SWING, RIDE, HELD, ZIP, FLOAT }
 
 ## En el suelo el viento empuja mucho menos que en el aire.
 const WIND_ON_FLOOR := 0.3
@@ -39,6 +39,10 @@ const RIDE_JUMP := -345.0
 ## Un toque corto también basta para pasar un obstáculo.
 const RIDE_JUMP_CUT := 0.7
 const RIDE_ATTACK := {"time": 0.3, "from": 0.02, "to": 0.2, "pos": Vector2(18, -20), "size": Vector2(38, 44), "damage": 2}
+## Colgado del globo: llega por los dos lados.
+const FLOAT_ATTACK := {"time": 0.3, "from": 0.02, "to": 0.2, "pos": Vector2(22, -4), "size": Vector2(44, 44), "damage": 2}
+## Lo rápido que se agarra al globo (después va siempre pegado a él).
+const BOARD_SPEED := 600.0
 const LIGHT_WAVE := preload("res://scripts/light_wave.gd")
 
 ## Arco del comerciante: tensa, suelta la flecha en "release" y descansa.
@@ -118,7 +122,8 @@ var wall_lock := 0.0
 ## Vagoneta en la que va montado (las cuevas): no se camina, solo se salta.
 var cart: Node2D = null
 
-## Caballo que monta ahora (ver scripts/ride/horse.gd).
+## Caballo que monta ahora (scripts/ride/horse.gd), o el globo en el que va
+## (scripts/descent/balloon.gd).
 var horse: Node2D = null
 
 ## La garra que lo tiene atrapado, y cuántas veces ha forcejeado.
@@ -218,6 +223,10 @@ func _physics_process(delta: float) -> void:
 			return
 		State.ZIP:
 			_state_zip(delta)
+			_update_visuals(delta)
+			return
+		State.FLOAT:
+			_state_float(delta)
 			_update_visuals(delta)
 			return
 		State.DEAD:
@@ -550,6 +559,12 @@ func _state_ride(delta: float) -> void:
 	if attack_step == 0:
 		sprite.play("saltando")
 		sprite.frame = 0
+	_mounted_attack(delta)
+
+
+## Ataque montado, a caballo o en globo: no frena ni cambia de estado.
+func _mounted_attack(delta: float) -> void:
+	if attack_step == 0:
 		if Input.is_action_just_pressed("attack"):
 			if _bow_ready():
 				_start_shot()
@@ -560,7 +575,7 @@ func _state_ride(delta: float) -> void:
 	if attack_step == SHOT_STEP:
 		_tick_shot()
 		return
-	var data: Dictionary = RIDE_FLAIL if attack_step == FLAIL_STEP else RIDE_ATTACK
+	var data := _mounted_data(attack_step == FLAIL_STEP)
 	var active: bool = attack_timer >= data.from and attack_timer <= data.to
 	attack_shape.disabled = not active
 	if active:
@@ -569,9 +584,16 @@ func _state_ride(delta: float) -> void:
 		_end_attack()
 
 
+func _mounted_data(with_flail: bool) -> Dictionary:
+	if with_flail:
+		return RIDE_FLAIL
+	return FLOAT_ATTACK if state == State.FLOAT else RIDE_ATTACK
+
+
 func _start_ride_attack() -> void:
 	var with_flail := GameManager.weapon == GameManager.Weapon.FLAIL
-	var data: Dictionary = RIDE_FLAIL if with_flail else RIDE_ATTACK
+	var data := _mounted_data(with_flail)
+	attack_area.scale.x = facing
 	attack_step = FLAIL_STEP if with_flail else 1
 	attack_timer = 0.0
 	hit_this_swing.clear()
@@ -586,6 +608,53 @@ func _start_ride_attack() -> void:
 	_spawn_slash(1)
 
 
+# ====== EN GLOBO ======
+
+func board(b: Node2D) -> void:
+	release_vine()
+	release_zip()
+	_end_attack()
+	horse = b
+	state = State.FLOAT
+	auto_walk = 0.0
+	velocity = Vector2.ZERO
+	jump_buffer = 0.0
+
+
+## El globo ya no está: sale por los aires.
+func leave_balloon(push: Vector2) -> void:
+	if state != State.FLOAT:
+		return
+	_end_attack()
+	horse = null
+	state = State.NORMAL
+	velocity = push
+	jump_buffer = 0.0
+	jump_cut_done = true
+	used_double_jump = false
+	air_dash_used = false
+
+
+## El globo se mueve solo (descent.gd); aquí va pegado a él y pelea.
+func _state_float(delta: float) -> void:
+	global_position = global_position.move_toward(horse.global_position, BOARD_SPEED * delta)
+	if not horse.steerable:
+		_hang()
+		return
+	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0 and attack_step == 0:
+		facing = 1 if dir > 0.0 else -1
+	if attack_step == 0:
+		_hang()
+	_mounted_attack(delta)
+
+
+## Colgado de la cuerda, con las piernas recogidas.
+func _hang() -> void:
+	sprite.play("saltando")
+	sprite.frame = 0
+
+
 # ====== ATAQUE CARGADO ======
 
 func _tick_charge(delta: float) -> void:
@@ -594,7 +663,7 @@ func _tick_charge(delta: float) -> void:
 		charge = 0.0
 		charge_ready = false
 		return
-	if Input.is_action_pressed("attack") and state in [State.NORMAL, State.ATTACK, State.RIDE]:
+	if Input.is_action_pressed("attack") and state in [State.NORMAL, State.ATTACK, State.RIDE, State.FLOAT]:
 		charge += delta
 		if charge >= CHARGE_TIME and not charge_ready:
 			charge_ready = true
@@ -603,7 +672,7 @@ func _tick_charge(delta: float) -> void:
 		elif charge > 0.25 and int(charge * 20.0) % 4 == 0:
 			Fx.dust(get_parent(), global_position + Vector2(randf_range(-8, 8), randf_range(-10, 4)), 1)
 	else:
-		if charge_ready and state in [State.NORMAL, State.ATTACK, State.RIDE]:
+		if charge_ready and state in [State.NORMAL, State.ATTACK, State.RIDE, State.FLOAT]:
 			fire_light_wave()
 		charge = 0.0
 		charge_ready = false
@@ -675,7 +744,7 @@ func _bow_ready() -> bool:
 
 
 func _start_shot() -> void:
-	if state != State.RIDE:
+	if state not in [State.RIDE, State.FLOAT]:
 		state = State.ATTACK
 	attack_step = SHOT_STEP
 	attack_timer = 0.0
@@ -894,7 +963,7 @@ func _start_attack(step: int) -> void:
 
 
 func _end_attack() -> void:
-	if state != State.RIDE:
+	if state not in [State.RIDE, State.FLOAT]:
 		state = State.NORMAL
 	attack_step = 0
 	# Diferido: un golpe puede llegar en plena señal de colisión.
@@ -959,7 +1028,7 @@ func _spawn_slash(step: int) -> void:
 	arc.position = Vector2(2 * facing, -2)
 	arc.scale = Vector2(facing, 1)
 	arc.z_index = 6
-	if state == State.RIDE:
+	if state in [State.RIDE, State.FLOAT]:
 		arc.position += horse.seat()
 		arc.scale *= 1.7
 	add_child(arc)
@@ -1007,8 +1076,9 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	if left <= 0:
 		die()
 		return
-	if state == State.RIDE:
-		# No se cae: el caballo se frena y vuelve a coger velocidad.
+	if state in [State.RIDE, State.FLOAT]:
+		# No se cae: el caballo se frena y vuelve a coger velocidad; el globo
+		# se tambalea.
 		invuln = INVULN_TIME
 		velocity.x *= 0.55
 		horse.stumble()

@@ -199,12 +199,33 @@ const TECHOS := [
 		"leaves": 0.0, "rain": 0.0, "fog": 0.1, "storm": 0.0, "fireflies": 0.0, "crystal": 1.0,
 		"fly": Color(1, 0.95, 0.6), "fog_color": Color(1.0, 0.85, 0.7)},
 ]
-const ZONE_SETS := {"techos": TECHOS, "pueblo": PUEBLO, "pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
+## Bajada en globo (las zonas van por altura, no por x): el amanecer del final de
+## los techos -> humo -> el cielo rojo de la fábrica.
+const FABRICA := [
+	{"from": -INF, "name": "amanecer",
+		"sky_top": Color("5a7ec4"), "sky_bottom": Color("ffd29a"), "world": Color(1.0, 0.95, 0.9),
+		"bg": Color(1.0, 0.94, 0.9), "clouds": Color(1.0, 0.86, 0.8, 1), "sun": Color(1.0, 0.85, 0.55, 1), "sun_y": 46.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.1, "storm": 0.0, "fireflies": 0.0, "crystal": 1.0,
+		"fly": Color(1, 0.6, 0.25), "fog_color": Color(1.0, 0.85, 0.7)},
+	{"from": 1100.0, "name": "humo",
+		"sky_top": Color("5c5a86"), "sky_bottom": Color("e89a72"), "world": Color(0.98, 0.9, 0.88),
+		"bg": Color(0.95, 0.86, 0.9), "clouds": Color(0.56, 0.46, 0.54, 1), "sun": Color(1.0, 0.7, 0.45, 0.9), "sun_y": 30.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.25, "storm": 0.0, "fireflies": 0.4, "crystal": 1.0,
+		"fly": Color(1, 0.6, 0.25), "fog_color": Color(0.7, 0.5, 0.48)},
+	{"from": 2200.0, "name": "fabrica",
+		"sky_top": Color("2e2440"), "sky_bottom": Color("b8543c"), "world": Color(0.94, 0.84, 0.86),
+		"bg": Color(0.86, 0.74, 0.8), "clouds": Color(0.36, 0.28, 0.36, 1), "sun": Color(1.0, 0.5, 0.3, 0.6), "sun_y": 24.0,
+		"leaves": 0.0, "rain": 0.0, "fog": 0.3, "storm": 0.0, "fireflies": 1.0, "crystal": 1.0,
+		"fly": Color(1, 0.55, 0.2), "fog_color": Color(0.6, 0.32, 0.28)},
+]
+const ZONE_SETS := {"fabrica": FABRICA, "techos": TECHOS, "pueblo": PUEBLO, "pradera_dorada": PRADERA_DORADA, "camino": CAMINO, "pradera": PRADERA, "bosque": BOSQUE, "cueva": CUEVA, "castillo": CASTILLO}
 const BLEND_TIME := 3.0
 const KEYS := ["sky_top", "sky_bottom", "world", "bg", "clouds", "sun", "sun_y", "leaves", "rain", "fog", "storm", "fireflies", "crystal", "fly", "fog_color", "dark"]
 
 ## Conjunto de zonas del nivel: "pradera", "bosque" o "cueva".
 @export var preset := "pradera"
+## Las zonas cambian con la altura de Sai y no con su x (la bajada en globo).
+@export var by_height := false
 @export var player_path := NodePath("../sai")
 @export var background_path := NodePath("../Fondo")
 @export var crystal_path := NodePath("../Fragment")
@@ -280,9 +301,10 @@ func snap_to(x: float) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	var z := zone_at(player.global_position.x)
+	var at := player.global_position.y if by_height else player.global_position.x
+	var z := zone_at(at)
 	if zone < 0:
-		snap_to(player.global_position.x)
+		snap_to(at)
 	elif z != zone:
 		zone = z
 		_from = current.duplicate()

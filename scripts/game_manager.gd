@@ -92,6 +92,12 @@ const LEVELS := [
 		"boss_music": "res://assets/music/dragon_mecanico.ogg",
 		"no_fragment": true,
 	},
+	{
+		"scene": "res://scenes/levels/descent.tscn",
+		"name": "Bajada a la Fábrica",
+		"music": "res://assets/music/bajada_fabrica.ogg",
+		"interlude": true,
+	},
 ]
 const CREDITS_SCENE := "res://scenes/ui/credits.tscn"
 

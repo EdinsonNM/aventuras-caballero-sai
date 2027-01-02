@@ -4,6 +4,8 @@ extends CanvasLayer
 ## dentro de los niveles.
 
 const Style := preload("res://scripts/ui/menu_style.gd")
+## Alto de la lista de niveles: seis enteros y medio más, que avisa de que sigue.
+const LEVELS_HEIGHT := 372.0
 
 var title: Label
 var note: Label
@@ -17,6 +19,7 @@ var no_button: Button
 var main_box: VBoxContainer
 var confirm_box: VBoxContainer
 var levels_box: VBoxContainer
+var levels_scroll: ScrollContainer
 ## Un botón por nivel, en el orden de GameManager.LEVELS.
 var level_buttons: Array[Button] = []
 
@@ -59,8 +62,16 @@ func _ready() -> void:
 		_ask("¿Salir?", "La partida no se guarda: perderás tu avance.", _quit))
 
 	levels_box = _buttons_box(col)
+	# Ya no caben todos en la pantalla: la lista se desliza sola hasta el elegido.
+	levels_scroll = ScrollContainer.new()
+	levels_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	levels_scroll.follow_focus = true
+	levels_scroll.custom_minimum_size.y = LEVELS_HEIGHT
+	levels_box.add_child(levels_scroll)
+	var list := _buttons_box(levels_scroll)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in GameManager.LEVELS.size():
-		level_buttons.append(Style.button(levels_box, GameManager.level_title(i), _go_to_level.bind(i)))
+		level_buttons.append(Style.button(list, GameManager.level_title(i), _go_to_level.bind(i)))
 	Style.button(levels_box, "Volver", _back)
 
 	confirm_box = _buttons_box(col)
@@ -124,7 +135,12 @@ func _show_levels() -> void:
 	title.text = "ELEGIR NIVEL"
 	note.text = "Empiezas desde el principio, sin las monedas de este nivel."
 	_show_box(levels_box)
-	level_buttons[GameManager.current_level].grab_focus()
+	var here := level_buttons[GameManager.current_level]
+	here.grab_focus()
+	# Hasta el siguiente cuadro la lista no tiene su tamaño y no sabe deslizarse.
+	await get_tree().process_frame
+	if here.has_focus():
+		levels_scroll.ensure_control_visible(here)
 
 
 func _go_to_level(index: int) -> void:

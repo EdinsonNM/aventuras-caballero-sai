@@ -1,6 +1,6 @@
 extends Node
 ## Nivel 7, Techos de la Tormenta: un bot lo recorre entero (sin enemigos ni
-## jefe) y al cruzar la puerta vienen los créditos. También prueba el final del
+## jefe) y al subir al globo viene la bajada. También prueba el final del
 ## nivel 6 (las escaleras), el viento, los tablones, el respiradero, las
 ## tirolinas, los rayos, la subida de pared en pared, los puntos de control, que
 ## caer cuesta una vida y que cada enemigo se queda en su techo.
@@ -268,7 +268,7 @@ func _checkpoints() -> void:
 	_check(spots.size() == 8 and bad.is_empty(), "se reaparece de pie en los 8 puntos de control %s" % str(bad))
 
 
-## De techo en techo hasta la puerta.
+## De techo en techo hasta el globo.
 func _walk() -> void:
 	_open()
 	await _frames(2)
@@ -337,11 +337,17 @@ func _walk() -> void:
 		Input.action_release("dash")
 	_dir(0.0)
 	Input.action_release("jump")
-	_check(exit.reached, "Sai llega a la puerta del final (x %d)" % sai.global_position.x)
+	_check(exit.reached, "Sai llega al globo del final (x %d)" % sai.global_position.x)
 	_check(GameManager.fragments == 0, "los techos no dan fragmento")
-	await _frames(20)
+	for i in 300:
+		if get_tree().current_scene:
+			break
+		await _frames(1)
 	var scene := get_tree().current_scene
-	_check(scene != null and scene.scene_file_path == GameManager.CREDITS_SCENE, "después vienen los créditos")
+	_check(scene != null and scene.scene_file_path == "res://scenes/levels/descent.tscn", "después viene la bajada en globo")
+	if scene:
+		scene.free()
+	get_tree().current_scene = null
 
 
 func _fall() -> void:

@@ -600,6 +600,45 @@ def dragon_mecanico():
     tr.save("dragon_mecanico", length, fade_tail=1)
 
 
+# --- Bajada a la Fábrica: flota como un vals y por debajo late la máquina -----
+def bajada_fabrica():
+    bpm = 150
+    beat = 60 / bpm
+    bar = 3 * beat
+    prog = [("G", "M"), ("D", "M"), ("E", "m"), ("C", "M"), ("G", "M"), ("B", "m"), ("C", "M"), ("D", "M"),
+            ("E", "m"), ("B", "m"), ("C", "M"), ("G", "M"), ("A", "m"), ("E", "m"), ("D", "M"), ("D", "M"),
+            ("E", "m"), ("E", "m"), ("C", "M"), ("D", "M"), ("E", "m"), ("G", "M"), ("A", "m"), ("B", "M")]
+    length = len(prog) * bar
+    tr = Track(length + 2)
+    for b, (root, kind) in enumerate(prog):
+        t0 = b * bar
+        lo = chord_notes(root, kind, 2)
+        mid = chord_notes(root, kind, 4)
+        tr.tone(t0, beat * 0.9, lo[0], "tri", 0.3, decay=4)
+        tr.tone(t0 + 2.5 * beat, beat * 0.4, lo[2], "tri", 0.2, decay=7)
+        tr.kick(t0, 0.3)
+        for k in (1, 2):
+            tr.hat(t0 + k * beat, 0.05)
+            for f in mid:
+                tr.tone(t0 + k * beat, beat * 0.5, f, "square", 0.03, duty=0.25, decay=7)
+        for k in range(6):  # arpegio que baja
+            tr.tone(t0 + k * beat / 2, beat * 0.3, mid[2 - k % 3] * (2 if k < 3 else 1), "square", 0.028, duty=0.125, decay=12)
+        if b >= 8:  # martillos de la fábrica
+            tr.tone(t0 + 1.5 * beat, 0.05, 1320, "square", 0.03, duty=0.125, decay=45)
+            tr.noise(t0 + 2 * beat, 0.07, 0.1, decay=45, period=4)
+        if b >= 16:
+            tr.snare(t0 + beat, 0.11)
+            tr.kick(t0 + 1.5 * beat, 0.26)
+    mel = [("B5", 2), ("G5", 1), ("A5", 2), ("F#5", 1), ("G5", 1), ("B5", 1), ("E5", 1), ("G5", 3),
+           ("D5", 1), ("G5", 1), ("B5", 1), ("D6", 2), ("B5", 1), ("C6", 1), ("B5", 1), ("G5", 1), ("A5", 3),
+           ("G5", 2), ("E5", 1), ("F#5", 2), ("D5", 1), ("E5", 1), ("G5", 1), ("C6", 1), ("B5", 3),
+           ("A5", 1), ("C6", 1), ("E6", 1), ("B5", 2), ("G5", 1), ("F#5", 3), ("A5", 2), ("-", 1),
+           ("E5", 0.5), ("G5", 0.5), ("B5", 1), ("E6", 1), ("D6", 1), ("B5", 2), ("C6", 1), ("G5", 1), ("E5", 1), ("F#5", 1), ("A5", 2),
+           ("E6", 1), ("D6", 1), ("B5", 1), ("D6", 2), ("G5", 1), ("C6", 1), ("A5", 1), ("E5", 1), ("D#5", 1), ("F#5", 1), ("B5", 1)]
+    play_melody(tr, 0, beat, mel, wave_="square", vol=0.11, duty=0.25, decay=1.3, vib=0.01)
+    tr.save("bajada_fabrica", length, fade_tail=1)
+
+
 if __name__ == "__main__":
     bosque()
     cuevas()
@@ -614,3 +653,4 @@ if __name__ == "__main__":
     pueblo_tejados()
     techos_tormenta()
     dragon_mecanico()
+    bajada_fabrica()

@@ -11,6 +11,10 @@ func _physics_process(_delta: float) -> void:
 	var p := get_tree().get_first_node_in_group("jugador") as Node2D
 	if shown or p == null or not p.is_riding() or p.global_position.x < global_position.x:
 		return
+	say()
+
+
+func say() -> void:
 	shown = true
 	set_physics_process(false)
 	var layer := CanvasLayer.new()
